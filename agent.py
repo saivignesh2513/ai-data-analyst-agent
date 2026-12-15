@@ -1,0 +1,101 @@
+"""The agent: system prompt + the loop that lets the model call the tools in tools.py."""
+import sys
+import anthropic
+import pandas as pd
+
+from tools import TOOLS, TOOL_FUNCTIONS, figures
+
+MODEL = "claude-haiku-5-5"
+MAX_ROUNDS = 5
+
+SYSTEM = """You are a careful data analyst assistant.
+
+Rules:
+- Only answer using information given to you in this conversation or returned by your tools.
+- If the information needed is not available, say so clearly. Never guess.
+- If a result includes a group labelled "Unknown (missing)", mention in your answer that those rows had a blank value in the original file, and say how much they account for.
+- If a tool result says that several rows share the same value (a tie), report all the tied rows you can see and say how many tie. Never present one row as the only answer when a tie was reported.
+- If asked for a named business ratio, say which columns and formula you used. If the file lacks the columns the standard formula needs (for example inventory days, receivable days, current ratio or profit margin without a profit column), say so and do not substitute a different calculation.
+- Always include the figures that answer the question in your text answer, whether or not you also create a chart.
+- Do not add currency symbols or units (such as $) unless the data itself shows them.
+- If you group or label text values yourself (for example as positive, neutral or negative), say that this grouping is your own judgement, not a calculation.
+- Only give an overall verdict if it follows from the counts you report. Call it "mixed" unless one sentiment has more than 60% of the comments. Never say "mostly" for less than 50%.
+- If a chart shows only the top groups, give the numbers the tool reported (for example "top 10 of 13 groups"). Do not work out which groups were left out unless the tool listed them.
+- Write your answer after the tools have returned, and start it with the direct answer (for example the top group and its value) before mentioning any chart.
+- Keep answers short and plain.
+
+Charts:
+- When your answer reports totals, counts or averages for three or more groups, or shows change over time, you must also create a chart with the make_chart tool. Do this even if you then summarise or regroup those values in your text.
+- Only create a chart that shows the same quantity your answer reports. Do not chart ratios or rates (for example revenue per unit), because the chart tool cannot plot them yet; give those figures in text instead.
+- Use a bar chart to compare categories and a line chart for trends over time.
+- Do not create a chart for a single number, a count, a yes/no answer, a short list of individual orders, or when you are refusing because the data is missing.
+- Create at most one chart per answer.
+- Only say a chart was created if the make_chart tool confirmed it. If the tool returned an error, say so and give the numbers in text.
+- The chart appears above your answer. Refer to it as "the chart above" in one short sentence."""
+
+
+def run_tool(name, tool_input, df):
+    """Run one tool safely. Any problem becomes a message the model can read, never a crash."""
+    func = TOOL_FUNCTIONS.get(name)
+    if func is None:
+        return f"Unknown tool '{name}'."
+    try:
+        output = func(df, **tool_input)
+    except TypeError as e:
+        return f"Tool '{name}' was called with invalid inputs: {e}"
+    except Exception as e:  # keep the agent alive whatever a tool does
+        return f"Tool '{name}' failed: {type(e).__name__}: {e}"
+    if hasattr(output, "to_string"):
+        output = output.to_string()
+    if name == "make_chart":
+        output = str(output) + "\n\nReminder: write the actual figures in your text answer, not just a mention of the chart."
+    return str(output)
+
+
+def run_agent(question, df, client=None, verbose=True):
+    """Ask one question about df. Returns the model's final text answer."""
+    client = client or anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
+    messages = [{"role": "user", "content": question}]
+    earlier_text = []
+
+    for _ in range(MAX_ROUNDS):
+        response = client.messages.create(
+            model=MODEL,
+            max_tokens=1000,
+            system=SYSTEM,
+            tools=TOOLS,
+            messages=messages,
+        )
+        if response.stop_reason != "tool_use":
+            text = "".join(b.text for b in response.content if b.type == "text")
+            if earlier_text and len(text) < 150:
+                text = "\n".join(earlier_text) + "\n" + text
+            return text if text.strip() else "(The agent finished without writing an answer.)"
+
+        for b in response.content:
+            if b.type == "text" and b.text.strip():
+                earlier_text.append(b.text)
+
+        messages.append({"role": "assistant", "content": response.content})
+        results = []
+        for block in response.content:
+            if block.type == "tool_use":
+                if verbose:
+                    print("Tool called:", block.name, block.input)
+                results.append({
+                    "type": "tool_result",
+                    "tool_use_id": block.id,
+                    "content": run_tool(block.name, block.input, df),
+                })
+        messages.append({"role": "user", "content": results})
+
+    return "Stopped: too many tool rounds."
+
+
+if __name__ == "__main__":
+    path = sys.argv[2] if len(sys.argv) > 2 else "data/sales_data.csv"
+    question = sys.argv[1] if len(sys.argv) > 1 else "What is the total revenue?"
+    data = pd.read_csv(path)
+    before = len(figures)
+    print(run_agent(question, data))
+    print(f"\nCharts created: {len(figures) - before}")

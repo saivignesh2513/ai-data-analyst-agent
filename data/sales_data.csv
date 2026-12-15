@@ -1,0 +1,301 @@
+order_id,order_date,region,product,category,quantity,unit_price,discount_pct,customer_id,revenue,customer_comment
+ORD-1000,2026-01-03,West,Wireless Mouse,Electronics,3,35,0,C106,105.0,Great quality for the price
+ORD-1001,2026-01-07,North,Pen Set,Stationery,5,9,0,C154,45.0,"Easy to set up, would buy again"
+ORD-1002,2026-01-08,West,Notebook Pack,Stationery,4,12,5,C107,45.6,
+ORD-1003,2026-01-08,South,Laptop Pro,Electronics,3,1400,5,C151,3990.0,Great quality for the price
+ORD-1004,2026-01-08,North,Desk Lamp,Furniture,6,48,0,C155,288.0,Excellent service from the team
+ORD-1005,2026-01-11,South,Office Chair,Furniture,5,260,0,C129,1300.0,
+ORD-1006,2026-01-12,East,Desk Lamp,Furniture,3,48,0,C147,144.0,
+ORD-1007,2026-01-13,East,Monitor 27in,Electronics,6,320,5,C141,1824.0,
+ORD-1008,2026-01-14,North,Standing Desk,Furniture,6,540,10,C119,2916.0,"Okay, nothing special"
+ORD-1009,2026-01-15,West,Wireless Mouse,Electronics,2,35,10,C128,63.0,
+ORD-1010,2026-01-20,East,Notebook Pack,Stationery,6,12,0,C107,72.0,Support was slow to respond
+ORD-1011,2026-01-22,South,Laptop Pro,Electronics,3,1400,0,C134,4200.0,Delivery was late by a week
+ORD-1012,2026-01-22,South,Notebook Pack,Stationery,1,12,0,C133,12.0,Works exactly as described
+ORD-1013,2026-01-23,West,Wireless Mouse,Electronics,2,35,0,,70.0,Excellent service from the team
+ORD-1014,2026-01-26,North,Desk Lamp,Furniture,7,48,5,C101,319.2,"Okay, nothing special"
+ORD-1015,2026-01-27,West,Pen Set,Stationery,5,9,0,C159,45.0,
+ORD-1016,2026-01-27,West,Monitor 27in,Electronics,5,320,15,C128,1360.0,Support was slow to respond
+ORD-1017,2026-01-28,East,Pen Set,Stationery,5,9,0,C122,45.0,Wrong item delivered at first
+ORD-1018,2026-01-29,East,Standing Desk,Furniture,7,540,0,C100,3780.0,Works exactly as described
+ORD-1019,2026-01-29,West,Monitor 27in,Electronics,7,320,0,C122,2240.0,
+ORD-1020,2026-01-30,West,Pen Set,Stationery,5,9,0,C109,45.0,"Average product, fair price"
+ORD-1021,2026-01-30,North,Pen Set,Stationery,4,9,0,C100,36.0,
+ORD-1022,2026-01-31,North,Wireless Mouse,Electronics,1,35,0,C155,35.0,Item arrived damaged
+ORD-1023,2026-01-31,East,Notebook Pack,Stationery,7,12,0,C109,84.0,
+ORD-1024,2026-01-31,South,Standing Desk,Furniture,4,540,5,C155,2052.0,
+ORD-1025,2026-02-01,East,Pen Set,Stationery,5,9,0,C101,45.0,
+ORD-1026,2026-02-01,North,Notebook Pack,Stationery,4,12,10,C112,43.2,
+ORD-1027,2026-02-02,East,Standing Desk,Furniture,6,540,0,C114,3240.0,Delivery was late by a week
+ORD-1028,2026-02-02,West,Pen Set,Stationery,3,9,10,C103,24.3,
+ORD-1029,2026-02-04,West,Pen Set,Stationery,5,9,0,C116,45.0,"Okay, nothing special"
+ORD-1030,2026-02-05,East,Desk Lamp,Furniture,6,48,10,C148,259.2,Delivery was late by a week
+ORD-1031,2026-02-08,East,Laptop Pro,Electronics,7,1400,0,C159,9800.0,
+ORD-1032,2026-02-09,East,Wireless Mouse,Electronics,2,35,10,C143,63.0,
+ORD-1033,2026-02-12,West,Pen Set,Stationery,1,9,0,C115,9.0,
+ORD-1034,2026-02-12,West,Office Chair,Furniture,6,260,15,C147,1326.0,"Average product, fair price"
+ORD-1035,2026-02-12,North,Pen Set,Stationery,1,9,5,C150,8.55,Item arrived damaged
+ORD-1036,2026-02-13,East,Desk Lamp,Furniture,6,48,15,C112,244.8,
+ORD-1037,2026-02-16,North,Notebook Pack,Stationery,4,12,0,C114,48.0,
+ORD-1038,2026-02-16,South,Office Chair,Furniture,5,260,0,C155,1300.0,Stopped working after two weeks
+ORD-1039,2026-02-16,North,Wireless Mouse,Electronics,4,35,10,C131,126.0,
+ORD-1040,2026-02-18,East,Desk Lamp,Furniture,3,48,0,C133,144.0,
+ORD-1041,2026-02-20,West,Wireless Mouse,Electronics,1,35,15,C127,29.75,Excellent service from the team
+ORD-1042,2026-02-20,North,Laptop Pro,Electronics,3,1400,0,C151,4200.0,
+ORD-1043,2026-02-21,West,Pen Set,Stationery,6,9,0,C156,54.0,
+ORD-1044,2026-02-23,North,Notebook Pack,Stationery,3,12,0,C127,36.0,
+ORD-1045,2026-02-23,North,Wireless Mouse,Electronics,2,35,0,C114,70.0,
+ORD-1046,2026-02-23,South,Desk Lamp,Furniture,4,48,5,C110,182.4,
+ORD-1047,2026-02-25,East,Wireless Mouse,Electronics,3,35,10,C122,94.5,
+ORD-1048,2026-02-25,East,Desk Lamp,Furniture,4,48,0,C121,192.0,"Easy to set up, would buy again"
+ORD-1049,2026-02-25,South,Pen Set,Stationery,5,9,5,C137,42.75,"Easy to set up, would buy again"
+ORD-1050,2026-02-26,East,Notebook Pack,Stationery,3,12,5,C146,34.2,Stopped working after two weeks
+ORD-1051,2026-02-28,South,Wireless Mouse,Electronics,4,35,0,C140,140.0,"Okay, nothing special"
+ORD-1052,2026-03-01,South,Pen Set,Stationery,1,9,15,C102,7.65,
+ORD-1053,2026-03-01,North,Monitor 27in,Electronics,7,320,0,C152,2240.0,"Fast delivery, very happy"
+ORD-1054,2026-03-02,North,Wireless Mouse,Electronics,2,35,5,C106,66.5,Works exactly as described
+ORD-1055,2026-03-04,North,Pen Set,Stationery,5,9,0,C159,45.0,
+ORD-1056,2026-03-05,South,Standing Desk,Furniture,3,540,0,C105,1620.0,"Fast delivery, very happy"
+ORD-1057,2026-03-07,West,Desk Lamp,Furniture,6,48,0,C153,288.0,Great quality for the price
+ORD-1058,2026-03-08,North,Desk Lamp,Furniture,6,48,0,C105,288.0,Wrong item delivered at first
+ORD-1059,2026-03-09,West,Pen Set,Stationery,7,9,0,C127,63.0,
+ORD-1060,2026-03-09,East,Monitor 27in,Electronics,6,320,0,C155,1920.0,"Average product, fair price"
+ORD-1061,2026-03-13,South,Laptop Pro,Electronics,1,1400,5,C158,1330.0,
+ORD-1062,2026-03-17,West,Notebook Pack,Stationery,6,12,0,C110,72.0,
+ORD-1063,2026-03-17,North,Desk Lamp,Furniture,1,48,0,C131,48.0,"Okay, nothing special"
+ORD-1064,2026-03-20,East,Pen Set,Stationery,5,9,10,C135,40.5,Stopped working after two weeks
+ORD-1065,2026-03-21,East,Wireless Mouse,Electronics,7,35,0,C158,245.0,"Easy to set up, would buy again"
+ORD-1066,2026-03-22,South,Notebook Pack,Stationery,5,12,5,C148,57.0,
+ORD-1067,2026-03-23,South,Wireless Mouse,Electronics,1,35,0,C108,35.0,Works exactly as described
+ORD-1068,2026-03-29,North,Desk Lamp,Furniture,3,48,0,C158,144.0,Works exactly as described
+ORD-1069,2026-03-30,East,Notebook Pack,Stationery,2,12,15,C131,20.4,Works exactly as described
+ORD-1070,2026-03-30,South,Notebook Pack,Stationery,7,12,10,C145,75.6,
+ORD-1071,2026-03-31,North,Wireless Mouse,Electronics,7,35,0,C136,245.0,
+ORD-1072,2026-04-01,East,Office Chair,Furniture,7,260,0,C140,1820.0,Wrong item delivered at first
+ORD-1073,2026-04-03,South,Desk Lamp,Furniture,4,48,5,C157,182.4,
+ORD-1074,2026-04-03,North,Wireless Mouse,Electronics,6,35,5,C111,199.5,"Okay, nothing special"
+ORD-1075,2026-04-03,East,Pen Set,Stationery,5,9,10,C150,40.5,"Okay, nothing special"
+ORD-1076,2026-04-03,South,Desk Lamp,Furniture,1,48,10,C107,43.2,
+ORD-1077,2026-04-04,East,Wireless Mouse,Electronics,1,35,0,C119,35.0,Stopped working after two weeks
+ORD-1078,2026-04-06,West,Laptop Pro,Electronics,4,1400,0,C107,5600.0,Wrong item delivered at first
+ORD-1079,2026-04-07,South,Desk Lamp,Furniture,2,48,0,C112,96.0,
+ORD-1080,2026-04-09,East,Notebook Pack,Stationery,3,12,0,C147,36.0,
+ORD-1081,2026-04-09,East,Notebook Pack,Stationery,5,12,0,C111,60.0,Great quality for the price
+ORD-1082,2026-04-11,West,Desk Lamp,Furniture,1,48,0,C120,48.0,Excellent service from the team
+ORD-1083,2026-04-11,West,Wireless Mouse,Electronics,1,35,10,C108,31.5,
+ORD-1084,2026-04-12,East,Office Chair,Furniture,4,260,5,C158,988.0,"Average product, fair price"
+ORD-1085,2026-04-13,South,Wireless Mouse,Electronics,6,35,5,C134,199.5,"Easy to set up, would buy again"
+ORD-1086,2026-04-14,East,Wireless Mouse,Electronics,1,35,0,C109,35.0,
+ORD-1087,2026-04-15,North,Pen Set,Stationery,1,9,0,C103,9.0,Great quality for the price
+ORD-1088,2026-04-18,East,Office Chair,Furniture,6,260,0,C148,1560.0,Item arrived damaged
+ORD-1089,2026-04-19,North,Pen Set,Stationery,4,9,0,C111,36.0,"Average product, fair price"
+ORD-1090,2026-04-21,North,Wireless Mouse,Electronics,2,35,15,C125,59.5,
+ORD-1091,2026-04-21,West,Laptop Pro,Electronics,4,1400,0,C131,5600.0,"Okay, nothing special"
+ORD-1092,2026-04-21,West,Wireless Mouse,Electronics,3,35,0,C122,105.0,Wrong item delivered at first
+ORD-1093,2026-04-22,North,Monitor 27in,Electronics,4,320,0,C122,1280.0,
+ORD-1094,2026-04-24,East,Notebook Pack,Stationery,3,12,10,C158,32.4,
+ORD-1095,2026-04-25,North,Desk Lamp,Furniture,4,48,0,C130,192.0,
+ORD-1096,2026-04-26,North,Pen Set,Stationery,4,9,0,C157,36.0,Excellent service from the team
+ORD-1097,2026-04-27,North,Notebook Pack,Stationery,2,12,0,C131,24.0,Excellent service from the team
+ORD-1098,2026-04-29,South,Pen Set,Stationery,4,9,0,C112,36.0,
+ORD-1099,2026-05-01,North,Notebook Pack,Stationery,3,12,0,C105,36.0,
+ORD-1100,2026-05-02,West,Notebook Pack,Stationery,4,12,0,C105,48.0,
+ORD-1101,2026-05-03,North,Wireless Mouse,Electronics,2,35,0,C128,70.0,Support was slow to respond
+ORD-1102,2026-05-03,South,Notebook Pack,Stationery,2,12,0,C151,24.0,"Okay, nothing special"
+ORD-1103,2026-05-04,East,Wireless Mouse,Electronics,5,35,0,C140,175.0,
+ORD-1104,2026-05-04,South,Notebook Pack,Stationery,5,12,10,C145,54.0,
+ORD-1105,2026-05-08,East,Pen Set,Stationery,3,9,10,C119,24.3,Great quality for the price
+ORD-1106,2026-05-10,West,Notebook Pack,Stationery,1,12,0,C136,12.0,"Average product, fair price"
+ORD-1107,2026-05-15,South,Office Chair,Furniture,3,260,0,C109,780.0,Works exactly as described
+ORD-1108,2026-05-16,West,Office Chair,Furniture,4,260,5,C124,988.0,
+ORD-1109,2026-05-17,West,Wireless Mouse,Electronics,2,35,0,C140,70.0,
+ORD-1110,2026-05-17,East,Wireless Mouse,Electronics,5,35,5,C122,166.25,"Okay, nothing special"
+ORD-1111,2026-05-18,,Pen Set,Stationery,4,9,15,C127,30.6,Excellent service from the team
+ORD-1112,2026-05-19,East,Monitor 27in,Electronics,3,320,10,C147,864.0,"Okay, nothing special"
+ORD-1113,2026-05-20,North,Office Chair,Furniture,4,260,0,C126,1040.0,Great quality for the price
+ORD-1114,2026-05-20,North,Notebook Pack,Stationery,6,12,0,C155,72.0,"Fast delivery, very happy"
+ORD-1115,2026-05-25,North,Wireless Mouse,Electronics,5,35,15,C123,148.75,Great quality for the price
+ORD-1116,2026-05-25,West,Desk Lamp,Furniture,1,48,0,C144,48.0,
+ORD-1117,2026-05-26,North,Wireless Mouse,Electronics,2,35,0,C129,70.0,
+ORD-1118,2026-05-26,West,Desk Lamp,Furniture,2,48,0,C158,96.0,
+ORD-1119,2026-05-26,West,Pen Set,Stationery,6,9,5,C120,51.3,
+ORD-1120,2026-05-27,East,Office Chair,Furniture,2,260,10,C151,468.0,
+ORD-1121,2026-05-27,South,Laptop Pro,Electronics,2,1400,10,C126,2520.0,"Average product, fair price"
+ORD-1122,2026-05-27,South,Notebook Pack,Stationery,2,12,5,C125,22.8,Support was slow to respond
+ORD-1123,2026-05-27,North,Notebook Pack,Stationery,3,12,0,C133,36.0,
+ORD-1124,2026-05-28,North,Laptop Pro,Electronics,6,1400,0,C130,8400.0,
+ORD-1125,2026-05-29,South,Notebook Pack,Stationery,5,12,5,C146,57.0,Excellent service from the team
+ORD-1126,2026-05-29,South,Pen Set,Stationery,7,9,5,C116,59.85,Wrong item delivered at first
+ORD-1127,2026-05-30,North,Notebook Pack,Stationery,4,12,5,C133,45.6,"Easy to set up, would buy again"
+ORD-1128,2026-05-30,North,Monitor 27in,Electronics,3,320,0,C139,960.0,
+ORD-1129,2026-05-30,East,Wireless Mouse,Electronics,4,35,10,C114,126.0,Delivery was late by a week
+ORD-1130,2026-05-31,North,Wireless Mouse,Electronics,6,35,15,C135,178.5,Excellent service from the team
+ORD-1131,2026-05-31,South,Desk Lamp,Furniture,1,48,0,C107,48.0,
+ORD-1132,2026-05-31,East,Desk Lamp,Furniture,4,48,5,C125,182.4,"Easy to set up, would buy again"
+ORD-1133,2026-06-02,West,Standing Desk,Furniture,7,540,0,C145,3780.0,
+ORD-1134,2026-06-02,East,Monitor 27in,Electronics,6,320,0,C123,1920.0,
+ORD-1135,2026-06-03,East,Wireless Mouse,Electronics,5,35,15,C145,148.75,
+ORD-1136,2026-06-04,North,Notebook Pack,Stationery,6,12,15,C156,61.2,"Easy to set up, would buy again"
+ORD-1137,2026-06-04,South,Notebook Pack,Stationery,7,12,0,C119,84.0,"Okay, nothing special"
+ORD-1138,2026-06-04,North,Notebook Pack,Stationery,6,12,0,C124,72.0,Excellent service from the team
+ORD-1139,2026-06-05,East,Wireless Mouse,Electronics,5,35,0,C128,175.0,
+ORD-1140,2026-06-06,North,Wireless Mouse,Electronics,3,35,0,C157,105.0,"Okay, nothing special"
+ORD-1141,2026-06-06,West,Office Chair,Furniture,7,260,0,C112,1820.0,
+ORD-1142,2026-06-07,East,Notebook Pack,Stationery,1,12,0,C124,12.0,
+ORD-1143,2026-06-07,East,Laptop Pro,Electronics,2,1400,5,C124,2660.0,
+ORD-1144,2026-06-08,South,Notebook Pack,Stationery,6,12,5,C158,68.4,Stopped working after two weeks
+ORD-1145,2026-06-08,South,Desk Lamp,Furniture,3,48,5,C125,136.8,Item arrived damaged
+ORD-1146,2026-06-11,North,Pen Set,Stationery,1,9,10,,8.1,Wrong item delivered at first
+ORD-1147,2026-06-12,North,Pen Set,Stationery,3,9,0,C106,27.0,Great quality for the price
+ORD-1148,2026-06-13,South,Pen Set,Stationery,7,9,0,C148,63.0,
+ORD-1149,2026-06-14,East,Office Chair,Furniture,7,260,15,C104,1547.0,
+ORD-1150,2026-06-14,South,Desk Lamp,Furniture,7,48,10,,302.4,"Okay, nothing special"
+ORD-1151,2026-06-15,East,Notebook Pack,Stationery,5,12,10,C146,54.0,
+ORD-1152,2026-06-15,North,Wireless Mouse,Electronics,3,35,15,C121,89.25,Support was slow to respond
+ORD-1153,2026-06-16,East,Laptop Pro,Electronics,4,1400,15,C149,4760.0,
+ORD-1154,2026-06-16,North,Pen Set,Stationery,1,9,15,C117,7.65,"Average product, fair price"
+ORD-1155,2026-06-17,West,Monitor 27in,Electronics,4,320,0,C134,1280.0,
+ORD-1156,2026-06-17,South,Monitor 27in,Electronics,7,320,0,C115,2240.0,
+ORD-1157,2026-06-18,East,Desk Lamp,Furniture,1,48,0,C106,48.0,Excellent service from the team
+ORD-1158,2026-06-18,East,Monitor 27in,Electronics,6,320,0,C101,1920.0,
+ORD-1159,2026-06-21,East,Pen Set,Stationery,4,9,0,C137,36.0,Wrong item delivered at first
+ORD-1160,2026-06-23,South,Pen Set,Stationery,2,9,0,C122,18.0,
+ORD-1161,2026-06-25,East,Wireless Mouse,Electronics,3,35,10,C131,94.5,Great quality for the price
+ORD-1162,2026-07-01,South,Pen Set,Stationery,4,9,0,C138,36.0,
+ORD-1163,2026-07-02,South,Wireless Mouse,Electronics,7,35,10,C150,220.5,
+ORD-1164,2026-07-02,East,Desk Lamp,Furniture,1,48,5,C145,45.6,
+ORD-1165,2026-07-02,East,Monitor 27in,Electronics,4,320,10,C156,1152.0,
+ORD-1166,2026-07-02,North,Office Chair,Furniture,4,260,5,C136,988.0,"Easy to set up, would buy again"
+ORD-1167,2026-07-04,East,Wireless Mouse,Electronics,7,35,5,C148,232.75,
+ORD-1168,2026-07-05,West,Monitor 27in,Electronics,5,320,0,C157,1600.0,Excellent service from the team
+ORD-1169,2026-07-05,South,Monitor 27in,Electronics,2,320,10,C118,576.0,Excellent service from the team
+ORD-1170,2026-07-06,South,Wireless Mouse,Electronics,7,35,15,C110,208.25,"Average product, fair price"
+ORD-1171,2026-07-06,North,Notebook Pack,Stationery,7,12,0,C151,84.0,
+ORD-1172,2026-07-08,East,Notebook Pack,Stationery,1,12,0,C104,12.0,Stopped working after two weeks
+ORD-1173,2026-07-08,East,Office Chair,Furniture,7,260,0,C119,1820.0,
+ORD-1174,2026-07-08,South,Laptop Pro,Electronics,5,1400,5,C154,6650.0,
+ORD-1175,2026-07-09,East,Wireless Mouse,Electronics,2,35,0,C149,70.0,Great quality for the price
+ORD-1176,2026-07-10,South,Notebook Pack,Stationery,1,12,15,C133,10.2,
+ORD-1177,2026-07-11,West,Desk Lamp,Furniture,3,48,5,C105,136.8,
+ORD-1178,2026-07-13,South,Office Chair,Furniture,4,260,5,C100,988.0,Item arrived damaged
+ORD-1179,2026-07-14,North,Wireless Mouse,Electronics,7,35,10,C132,220.5,
+ORD-1180,2026-07-15,West,Wireless Mouse,Electronics,6,35,10,C129,189.0,
+ORD-1181,2026-07-16,South,Desk Lamp,Furniture,5,48,10,C109,216.0,"Okay, nothing special"
+ORD-1182,2026-07-17,West,Desk Lamp,Furniture,2,48,0,C157,96.0,
+ORD-1183,2026-07-21,North,Laptop Pro,Electronics,2,1400,0,C119,2800.0,
+ORD-1184,2026-07-22,North,Pen Set,Stationery,5,9,0,C131,45.0,Support was slow to respond
+ORD-1185,2026-07-24,East,Wireless Mouse,Electronics,1,35,10,C104,31.5,
+ORD-1186,2026-07-29,East,Desk Lamp,Furniture,2,48,5,C151,91.2,"Easy to set up, would buy again"
+ORD-1187,2026-07-30,West,Laptop Pro,Electronics,2,1400,0,C127,2800.0,
+ORD-1188,2026-07-30,North,Desk Lamp,Furniture,5,48,0,C120,240.0,
+ORD-1189,2026-07-30,West,Desk Lamp,Furniture,7,48,5,C122,319.2,"Average product, fair price"
+ORD-1190,2026-07-30,East,Monitor 27in,Electronics,5,320,0,C103,1600.0,Support was slow to respond
+ORD-1191,2026-07-31,South,Desk Lamp,Furniture,1,48,0,C134,48.0,Works exactly as described
+ORD-1192,2026-08-01,East,Office Chair,Furniture,6,260,15,C101,1326.0,
+ORD-1193,2026-08-04,South,Laptop Pro,Electronics,1,1400,0,C133,1400.0,
+ORD-1194,2026-08-06,South,Pen Set,Stationery,1,9,10,C127,8.1,"Easy to set up, would buy again"
+ORD-1195,2026-08-07,East,Wireless Mouse,Electronics,2,35,0,C144,70.0,Excellent service from the team
+ORD-1196,2026-08-07,South,Laptop Pro,Electronics,7,1400,15,C112,8330.0,Works exactly as described
+ORD-1197,2026-08-09,North,Desk Lamp,Furniture,5,48,0,C151,240.0,Delivery was late by a week
+ORD-1198,2026-08-10,,Pen Set,Stationery,4,9,0,C120,36.0,
+ORD-1199,2026-08-10,West,Standing Desk,Furniture,2,540,5,C106,1026.0,Great quality for the price
+ORD-1200,2026-08-10,East,Office Chair,Furniture,5,260,5,C121,1235.0,
+ORD-1201,2026-08-11,South,Wireless Mouse,Electronics,5,35,0,C137,175.0,Item arrived damaged
+ORD-1202,2026-08-12,South,Wireless Mouse,Electronics,5,35,0,C108,175.0,"Fast delivery, very happy"
+ORD-1203,2026-08-12,West,Wireless Mouse,Electronics,1,35,5,C102,33.25,
+ORD-1204,2026-08-13,North,Pen Set,Stationery,1,9,0,C123,9.0,
+ORD-1205,2026-08-15,South,Wireless Mouse,Electronics,4,35,10,C146,126.0,Stopped working after two weeks
+ORD-1206,2026-08-15,West,Monitor 27in,Electronics,3,320,0,C103,960.0,Works exactly as described
+ORD-1207,2026-08-16,North,Office Chair,Furniture,6,260,0,C153,1560.0,"Average product, fair price"
+ORD-1208,2026-08-17,North,Notebook Pack,Stationery,6,12,0,C103,72.0,Wrong item delivered at first
+ORD-1209,2026-08-17,East,Wireless Mouse,Electronics,6,35,0,C104,210.0,"Easy to set up, would buy again"
+ORD-1210,2026-08-18,,Monitor 27in,Electronics,2,320,0,C106,640.0,"Average product, fair price"
+ORD-1211,2026-08-21,South,Desk Lamp,Furniture,6,48,10,C139,259.2,Great quality for the price
+ORD-1212,2026-08-21,South,Notebook Pack,Stationery,4,12,0,C142,48.0,Item arrived damaged
+ORD-1213,2026-08-21,West,Pen Set,Stationery,6,9,10,C146,48.6,Stopped working after two weeks
+ORD-1214,2026-08-22,East,Wireless Mouse,Electronics,1,35,0,C100,35.0,"Okay, nothing special"
+ORD-1215,2026-08-22,North,Notebook Pack,Stationery,2,12,10,C133,21.6,
+ORD-1216,2026-08-22,North,Pen Set,Stationery,3,9,15,C121,22.95,Works exactly as described
+ORD-1217,2026-08-24,South,Notebook Pack,Stationery,1,12,0,C107,12.0,"Easy to set up, would buy again"
+ORD-1218,2026-08-24,West,Office Chair,Furniture,5,260,10,C106,1170.0,Works exactly as described
+ORD-1219,2026-08-28,West,Wireless Mouse,Electronics,4,35,0,C155,140.0,Great quality for the price
+ORD-1220,2026-08-28,East,Notebook Pack,Stationery,2,12,15,,20.4,"Okay, nothing special"
+ORD-1221,2026-08-28,West,Pen Set,Stationery,2,9,0,C116,18.0,
+ORD-1222,2026-08-29,South,Desk Lamp,Furniture,6,48,0,C101,288.0,Excellent service from the team
+ORD-1223,2026-08-30,South,Notebook Pack,Stationery,6,12,15,C123,61.2,Excellent service from the team
+ORD-1224,2026-08-30,East,Wireless Mouse,Electronics,4,35,0,C155,140.0,Stopped working after two weeks
+ORD-1225,2026-09-03,West,Wireless Mouse,Electronics,6,35,15,C155,178.5,
+ORD-1226,2026-09-04,South,Notebook Pack,Stationery,5,12,15,C106,51.0,Stopped working after two weeks
+ORD-1227,2026-09-06,South,Wireless Mouse,Electronics,7,35,0,C128,245.0,Support was slow to respond
+ORD-1228,2026-09-06,West,Notebook Pack,Stationery,2,12,0,C112,24.0,Wrong item delivered at first
+ORD-1229,2026-09-11,,Pen Set,Stationery,7,9,5,C134,59.85,
+ORD-1230,2026-09-11,East,Pen Set,Stationery,2,9,0,C150,18.0,Delivery was late by a week
+ORD-1231,2026-09-11,South,Standing Desk,Furniture,7,540,5,C133,3591.0,Wrong item delivered at first
+ORD-1232,2026-09-11,East,Wireless Mouse,Electronics,2,35,10,C100,63.0,Works exactly as described
+ORD-1233,2026-09-12,South,Laptop Pro,Electronics,3,1400,15,C136,3570.0,"Okay, nothing special"
+ORD-1234,2026-09-13,East,Notebook Pack,Stationery,5,12,0,C156,60.0,
+ORD-1235,2026-09-13,West,Pen Set,Stationery,7,9,0,C131,63.0,
+ORD-1236,2026-09-14,North,Laptop Pro,Electronics,7,1400,0,C131,9800.0,"Fast delivery, very happy"
+ORD-1237,2026-09-15,West,Monitor 27in,Electronics,2,320,0,C143,640.0,
+ORD-1238,2026-09-16,West,Desk Lamp,Furniture,2,48,0,C133,96.0,
+ORD-1239,2026-09-17,East,Monitor 27in,Electronics,1,320,0,C110,320.0,
+ORD-1240,2026-09-18,South,Notebook Pack,Stationery,2,12,0,C149,24.0,Support was slow to respond
+ORD-1241,2026-09-18,North,Pen Set,Stationery,2,9,5,C151,17.1,Item arrived damaged
+ORD-1242,2026-09-18,North,Pen Set,Stationery,2,9,15,C127,15.3,Item arrived damaged
+ORD-1243,2026-09-19,North,Wireless Mouse,Electronics,5,35,0,C120,175.0,
+ORD-1244,2026-09-19,North,Pen Set,Stationery,2,9,0,C152,18.0,
+ORD-1245,2026-09-19,South,Wireless Mouse,Electronics,2,35,5,C135,66.5,Wrong item delivered at first
+ORD-1246,2026-09-20,East,Office Chair,Furniture,7,260,15,C129,1547.0,Wrong item delivered at first
+ORD-1247,2026-09-20,East,Standing Desk,Furniture,6,540,0,C156,3240.0,"Average product, fair price"
+ORD-1248,2026-09-20,North,Pen Set,Stationery,7,9,0,C106,63.0,
+ORD-1249,2026-09-21,North,Wireless Mouse,Electronics,7,35,5,C110,232.75,Wrong item delivered at first
+ORD-1250,2026-09-23,West,Notebook Pack,Stationery,3,12,0,C148,36.0,Stopped working after two weeks
+ORD-1251,2026-09-23,West,Monitor 27in,Electronics,1,320,0,C153,320.0,
+ORD-1252,2026-09-23,West,Notebook Pack,Stationery,3,12,0,C126,36.0,
+ORD-1253,2026-09-24,North,Wireless Mouse,Electronics,1,35,5,C103,33.25,"Easy to set up, would buy again"
+ORD-1254,2026-09-26,East,Pen Set,Stationery,3,9,10,C115,24.3,"Easy to set up, would buy again"
+ORD-1255,2026-09-26,North,Standing Desk,Furniture,6,540,0,C145,3240.0,
+ORD-1256,2026-09-27,North,Desk Lamp,Furniture,5,48,0,C143,240.0,Wrong item delivered at first
+ORD-1257,2026-09-28,West,Desk Lamp,Furniture,7,48,0,C158,336.0,
+ORD-1258,2026-09-29,East,Monitor 27in,Electronics,3,320,15,C125,816.0,"Fast delivery, very happy"
+ORD-1259,2026-10-02,West,Pen Set,Stationery,7,9,10,C128,56.7,Delivery was late by a week
+ORD-1260,2026-10-02,East,Desk Lamp,Furniture,1,48,10,C123,43.2,"Fast delivery, very happy"
+ORD-1261,2026-10-04,North,Wireless Mouse,Electronics,1,35,0,C140,35.0,"Easy to set up, would buy again"
+ORD-1262,2026-10-05,West,Wireless Mouse,Electronics,1,35,10,C121,31.5,
+ORD-1263,2026-10-06,East,Notebook Pack,Stationery,3,12,0,C119,36.0,
+ORD-1264,2026-10-06,South,Notebook Pack,Stationery,3,12,0,C141,36.0,
+ORD-1265,2026-10-08,North,Monitor 27in,Electronics,4,320,0,C117,1280.0,
+ORD-1266,2026-10-09,West,Wireless Mouse,Electronics,3,35,10,C155,94.5,
+ORD-1267,2026-10-11,South,Desk Lamp,Furniture,7,48,0,C107,336.0,Item arrived damaged
+ORD-1268,2026-10-13,West,Pen Set,Stationery,4,9,5,C103,34.2,
+ORD-1269,2026-10-13,North,Desk Lamp,Furniture,3,48,0,C123,144.0,Wrong item delivered at first
+ORD-1270,2026-10-13,South,Pen Set,Stationery,2,9,5,C139,17.1,Excellent service from the team
+ORD-1271,2026-10-14,South,Office Chair,Furniture,2,260,15,C138,442.0,
+ORD-1272,2026-10-14,North,Pen Set,Stationery,2,9,5,C149,17.1,Delivery was late by a week
+ORD-1273,2026-10-14,North,Desk Lamp,Furniture,7,48,0,C140,336.0,
+ORD-1274,2026-10-24,North,Pen Set,Stationery,6,9,10,C127,48.6,Wrong item delivered at first
+ORD-1275,2026-10-26,East,Desk Lamp,Furniture,6,48,10,C138,259.2,
+ORD-1276,2026-10-27,,Notebook Pack,Stationery,5,12,15,C125,51.0,Great quality for the price
+ORD-1277,2026-10-28,East,Notebook Pack,Stationery,7,12,5,C158,79.8,
+ORD-1278,2026-10-29,South,Desk Lamp,Furniture,4,48,10,C156,172.8,Support was slow to respond
+ORD-1279,2026-10-30,South,Wireless Mouse,Electronics,7,35,15,C118,208.25,Support was slow to respond
+ORD-1280,2026-10-31,West,Wireless Mouse,Electronics,2,35,0,C112,70.0,
+ORD-1281,2026-11-03,West,Notebook Pack,Stationery,1,12,0,C113,12.0,Works exactly as described
+ORD-1282,2026-11-05,West,Desk Lamp,Furniture,5,48,0,C129,240.0,Great quality for the price
+ORD-1283,2026-11-05,North,Pen Set,Stationery,3,9,0,C120,27.0,Works exactly as described
+ORD-1284,2026-11-06,North,Desk Lamp,Furniture,2,48,0,C149,96.0,Support was slow to respond
+ORD-1285,2026-11-10,West,Pen Set,Stationery,7,9,0,C123,63.0,"Fast delivery, very happy"
+ORD-1286,2026-11-10,,Wireless Mouse,Electronics,2,35,10,C128,63.0,
+ORD-1287,2026-11-11,East,Wireless Mouse,Electronics,3,35,15,C139,89.25,Item arrived damaged
+ORD-1288,2026-11-15,West,Pen Set,Stationery,3,9,10,C154,24.3,Excellent service from the team
+ORD-1289,2026-11-17,East,Pen Set,Stationery,2,9,5,C118,17.1,Delivery was late by a week
+ORD-1290,2026-11-17,West,Laptop Pro,Electronics,3,1400,10,C111,3780.0,
+ORD-1291,2026-11-18,North,Wireless Mouse,Electronics,7,35,0,C123,245.0,Excellent service from the team
+ORD-1292,2026-11-20,North,Pen Set,Stationery,7,9,0,C135,63.0,"Fast delivery, very happy"
+ORD-1293,2026-11-20,North,Pen Set,Stationery,7,9,0,C115,63.0,
+ORD-1294,2026-11-21,East,Wireless Mouse,Electronics,5,35,0,C153,175.0,Stopped working after two weeks
+ORD-1295,2026-11-22,North,Desk Lamp,Furniture,2,48,10,C102,86.4,"Fast delivery, very happy"
+ORD-1296,2026-11-25,West,Pen Set,Stationery,6,9,0,C117,54.0,Wrong item delivered at first
+ORD-1297,2026-11-27,West,Laptop Pro,Electronics,5,1400,0,C112,7000.0,
+ORD-1298,2026-11-28,North,Pen Set,Stationery,1,9,0,C148,9.0,Wrong item delivered at first
+ORD-1299,2026-11-29,East,Standing Desk,Furniture,5,540,15,C134,2295.0,Excellent service from the team

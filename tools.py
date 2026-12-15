@@ -1,0 +1,526 @@
+"""All 11 analyst-agent tools in one place.
+
+Each tool has three parts, kept together in this file:
+1. the function (does the calculation with pandas)
+2. its entry in TOOLS (the description the model reads)
+3. its entry in TOOL_FUNCTIONS (how the agent finds the function by name)
+
+Every function takes the DataFrame as its first argument and returns either
+a result (number, Series or text) or a plain-English message when it can't answer.
+"""
+import threading
+import pandas as pd
+import matplotlib.pyplot as plt
+
+
+class ThreadFigures:
+    """Charts made during a question. Private to each visitor's request."""
+
+    def __init__(self):
+        self._local = threading.local()
+
+    def _items(self):
+        if not hasattr(self._local, "items"):
+            self._local.items = []
+        return self._local.items
+
+    def append(self, fig):
+        self._items().append(fig)
+
+    def clear(self):
+        self._items().clear()
+
+    def __len__(self):
+        return len(self._items())
+
+    def __getitem__(self, index):
+        return self._items()[index]
+
+    def __iter__(self):
+        return iter(self._items())
+
+
+# Charts are stored here; the app shows them after the answer.
+figures = ThreadFigures()
+
+
+# ---------------------------------------------------------------- functions
+
+def get_total(df, column):
+    if column not in df.columns:
+        return f"Column '{column}' not found. Available columns: {list(df.columns)}"
+    if not pd.api.types.is_numeric_dtype(df[column]):
+        return f"Column '{column}' is not numeric, so it cannot be summed."
+    return round(float(df[column].sum()), 2)
+
+
+def total_by(df, group_column, value_column, filter_column=None, filter_value=None):
+    if group_column not in df.columns:
+        return f"Column '{group_column}' not found. Available columns: {list(df.columns)}"
+    if value_column not in df.columns:
+        return f"Column '{value_column}' not found. Available columns: {list(df.columns)}"
+    if not pd.api.types.is_numeric_dtype(df[value_column]):
+        return f"Column '{value_column}' is not numeric."
+
+    data = df.copy()
+
+    if filter_column is not None and filter_value is not None:
+        if filter_column not in data.columns:
+            return f"Column '{filter_column}' not found. Available columns: {list(data.columns)}"
+        data = data[data[filter_column].astype(str) == str(filter_value)]
+
+    if data[group_column].isnull().any():
+        data[group_column] = data[group_column].astype(object).fillna("Unknown (missing)")
+
+    return data.groupby(group_column)[value_column].sum().sort_values(ascending=False)
+
+
+def describe_data(df):
+    lines = [f"Rows: {len(df)}"]
+    lines.append(f"Columns: {df.shape[1]}")
+
+    for col in df.columns:
+        lines.append(f"- {col}: {df[col].dtype} (missing: {df[col].isnull().sum()})")
+
+    return "\n".join(lines)
+
+
+def average_of(df, column):
+    if column not in df.columns:
+        return f"Column '{column}' not found. Available columns: {list(df.columns)}"
+    if not pd.api.types.is_numeric_dtype(df[column]):
+        return f"Column '{column}' is not numeric."
+    return round(df[column].mean(), 2)
+
+
+def list_values(df, column):
+    if column not in df.columns:
+        return f"Column '{column}' not found. Available columns: {list(df.columns)}"
+
+    counts = df[column].value_counts(dropna=False)
+    total_distinct = len(counts)
+
+    lines = []
+    for val, count in counts.head(20).items():
+        label = "Missing (NaN)" if pd.isna(val) else str(val)
+        lines.append(f"- {label}: {count}")
+
+    if total_distinct > 20:
+        lines.append(f"... showing top 20 of {total_distinct} distinct values.")
+
+    return "\n".join(lines)
+
+
+def revenue_by_month(df, date_column, value_column):
+    if date_column not in df.columns:
+        return f"Column '{date_column}' not found. Available columns: {list(df.columns)}"
+    if value_column not in df.columns:
+        return f"Column '{value_column}' not found. Available columns: {list(df.columns)}"
+    if not pd.api.types.is_numeric_dtype(df[value_column]):
+        return f"Column '{value_column}' is not numeric."
+
+    data = df.copy()
+    parsed_dates = pd.to_datetime(data[date_column], errors="coerce")
+
+    # Reject columns that aren't dates (e.g., if >50% of non-null values failed to parse)
+    valid_count = parsed_dates.notna().sum()
+    if valid_count == 0 or valid_count < len(data) * 0.5:
+        return f"Column '{date_column}' doesn't look like dates."
+
+    # Track how many rows had invalid/missing dates and exclude them
+    dropped_rows = len(data) - valid_count
+    data["month"] = parsed_dates.dt.to_period("M")
+    monthly = data.dropna(subset=["month"]).groupby("month")[value_column].sum()
+
+    if dropped_rows > 0:
+        return f"{monthly.to_string()}\n\nNote: {dropped_rows} rows with invalid or missing '{date_column}' values were left out."
+
+    return monthly
+
+
+def count_rows(df, filter_column=None, filter_value=None):
+    if filter_column is None and filter_value is None:
+        return len(df)
+    if filter_column not in df.columns:
+        return f"Column '{filter_column}' not found. Available columns: {list(df.columns)}"
+    filtered = df[df[filter_column].astype(str) == str(filter_value)]
+    if len(filtered) == 0:
+        return f"No rows match {filter_column} = {filter_value}"
+    return len(filtered)
+
+
+def top_rows(df, sort_column, n=5, ascending=False, filter_column=None, filter_value=None):
+    if sort_column not in df.columns:
+        return f"Column '{sort_column}' not found. Available columns: {list(df.columns)}"
+    if not pd.api.types.is_numeric_dtype(df[sort_column]):
+        return f"Column '{sort_column}' is not numeric."
+    data = df.copy()
+    if filter_column is not None and filter_value is not None:
+        if filter_column not in data.columns:
+            return f"Column '{filter_column}' not found. Available columns: {list(df.columns)}"
+        data = data[data[filter_column].astype(str) == str(filter_value)]
+        if len(data) == 0:
+            return f"No rows match {filter_column} = {filter_value}"
+
+    n = min(n, 20)
+    sorted_data = data.sort_values(by=sort_column, ascending=ascending)
+
+    if len(sorted_data) > 0:
+        cutoff_idx = min(n, len(sorted_data)) - 1
+        cutoff_val = sorted_data[sort_column].iloc[cutoff_idx]
+
+        if ascending:
+            with_ties = sorted_data[sorted_data[sort_column] <= cutoff_val]
+        else:
+            with_ties = sorted_data[sorted_data[sort_column] >= cutoff_val]
+
+        shown = with_ties.head(20)
+    else:
+        shown = sorted_data
+
+    result = shown.to_string(index=False)
+
+    if len(shown) > 0:
+        last_val = shown[sort_column].iloc[-1]
+        total_with_last_val = (sorted_data[sort_column] == last_val).sum()
+        shown_with_last_val = (shown[sort_column] == last_val).sum()
+
+        if total_with_last_val > 1:
+            if total_with_last_val == shown_with_last_val:
+                result += f"\n\nNote: {total_with_last_val} rows share the value {last_val} (all shown)."
+            else:
+                result += f"\n\nNote: {total_with_last_val} rows share the value {last_val} (only {len(shown)} total rows shown)."
+
+    return result
+
+
+def group_summary(df, group_column, agg="count", value_column=None, filter_column=None, filter_value=None):
+    valid_aggs = ["count", "sum", "mean", "nunique"]
+    agg = str(agg).lower().strip()
+    if agg not in valid_aggs:
+        return f"Unknown aggregation '{agg}'. Valid options are: {', '.join(valid_aggs)}."
+
+    if group_column not in df.columns:
+        return f"Column '{group_column}' not found. Available columns: {list(df.columns)}"
+
+    if agg in ["sum", "mean", "nunique"] and not value_column:
+        return f"'{agg}' requires a value_column."
+
+    if value_column is not None:
+        if value_column not in df.columns:
+            return f"Column '{value_column}' not found. Available columns: {list(df.columns)}"
+        if agg in ["sum", "mean"] and not pd.api.types.is_numeric_dtype(df[value_column]):
+            return f"Column '{value_column}' is not numeric (required for '{agg}')."
+
+    data = df.copy()
+
+    if filter_column is not None and filter_value is not None:
+        if filter_column not in data.columns:
+            return f"Column '{filter_column}' not found. Available columns: {list(df.columns)}"
+        data = data[data[filter_column].astype(str) == str(filter_value)]
+        if len(data) == 0:
+            return f"No rows match {filter_column} = {filter_value}"
+
+    data[group_column] = data[group_column].fillna("Unknown (missing)").replace("", "Unknown (missing)")
+
+    if agg == "count":
+        grouped = data.groupby(group_column).size()
+    else:
+        ops = {
+            "sum": lambda g: g.sum(),
+            "mean": lambda g: g.mean().round(2),
+            "nunique": lambda g: g.nunique(),
+        }
+        grouped = ops[agg](data.groupby(group_column)[value_column])
+
+    grouped = grouped.sort_values(ascending=False)
+    total_groups = len(grouped)
+
+    if total_groups > 20:
+        top_20 = grouped.head(20)
+        return f"{top_20.to_string()}\n\nNote: Showing top 20 of {total_groups} groups."
+
+    return grouped
+
+
+def get_ratio(
+    df,
+    numerator_column,
+    denominator_column=None,
+    group_column=None,
+    filter_column=None,
+    filter_value=None,
+    as_percent=False,
+):
+    # 1. Column existence & numeric validation
+    if numerator_column not in df.columns:
+        return f"Column '{numerator_column}' not found. Available columns: {list(df.columns)}"
+    if not pd.api.types.is_numeric_dtype(df[numerator_column]):
+        return f"Column '{numerator_column}' is not numeric."
+
+    if denominator_column is not None:
+        if denominator_column not in df.columns:
+            return f"Column '{denominator_column}' not found. Available columns: {list(df.columns)}"
+        if not pd.api.types.is_numeric_dtype(df[denominator_column]):
+            return f"Column '{denominator_column}' is not numeric."
+
+    if group_column is not None and group_column not in df.columns:
+        return f"Column '{group_column}' not found. Available columns: {list(df.columns)}"
+
+    # 7. Work on a copy & apply text-comparison filter
+    data = df.copy()
+    if filter_column is not None and filter_value is not None:
+        if filter_column not in data.columns:
+            return f"Column '{filter_column}' not found. Available columns: {list(df.columns)}"
+        data = data[data[filter_column].astype(str) == str(filter_value)]
+        if len(data) == 0:
+            return f"No rows match {filter_column} = {filter_value}"
+
+    # Helper to format a single ratio safely (handles zero denominator & as_percent)
+    def format_ratio(num, den):
+        if den == 0:
+            return "n/a (denominator is zero)"
+        val = round((num / den) * (100 if as_percent else 1), 2)
+        return f"{val}%" if as_percent else val
+
+    # 3 & 4a. Ungrouped overall ratio
+    if group_column is None:
+        num_sum = data[numerator_column].sum()
+        den_sum = len(data) if denominator_column is None else data[denominator_column].sum()
+        return format_ratio(num_sum, den_sum)
+
+    # 4b. Grouped ratio (blank group values -> "Unknown (missing)")
+    data[group_column] = data[group_column].fillna("Unknown (missing)").replace("", "Unknown (missing)")
+
+    if denominator_column is None:
+        grouped = data.groupby(group_column).agg(
+            _num=(numerator_column, "sum"),
+            _den=(numerator_column, "size"),
+        )
+    else:
+        grouped = data.groupby(group_column).agg(
+            _num=(numerator_column, "sum"),
+            _den=(denominator_column, "sum"),
+        )
+
+    # 5. Compute raw ratio for sorting (zero denominators pushed to the bottom)
+    zero_mask = grouped["_den"] == 0
+    raw_ratio = grouped["_num"] / grouped["_den"].where(~zero_mask, pd.NA)
+    if as_percent:
+        raw_ratio = raw_ratio * 100
+
+    grouped["_sort_key"] = raw_ratio
+    grouped = grouped.sort_values(by="_sort_key", ascending=False, na_position="last")
+
+    # 6 & 7. Format output rounded to 2 decimals (with % if as_percent=True)
+    formatted_lines = []
+    for grp, row in grouped.iterrows():
+        formatted_lines.append(f"{grp}: {format_ratio(row['_num'], row['_den'])}")
+
+    return "\n".join(formatted_lines)
+
+
+def make_chart(df, chart_type, group_column, value_column=None, filter_column=None, filter_value=None, agg="sum"):
+    chart_type = chart_type.lower()
+    if chart_type not in ["bar", "line"]:
+        return "Only bar and line charts are supported so far."
+
+    if chart_type == "line":
+        if not value_column:
+            return "Line charts require a value_column."
+        monthly = revenue_by_month(df, group_column, value_column)
+        if isinstance(monthly, str):
+            return monthly
+
+        fig, ax = plt.subplots(figsize=(9, 5))
+        ax.plot(monthly.index.astype(str), monthly.values, marker="o")
+        for x, y in zip(monthly.index.astype(str), monthly.values):
+            ax.annotate(f"{y:,.0f}", (x, y), textcoords="offset points", xytext=(0, 8), ha="center", fontsize=8)
+        ax.margins(y=0.12)
+
+        title = f"{value_column} by month ({group_column})"
+        ax.set_title(title)
+        ax.set_xlabel("month")
+        ax.set_ylabel(value_column)
+        plt.xticks(rotation=35, ha="right")
+        fig.tight_layout()
+
+        figures.append(fig)
+        plt.close(fig)
+
+        return f"Line chart created: {title} ({len(monthly)} points)\n\n{monthly.to_string()}"
+
+    # Bar chart powered by group_summary
+    grouped = group_summary(df, group_column, agg=agg, value_column=value_column,
+                            filter_column=filter_column, filter_value=filter_value)
+    if isinstance(grouped, str):
+        # If group_summary returned a "Note: Showing top 20..." string, slice top 10 directly
+        if "Note: Showing top 20 of" in grouped:
+            data = df.copy()
+            if filter_column is not None and filter_value is not None:
+                data = data[data[filter_column].astype(str) == str(filter_value)]
+            data[group_column] = data[group_column].fillna("Unknown (missing)").replace("", "Unknown (missing)")
+            if agg == "count":
+                full = data.groupby(group_column).size().sort_values(ascending=False)
+            elif agg == "sum":
+                full = data.groupby(group_column)[value_column].sum().sort_values(ascending=False)
+            elif agg == "mean":
+                full = data.groupby(group_column)[value_column].mean().round(2).sort_values(ascending=False)
+            else:
+                full = data.groupby(group_column)[value_column].nunique().sort_values(ascending=False)
+            total_groups = len(full)
+            top_data = full.head(10)
+        else:
+            return grouped
+    else:
+        total_groups = len(grouped)
+        top_data = grouped.head(10)
+
+    fig, ax = plt.subplots(figsize=(9, 5))
+    bars = ax.bar(top_data.index.astype(str), top_data.values)
+    number_format = "{:,.0f}" if agg in ("count", "nunique") else "{:,.2f}"
+    ax.bar_label(bars, labels=[number_format.format(v) for v in top_data.values], padding=3, fontsize=8)
+    ax.margins(y=0.1)
+
+    metric_label = "count" if agg == "count" else (f"{value_column}" if agg == "sum" else f"{agg} of {value_column}")
+    title = f"{metric_label} by {group_column}"
+    if filter_column is not None and filter_value is not None:
+        title += f" ({filter_column} = {filter_value})"
+    ax.set_title(title)
+    ax.set_xlabel(group_column)
+    ax.set_ylabel(metric_label)
+    plt.xticks(rotation=35, ha="right")
+    fig.tight_layout()
+
+    figures.append(fig)
+    plt.close(fig)
+
+    summary = f"Bar chart created: {title} ({len(top_data)} bars)"
+    if total_groups > 10:
+        summary += f" — showing top 10 of {total_groups} groups"
+
+    return f"{summary}\n\n{top_data.to_string()}"
+
+
+# ------------------------------------------------- descriptions for the model
+
+TOOLS = [
+    {"name": "get_total",
+     "description": "Returns the sum of one numeric column across all rows. Use for overall totals.",
+     "input_schema": {"type": "object",
+         "properties": {"column": {"type": "string", "description": "Column to sum, e.g. revenue"}},
+         "required": ["column"]}},
+
+    {"name": "total_by",
+     "description": "Returns the sum of a numeric column for each group in another column, sorted highest to lowest. Optionally restrict to rows where one column equals a value (for example, only the West region). Rows with a blank group value appear as a group labelled 'Unknown (missing)', meaning the value was blank in the original file. Use for questions like 'revenue by region' or 'top products in the West'.",
+     "input_schema": {"type": "object",
+         "properties": {
+             "group_column": {"type": "string", "description": "Column to group by, e.g. region"},
+             "value_column": {"type": "string", "description": "Numeric column to sum, e.g. revenue"},
+             "filter_column": {"type": "string", "description": "Optional. Column to filter on, e.g. region"},
+             "filter_value": {"type": "string", "description": "Optional. Value filter_column must equal, e.g. West"}},
+         "required": ["group_column", "value_column"]}},
+
+    {"name": "describe_data",
+     "description": "Describes the uploaded file: number of rows and columns, each column's name and type, and missing values per column. Use this for questions about the file's structure or to check which columns exist.",
+     "input_schema": {"type": "object", "properties": {}}},
+
+    {"name": "average_of",
+     "description": "Returns the average (mean) of one numeric column across all rows. Use for questions like 'what is the average order value' or 'what is the average quantity per order'.",
+     "input_schema": {"type": "object",
+         "properties": {"column": {"type": "string", "description": "The name of the numeric column to average."}},
+         "required": ["column"]}},
+
+    {"name": "list_values",
+     "description": "Returns the distinct values in a column and how often each appears (including missing values, up to the top 20). Use this to check what values a column holds before filtering on it.",
+     "input_schema": {"type": "object",
+         "properties": {"column": {"type": "string", "description": "The name of the column to inspect."}},
+         "required": ["column"]}},
+
+    {"name": "revenue_by_month",
+     "description": "Returns the monthly total of a numeric column, grouped by a date column, in calendar order (January first). Use for trend questions like 'revenue by month', 'which month had the highest revenue' or 'how did revenue change over time'.",
+     "input_schema": {"type": "object",
+         "properties": {
+             "date_column": {"type": "string", "description": "The column holding dates, e.g. order_date."},
+             "value_column": {"type": "string", "description": "The numeric column to sum by month, e.g. revenue."}},
+         "required": ["date_column", "value_column"]}},
+
+    {"name": "count_rows",
+     "description": "Counts rows. With no inputs it returns the total number of rows. With filter_column and filter_value it counts only rows where that column equals that value. Use for one specific count, such as 'how many orders came from the West'.",
+     "input_schema": {"type": "object",
+         "properties": {
+             "filter_column": {"type": "string", "description": "Optional. Column to filter on, e.g. region"},
+             "filter_value": {"type": "string", "description": "Optional. Value the column must equal, e.g. West"}}}},
+
+    {"name": "top_rows",
+     "description": "Returns individual rows (single orders) with the highest or lowest values in a numeric column, maximum 20 rows, and notes when rows tie. Use for questions like 'which order had the highest revenue' or 'what is the lowest quantity'. For totals per group, use total_by instead.",
+     "input_schema": {"type": "object",
+         "properties": {
+             "sort_column": {"type": "string", "description": "Numeric column to rank by, e.g. revenue"},
+             "n": {"type": "integer", "description": "Optional. How many rows to return (default 5, maximum 20)."},
+             "ascending": {"type": "boolean", "description": "Optional. False (default) for highest values first, True for lowest first."},
+             "filter_column": {"type": "string", "description": "Optional. Column to filter on before ranking, e.g. region."},
+             "filter_value": {"type": "string", "description": "Optional. Value filter_column must equal, e.g. West."}},
+         "required": ["sort_column"]}},
+
+    {"name": "group_summary",
+     "description": "Groups the table by a column and computes 'count' (rows per group), 'sum', 'mean' (averages per group), or 'nunique' (distinct values of value_column per group). Use for row counts per category, averages per group, or distinct counts (such as unique orders or customers).",
+     "input_schema": {"type": "object",
+         "properties": {
+             "group_column": {"type": "string", "description": "The column to group by."},
+             "agg": {"type": "string", "enum": ["count", "sum", "mean", "nunique"],
+                     "description": "Aggregation type: 'count' for rows per group, 'sum' for totals, 'mean' for averages, 'nunique' for distinct count of value_column."},
+             "value_column": {"type": "string", "description": "Column to aggregate. Required for 'sum', 'mean', and 'nunique'; omit or leave null for 'count'."},
+             "filter_column": {"type": "string", "description": "Optional column name to filter on before grouping."},
+             "filter_value": {"type": "string", "description": "Optional value that filter_column must equal."}},
+         "required": ["group_column", "agg"]}},
+
+    {"name": "get_ratio",
+     "description": ("Computes a ratio or rate by dividing the sum of numerator_column by the sum of denominator_column "
+                     "(or by row count if denominator_column is omitted). Use for profit margins, conversion rates, "
+                     "revenue per unit, or average value per transaction—overall or grouped by category."),
+     "input_schema": {"type": "object",
+         "properties": {
+             "numerator_column": {"type": "string", "description": "Numeric column for the numerator (summed)."},
+             "denominator_column": {"type": "string", "description": "Optional numeric column for the denominator (summed). Omit or leave null to divide by row count."},
+             "group_column": {"type": "string", "description": "Optional column to group ratios by (sorted highest to lowest)."},
+             "filter_column": {"type": "string", "description": "Optional column name to filter on before computing the ratio."},
+             "filter_value": {"type": "string", "description": "Optional value that filter_column must equal."},
+             "as_percent": {"type": "boolean", "description": "Set to true when the user asks for a percentage, rate, or margin (multiplies by 100 and adds '%')."}},
+         "required": ["numerator_column"]}},
+
+    {"name": "make_chart",
+     "description": "Creates a chart: use 'line' for trends over time (where group_column is a date column and value_column is numeric) and 'bar' for comparing categories (top 10 groups, supporting agg='count', 'sum', 'mean', or 'nunique'). Use whenever the user asks for a chart or asks how a metric changed over time.",
+     "input_schema": {"type": "object",
+         "properties": {
+             "chart_type": {"type": "string", "enum": ["bar", "line"]},
+             "group_column": {"type": "string", "description": "Column to group by, or the date column for a line chart."},
+             "value_column": {"type": "string", "description": "Numeric column to total, e.g. revenue. Not needed for bar charts with agg='count'."},
+             "filter_column": {"type": "string", "description": "Optional. Column to filter on."},
+             "filter_value": {"type": "string", "description": "Optional. Value filter_column must equal."},
+             "agg": {"type": "string", "enum": ["count", "sum", "mean", "nunique"],
+                     "description": "Aggregation for bar charts (default 'sum'). Use 'count' for row counts per category without needing value_column."}},
+         "required": ["chart_type", "group_column"]}},
+]
+
+# Lookup the agent uses to run whichever tool the model asks for.
+TOOL_FUNCTIONS = {
+    "get_total": get_total,
+    "total_by": total_by,
+    "describe_data": describe_data,
+    "average_of": average_of,
+    "list_values": list_values,
+    "revenue_by_month": revenue_by_month,
+    "count_rows": count_rows,
+    "top_rows": top_rows,
+    "group_summary": group_summary,
+    "get_ratio": get_ratio,
+    "make_chart": make_chart,
+}
+
+# Fails loudly at import time if a tool is described but has no function, or the reverse.
+_described = {t["name"] for t in TOOLS}
+_available = set(TOOL_FUNCTIONS)
+if _described != _available:
+    raise RuntimeError(f"tools.py is out of sync. Only in TOOLS: {_described - _available}. "
+                       f"Only in TOOL_FUNCTIONS: {_available - _described}.")
