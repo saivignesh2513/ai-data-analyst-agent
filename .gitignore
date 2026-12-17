@@ -5,3 +5,4 @@ __pycache__/
 .streamlit/secrets.toml
 big.csv
 empty.csv
+test_call.py
