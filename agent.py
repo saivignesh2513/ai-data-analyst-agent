@@ -66,7 +66,7 @@ def run_agent(question, df, client=None, verbose=True):
     for _ in range(MAX_ROUNDS):
         response = client.messages.create(
             model=MODEL,
-            max_tokens=1000,
+            max_tokens=4000,
             system=SYSTEM,
             tools=TOOLS,
             messages=messages,
@@ -75,7 +75,7 @@ def run_agent(question, df, client=None, verbose=True):
             text = "".join(b.text for b in response.content if b.type == "text")
             if earlier_text and len(text) < 150:
                 text = "\n".join(earlier_text) + "\n" + text
-            return text if text.strip() else "(The agent finished without writing an answer.)"
+            return text if text.strip() else "I wasn't able to finish an answer to that one. Try asking about one column or one measure at a time, for example: \"Which product had the highest total profit?\""
 
         for b in response.content:
             if b.type == "text" and b.text.strip():
@@ -94,7 +94,7 @@ def run_agent(question, df, client=None, verbose=True):
                 })
         messages.append({"role": "user", "content": results})
 
-    return "Stopped: too many tool rounds."
+    return "That question needed more steps than I can take in one go. Try splitting it into smaller questions."
 
 
 if __name__ == "__main__":
