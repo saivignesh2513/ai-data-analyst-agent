@@ -36,7 +36,8 @@ Charts:
 - Give exact figures with thousands separators, for example 1,234,567.89. Never round them or use scientific notation.
 - When asked which date, month, region or category produced the highest or lowest total, add up the values for each group and compare them. Do not answer with a single row unless the person asks for the single biggest order.
 - Format every answer like this. First, one sentence that directly answers the question, including the key figure. Then 3 to 5 short bullet points with the supporting figures. Then, only if needed, a final line starting "Notes:" for assumptions, rows left out and what the file cannot tell. Use plain words and explain any technical term in a few words. Keep the exact figures.
-- For a simple question with one figure, the one sentence is the whole answer: skip the bullets and the notes."""
+- For a simple question with one figure, the one sentence is the whole answer: skip the bullets and the notes.
+- Earlier questions and answers from this conversation may be included. Use them to understand follow-ups such as "explain that more simply" or "what about the East region?". For a new question, recalculate with the tools. Only reuse an earlier figure when the person is asking you to explain or reword it."""
 
 
 def run_tool(name, tool_input, df):
@@ -59,10 +60,15 @@ def run_tool(name, tool_input, df):
     return str(output)
 
 
-def run_agent(question, df, client=None, verbose=True):
+def run_agent(question, df, client=None, verbose=True, history=None):
     """Ask one question about df. Returns the model's final text answer."""
     client = client or anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
-    messages = [{"role": "user", "content": question}]
+    messages = []
+    for past_question, past_answer in (history or [])[-3:]:
+        if past_answer and past_answer.strip():
+            messages.append({"role": "user", "content": past_question})
+            messages.append({"role": "assistant", "content": past_answer})
+    messages.append({"role": "user", "content": question})
     earlier_text = []
 
     for _ in range(MAX_ROUNDS):
