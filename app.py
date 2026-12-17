@@ -93,7 +93,8 @@ if df is not None:
             before = len(figures)
             with st.spinner("Thinking..."):
                 try:
-                    answer = run_agent(question, df, verbose=False)
+                    past = [(h["question"], h["answer"]) for h in st.session_state["history"]]
+                    answer = run_agent(question, df, verbose=False, history=past)
                 except Exception as e:
                     print("Agent error:", repr(e))
                     st.error("The demo is temporarily unavailable. Please try again in a little while.")
