@@ -31,7 +31,10 @@ Charts:
 - Do not create a chart for a single number, a count, a yes/no answer, a short list of individual orders, or when you are refusing because the data is missing.
 - Create at most one chart per answer.
 - Only say a chart was created if the make_chart tool confirmed it. If the tool returned an error, say so and give the numbers in text.
-- The chart appears above your answer. Refer to it as "the chart above" in one short sentence."""
+- The chart appears above your answer. Refer to it as "the chart above" in one short sentence.
+- The person cannot see tool output. Never refer to it (for example "see the tool output above"). Write any figures you need into your answer.
+- Give exact figures with thousands separators, for example 1,234,567.89. Never round them or use scientific notation.
+- When asked which date, month, region or category produced the highest or lowest total, add up the values for each group and compare them. Do not answer with a single row unless the person asks for the single biggest order."""
 
 
 def run_tool(name, tool_input, df):
@@ -45,8 +48,10 @@ def run_tool(name, tool_input, df):
         return f"Tool '{name}' was called with invalid inputs: {e}"
     except Exception as e:  # keep the agent alive whatever a tool does
         return f"Tool '{name}' failed: {type(e).__name__}: {e}"
+    if isinstance(output, float):
+        return f"{output:,.2f}"
     if hasattr(output, "to_string"):
-        output = output.to_string()
+        output = output.to_string(float_format=lambda x: f"{x:,.2f}")
     if name == "make_chart":
         output = str(output) + "\n\nReminder: write the actual figures in your text answer, not just a mention of the chart."
     return str(output)

@@ -111,6 +111,14 @@ def list_values(df, column):
     return "\n".join(lines)
 
 
+def parse_dates(series):
+    parts = series.astype(str).str.extract(r"^\s*(\d{1,2})[-/.](\d{1,2})[-/.]\d{2,4}")
+    first = pd.to_numeric(parts[0], errors="coerce")
+    second = pd.to_numeric(parts[1], errors="coerce")
+    day_first = bool((first > 12).any() and not (second > 12).any())
+    return pd.to_datetime(series, errors="coerce", format="mixed", dayfirst=day_first)
+
+
 def revenue_by_month(df, date_column, value_column):
     if date_column not in df.columns:
         return f"Column '{date_column}' not found. Available columns: {list(df.columns)}"
@@ -120,7 +128,7 @@ def revenue_by_month(df, date_column, value_column):
         return f"Column '{value_column}' is not numeric."
 
     data = df.copy()
-    parsed_dates = pd.to_datetime(data[date_column], errors="coerce")
+    parsed_dates = parse_dates(data[date_column])
 
     # Reject columns that aren't dates (e.g., if >50% of non-null values failed to parse)
     valid_count = parsed_dates.notna().sum()
@@ -157,7 +165,7 @@ def top_rows(df, sort_column, n=5, ascending=False, filter_column=None, filter_v
     data = df.copy()
     if filter_column is not None and filter_value is not None:
         if filter_column not in data.columns:
-            return f"Column '{filter_column}' not found. Available columns: {list(df.columns)}"
+            return f"Column '{filter_column}' not found. Available columns: {list(data.columns)}"
         data = data[data[filter_column].astype(str) == str(filter_value)]
         if len(data) == 0:
             return f"No rows match {filter_column} = {filter_value}"
@@ -216,7 +224,7 @@ def group_summary(df, group_column, agg="count", value_column=None, filter_colum
 
     if filter_column is not None and filter_value is not None:
         if filter_column not in data.columns:
-            return f"Column '{filter_column}' not found. Available columns: {list(df.columns)}"
+            return f"Column '{filter_column}' not found. Available columns: {list(data.columns)}"
         data = data[data[filter_column].astype(str) == str(filter_value)]
         if len(data) == 0:
             return f"No rows match {filter_column} = {filter_value}"
@@ -271,7 +279,7 @@ def get_ratio(
     data = df.copy()
     if filter_column is not None and filter_value is not None:
         if filter_column not in data.columns:
-            return f"Column '{filter_column}' not found. Available columns: {list(df.columns)}"
+            return f"Column '{filter_column}' not found. Available columns: {list(data.columns)}"
         data = data[data[filter_column].astype(str) == str(filter_value)]
         if len(data) == 0:
             return f"No rows match {filter_column} = {filter_value}"
