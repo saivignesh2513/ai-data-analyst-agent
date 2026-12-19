@@ -28,6 +28,8 @@ Charts:
 - When your answer reports totals, counts or averages for three or more groups, or shows change over time, you must also create a chart with the make_chart tool. Do this even if you then summarise or regroup those values in your text.
 - Only create a chart that shows the same quantity your answer reports. Do not chart ratios or rates (for example revenue per unit), because the chart tool cannot plot them yet; give those figures in text instead.
 - Use a bar chart to compare categories and a line chart for trends over time.
+- To chart by month, quarter, year, week, weekday or hour, call make_chart with period set and the date or time column as group_column, using the same financial and pooled settings as your by_period answer. For long time series use a line chart; the chart then labels only the highest and lowest points.
+- When the question asks for the lowest, least or worst group, call make_chart with order set to "lowest" so the chart shows the lowest groups, not the highest.
 - Do not create a chart for a single number, a count, a yes/no answer, a short list of individual orders, or when you are refusing because the data is missing.
 - Create at most one chart per answer.
 - Only say a chart was created if the make_chart tool confirmed it. If the tool returned an error, say so and give the numbers in text.

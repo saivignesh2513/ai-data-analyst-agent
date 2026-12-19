@@ -328,10 +328,75 @@ def get_ratio(
     return "\n".join(formatted_lines)
 
 
-def make_chart(df, chart_type, group_column, value_column=None, filter_column=None, filter_value=None, agg="sum"):
+def _draw_series(ax, labels, values, as_line, number_format):
+    """Draw one series on ax. Long series get a readable layout: few x labels, only the highest and lowest points labelled."""
+    n = len(labels)
+    x = list(range(n))
+    vals = pd.Series(values, dtype=float)
+    if as_line:
+        ax.plot(x, vals.values, marker="o" if n <= 36 else None)
+        if n <= 24:
+            marks = [i for i in x if pd.notna(vals[i])]
+        else:
+            marks = [int(vals.idxmax()), int(vals.idxmin())]
+        for i in marks:
+            ax.annotate(number_format.format(vals[i]), (i, vals[i]), textcoords="offset points",
+                        xytext=(0, 8), ha="center", fontsize=8)
+        ax.margins(y=0.15)
+    else:
+        bars = ax.bar(x, vals.fillna(0).values)
+        ax.bar_label(bars, labels=["" if pd.isna(v) else number_format.format(v) for v in vals],
+                     padding=3, fontsize=8 if n <= 16 else 6)
+        ax.margins(y=0.1)
+    step = max(1, n // 12) if as_line else (1 if n <= 16 else 2)
+    ax.set_xticks(x[::step])
+    ax.set_xticklabels(labels[::step], rotation=40, ha="right", fontsize=8)
+
+
+def _period_chart(df, chart_type, date_column, value_column, filter_column, filter_value, agg, period, financial, pooled):
+    raw = by_period(df, date_column, period, value_column, agg, financial, pooled,
+                    filter_column, filter_value, _raw=True)
+    if isinstance(raw, str):
+        return raw
+    result, full, label_of, what, basis = raw
+    labels = [label_of(k) for k in full]
+    n = len(labels)
+    time_order = period in ("month", "quarter", "year", "week") and not pooled
+    as_line = time_order and (n > 24 or chart_type == "line")
+    number_format = "{:,.0f}" if agg in ("count", "sum") else "{:,.2f}"
+
+    fig, ax = plt.subplots(figsize=(10, 5))
+    _draw_series(ax, labels, result.values, as_line, number_format)
+    title = f"{what} by {period} of {date_column} ({basis})"
+    if filter_column is not None and filter_value is not None:
+        title += f", {filter_column} = {filter_value}"
+    ax.set_title(title, fontsize=10)
+    ax.set_ylabel(what)
+    fig.tight_layout()
+    figures.append(fig)
+    plt.close(fig)
+
+    lines = [f"{'Line' if as_line else 'Bar'} chart created: {title} ({n} {'points' if as_line else 'bars'})"]
+    if as_line and n > 24:
+        lines.append("Only the highest and lowest points are labelled on the chart.")
+    lines.append("")
+    for lab, v in zip(labels, result.values):
+        lines.append(f"{lab}: {'no data' if pd.isna(v) else number_format.format(v)}")
+    return "\n".join(lines)
+
+
+def make_chart(df, chart_type, group_column, value_column=None, filter_column=None, filter_value=None,
+               agg="sum", period=None, financial=False, pooled=False, order="highest"):
     chart_type = chart_type.lower()
     if chart_type not in ["bar", "line"]:
         return "Only bar and line charts are supported so far."
+    order = str(order).lower().strip()
+    if order not in ("highest", "lowest"):
+        return "order must be 'highest' or 'lowest'."
+
+    if period is not None:
+        return _period_chart(df, chart_type, group_column, value_column, filter_column, filter_value,
+                             agg, period, financial, pooled)
 
     if chart_type == "line":
         if not value_column:
@@ -340,29 +405,26 @@ def make_chart(df, chart_type, group_column, value_column=None, filter_column=No
         if isinstance(monthly, str):
             return monthly
 
+        labels = list(monthly.index.astype(str))
         fig, ax = plt.subplots(figsize=(9, 5))
-        ax.plot(monthly.index.astype(str), monthly.values, marker="o")
-        for x, y in zip(monthly.index.astype(str), monthly.values):
-            ax.annotate(f"{y:,.0f}", (x, y), textcoords="offset points", xytext=(0, 8), ha="center", fontsize=8)
-        ax.margins(y=0.12)
-
+        _draw_series(ax, labels, monthly.values, True, "{:,.0f}")
         title = f"{value_column} by month ({group_column})"
         ax.set_title(title)
         ax.set_xlabel("month")
         ax.set_ylabel(value_column)
-        plt.xticks(rotation=35, ha="right")
         fig.tight_layout()
 
         figures.append(fig)
         plt.close(fig)
 
-        return f"Line chart created: {title} ({len(monthly)} points)\n\n{monthly.to_string()}"
+        note = "\nOnly the highest and lowest points are labelled on the chart." if len(labels) > 24 else ""
+        return f"Line chart created: {title} ({len(monthly)} points){note}\n\n{monthly.to_string()}"
 
     # Bar chart powered by group_summary
     grouped = group_summary(df, group_column, agg=agg, value_column=value_column,
                             filter_column=filter_column, filter_value=filter_value)
     if isinstance(grouped, str):
-        # If group_summary returned a "Note: Showing top 20..." string, slice top 10 directly
+        # If group_summary returned a "Note: Showing top 20..." string, rebuild the full list here
         if "Note: Showing top 20 of" in grouped:
             data = df.copy()
             if filter_column is not None and filter_value is not None:
@@ -376,28 +438,26 @@ def make_chart(df, chart_type, group_column, value_column=None, filter_column=No
                 full = data.groupby(group_column)[value_column].mean().round(2).sort_values(ascending=False)
             else:
                 full = data.groupby(group_column)[value_column].nunique().sort_values(ascending=False)
-            total_groups = len(full)
-            top_data = full.head(10)
         else:
             return grouped
     else:
-        total_groups = len(grouped)
-        top_data = grouped.head(10)
+        full = grouped
+    total_groups = len(full)
+    top_data = full.head(10) if order == "highest" else full.sort_values(ascending=True).head(10)
 
     fig, ax = plt.subplots(figsize=(9, 5))
-    bars = ax.bar(top_data.index.astype(str), top_data.values)
     number_format = "{:,.0f}" if agg in ("count", "nunique") else "{:,.2f}"
-    ax.bar_label(bars, labels=[number_format.format(v) for v in top_data.values], padding=3, fontsize=8)
-    ax.margins(y=0.1)
+    _draw_series(ax, list(top_data.index.astype(str)), top_data.values, False, number_format)
 
     metric_label = "count" if agg == "count" else (f"{value_column}" if agg == "sum" else f"{agg} of {value_column}")
     title = f"{metric_label} by {group_column}"
+    if order == "lowest":
+        title = "Lowest: " + title
     if filter_column is not None and filter_value is not None:
         title += f" ({filter_column} = {filter_value})"
     ax.set_title(title)
     ax.set_xlabel(group_column)
     ax.set_ylabel(metric_label)
-    plt.xticks(rotation=35, ha="right")
     fig.tight_layout()
 
     figures.append(fig)
@@ -405,7 +465,7 @@ def make_chart(df, chart_type, group_column, value_column=None, filter_column=No
 
     summary = f"Bar chart created: {title} ({len(top_data)} bars)"
     if total_groups > 10:
-        summary += f" — showing top 10 of {total_groups} groups"
+        summary += f" — showing the {'lowest' if order == 'lowest' else 'top'} 10 of {total_groups} groups"
 
     return f"{summary}\n\n{top_data.to_string()}"
 
@@ -434,7 +494,7 @@ def date_convention(series):
 
 
 def by_period(df, date_column, period="month", value_column=None, agg="sum",
-              financial=False, pooled=False, filter_column=None, filter_value=None):
+              financial=False, pooled=False, filter_column=None, filter_value=None, _raw=False):
     if date_column not in df.columns:
         return f"Column '{date_column}' not found. Available columns: {list(df.columns)}"
     if period not in PERIODS:
@@ -548,6 +608,8 @@ def by_period(df, date_column, period="month", value_column=None, agg="sum",
     else:
         basis = ("financial, July to June" if financial else "calendar") + (", pooled across years" if pooled else ", in time order")
     what = "Row count" if is_count else f"{agg.capitalize()} of {value_column}"
+    if _raw:  # used by make_chart: the numbers and labels, before they are turned into text
+        return result, full, label_of, what, basis
     lines = [f"{what} by {period} of {date_column} ({basis}).",
              f"{'Times' if period == 'hour' else 'Dates'} were read as {convention}."]
     if unreadable:
@@ -652,7 +714,7 @@ TOOLS = [
          "required": ["numerator_column"]}},
 
     {"name": "make_chart",
-     "description": "Creates a chart: use 'line' for trends over time (where group_column is a date column and value_column is numeric) and 'bar' for comparing categories (top 10 groups, supporting agg='count', 'sum', 'mean', or 'nunique'). Use whenever the user asks for a chart or asks how a metric changed over time.",
+     "description": "Creates a chart. 'bar' compares categories (10 highest groups by default, or the 10 lowest with order='lowest'; agg 'count', 'sum', 'mean' or 'nunique'). 'line' shows a monthly trend over time (group_column is a date column, value_column numeric). To chart by month, quarter, year, week, weekday or hour of the day, set period (group_column is then the date or time column; agg may also be 'min' or 'max'); use the same financial and pooled settings as the by_period tool. Use whenever the user asks for a chart or asks how a metric changed over time.",
      "input_schema": {"type": "object",
          "properties": {
              "chart_type": {"type": "string", "enum": ["bar", "line"]},
@@ -660,8 +722,14 @@ TOOLS = [
              "value_column": {"type": "string", "description": "Numeric column to total, e.g. revenue. Not needed for bar charts with agg='count'."},
              "filter_column": {"type": "string", "description": "Optional. Column to filter on."},
              "filter_value": {"type": "string", "description": "Optional. Value filter_column must equal."},
-             "agg": {"type": "string", "enum": ["count", "sum", "mean", "nunique"],
-                     "description": "Aggregation for bar charts (default 'sum'). Use 'count' for row counts per category without needing value_column."}},
+             "agg": {"type": "string", "enum": ["count", "sum", "mean", "nunique", "min", "max"],
+                     "description": "Aggregation for bar charts (default 'sum'). Use 'count' for row counts per category without needing value_column. 'min' and 'max' work only with period."},
+             "period": {"type": "string", "enum": ["month", "quarter", "year", "week", "weekday", "hour"],
+                        "description": "Optional. Group a date or time column by this period instead of by category."},
+             "financial": {"type": "boolean", "description": "With period: true for Australian financial quarters and years (July to June)."},
+             "pooled": {"type": "boolean", "description": "With period month or quarter: true to combine the same month or quarter across years."},
+             "order": {"type": "string", "enum": ["highest", "lowest"],
+                       "description": "For bar charts by category: 'highest' (default) shows the 10 largest groups, 'lowest' the 10 smallest. Use 'lowest' for questions about the lowest, least or worst group."}},
          "required": ["chart_type", "group_column"]}},
 
     {"name": "by_period",
