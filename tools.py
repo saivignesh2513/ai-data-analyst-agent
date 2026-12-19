@@ -1,4 +1,4 @@
-"""All 11 analyst-agent tools in one place.
+"""All 12 analyst-agent tools in one place.
 
 Each tool has three parts, kept together in this file:
 1. the function (does the calculation with pandas)
@@ -410,6 +410,139 @@ def make_chart(df, chart_type, group_column, value_column=None, filter_column=No
     return f"{summary}\n\n{top_data.to_string()}"
 
 
+MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+PERIODS = ("month", "quarter", "year", "week")
+AGGS = ("sum", "mean", "count", "min", "max")
+
+
+def date_convention(series):
+    """Say in words how the dates in this column were read."""
+    parts = series.astype(str).str.extract(r"^\s*(\d{1,2})[-/.](\d{1,2})[-/.]\d{2,4}")
+    first = pd.to_numeric(parts[0], errors="coerce")
+    second = pd.to_numeric(parts[1], errors="coerce")
+    if first.isna().all():
+        return "year first (for example 2026-03-15), so there is no day/month ambiguity"
+    a, b = bool((first > 12).any()), bool((second > 12).any())
+    if a and not b:
+        return "day/month/year (some first numbers are above 12)"
+    if b and not a:
+        return "month/day/year (some second numbers are above 12)"
+    if a and b:
+        return "a mix of day/month/year and month/day/year; each date was read by whichever order is possible"
+    return "month/day/year, assumed because every date could be read either way"
+
+
+def by_period(df, date_column, period="month", value_column=None, agg="sum",
+              financial=False, pooled=False, filter_column=None, filter_value=None):
+    if date_column not in df.columns:
+        return f"Column '{date_column}' not found. Available columns: {list(df.columns)}"
+    if period not in PERIODS:
+        return f"Period must be one of {list(PERIODS)}."
+    if agg not in AGGS:
+        return f"Aggregation must be one of {list(AGGS)}."
+    if agg != "count":
+        if value_column is None:
+            return f"Aggregation '{agg}' needs a value_column."
+        if value_column not in df.columns:
+            return f"Column '{value_column}' not found. Available columns: {list(df.columns)}"
+        if not pd.api.types.is_numeric_dtype(df[value_column]):
+            return f"Column '{value_column}' is not numeric."
+    if pooled and period not in ("month", "quarter"):
+        return "Pooling across years only makes sense for month or quarter."
+
+    data = df.copy()
+    if filter_column is not None and filter_value is not None:
+        if filter_column not in data.columns:
+            return f"Column '{filter_column}' not found. Available columns: {list(df.columns)}"
+        data = data[data[filter_column].astype(str) == str(filter_value)]
+        if len(data) == 0:
+            return f"No rows match {filter_column} = {filter_value}"
+
+    convention = date_convention(data[date_column])
+    parsed = parse_dates(data[date_column])
+    unreadable = int(parsed.isna().sum())
+    data = data[parsed.notna()]
+    parsed = parsed[parsed.notna()]
+    if len(data) == 0:
+        return f"Column '{date_column}' doesn't look like dates, so I can't group it by {period}."
+
+    # one key per row, plus the full ordered list of labels
+    if pooled:
+        if period == "month":
+            start = 7 if financial else 1
+            order = [((start - 1 + i) % 12) + 1 for i in range(12)]
+            key = parsed.dt.month
+            labels = {m: MONTH_NAMES[m - 1] for m in order}
+        else:
+            if financial:
+                key = ((parsed.dt.month - 7) % 12) // 3 + 1
+                labels = {1: "FQ1 (Jul to Sep)", 2: "FQ2 (Oct to Dec)", 3: "FQ3 (Jan to Mar)", 4: "FQ4 (Apr to Jun)"}
+            else:
+                key = parsed.dt.quarter
+                labels = {q: f"Q{q}" for q in (1, 2, 3, 4)}
+            order = [1, 2, 3, 4]
+        full = order
+        label_of = labels.get
+    else:
+        if period == "month":
+            per = parsed.dt.to_period("M")
+            full = list(pd.period_range(per.min(), per.max(), freq="M"))
+            label_of = lambda p: str(p)
+        elif period == "quarter":
+            per = parsed.dt.to_period("Q-JUN" if financial else "Q")
+            full = list(pd.period_range(per.min(), per.max(), freq=per.dtype.freq))
+            if financial:
+                label_of = lambda p: (f"FY{p.qyear} Q{p.quarter} "
+                                      f"({MONTH_NAMES[p.start_time.month - 1]} to {MONTH_NAMES[p.end_time.month - 1]} {p.end_time.year})")
+            else:
+                label_of = lambda p: f"{p.year} Q{p.quarter}"
+        elif period == "year":
+            if financial:
+                per = parsed.dt.to_period("Q-JUN").dt.qyear
+                label_of = lambda y: f"FY{y} (Jul {y - 1} to Jun {y})"
+            else:
+                per = parsed.dt.year
+                label_of = lambda y: str(y)
+            full = list(range(int(per.min()), int(per.max()) + 1))
+        else:
+            per = parsed.dt.to_period("W")
+            full = list(pd.period_range(per.min(), per.max(), freq="W"))
+            label_of = lambda p: f"week of {p.start_time.date()}"
+        key = per
+
+    if len(full) > 400:
+        return f"That would give {len(full)} periods, which is too many to list. Try a longer period."
+
+    if agg == "count":
+        grouped = data.groupby(key.values).size()
+    else:
+        grouped = data[value_column].groupby(key.values).agg(agg)
+    grouped = grouped.dropna()
+    result = grouped.reindex(full)
+    empty = int(result.isna().sum())
+    if agg in ("sum", "count"):
+        result = result.fillna(0)
+
+    is_count = agg == "count"
+    fmt = (lambda v: f"{int(v):,}") if is_count else (lambda v: f"{v:,.2f}")
+    basis = ("financial, July to June" if financial else "calendar") + (", pooled across years" if pooled else ", in time order")
+    what = "Row count" if is_count else f"{agg.capitalize()} of {value_column}"
+    lines = [f"{what} by {period} of {date_column} ({basis}).",
+             f"Dates were read as {convention}."]
+    if unreadable:
+        lines.append(f"{unreadable} rows with a missing or unreadable date are left out.")
+    for k in full:
+        v = result.loc[k] if not isinstance(full[0], pd.Period) else result.loc[k]
+        lines.append(f"{label_of(k)}: {'no data' if pd.isna(v) else fmt(v)}")
+    hi, lo = grouped.max(), grouped.min()
+    hi_labels = ", ".join(label_of(k) for k in grouped[grouped == hi].index)
+    lo_labels = ", ".join(label_of(k) for k in grouped[grouped == lo].index)
+    lines.append(f"Highest: {hi_labels} ({fmt(hi)}). Lowest among periods with rows: {lo_labels} ({fmt(lo)}).")
+    if empty:
+        lines.append(f"{empty} periods in the range have no rows" + (" and are shown as 0." if agg in ("sum", "count") else "."))
+    return "\n".join(lines)
+
+
 # ------------------------------------------------- descriptions for the model
 
 TOOLS = [
@@ -509,6 +642,20 @@ TOOLS = [
              "agg": {"type": "string", "enum": ["count", "sum", "mean", "nunique"],
                      "description": "Aggregation for bar charts (default 'sum'). Use 'count' for row counts per category without needing value_column."}},
          "required": ["chart_type", "group_column"]}},
+
+    {"name": "by_period",
+     "description": "Groups rows by month, quarter, year or week of a date column and returns a total, average, count, minimum or maximum for each period, in time order, with empty periods shown, plus the highest and lowest periods and how the dates were read. Use for any question about months, quarters, years or weeks, such as 'revenue by quarter', 'orders per month' or 'which month had the highest profit'. Set financial to true for Australian financial years (July to June). Set pooled to true to add up the same month or quarter across all years (for example all Februaries together) instead of listing each period in time order.",
+     "input_schema": {"type": "object",
+         "properties": {
+             "date_column": {"type": "string", "description": "The date column, e.g. order_date"},
+             "period": {"type": "string", "enum": ["month", "quarter", "year", "week"], "description": "How to group the dates"},
+             "value_column": {"type": "string", "description": "Numeric column to add up or average. Leave out when counting rows."},
+             "agg": {"type": "string", "enum": ["sum", "mean", "count", "min", "max"], "description": "What to calculate per period. Default sum. Use count for the number of rows."},
+             "financial": {"type": "boolean", "description": "True for financial quarters and years starting in July. Default false (calendar)."},
+             "pooled": {"type": "boolean", "description": "True to combine the same month or quarter across years. Default false (time order)."},
+             "filter_column": {"type": "string", "description": "Optional. Column to filter on, e.g. region"},
+             "filter_value": {"type": "string", "description": "Optional. Value filter_column must equal, e.g. West"}},
+         "required": ["date_column", "period"]}},
 ]
 
 # Lookup the agent uses to run whichever tool the model asks for.
@@ -524,6 +671,7 @@ TOOL_FUNCTIONS = {
     "group_summary": group_summary,
     "get_ratio": get_ratio,
     "make_chart": make_chart,
+    "by_period": by_period,
 }
 
 # Fails loudly at import time if a tool is described but has no function, or the reverse.

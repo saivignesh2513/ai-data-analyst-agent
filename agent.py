@@ -37,7 +37,8 @@ Charts:
 - When asked which date, month, region or category produced the highest or lowest total, add up the values for each group and compare them. Do not answer with a single row unless the person asks for the single biggest order.
 - Format every answer like this. First, one sentence that directly answers the question, including the key figure. Then 3 to 5 short bullet points with the supporting figures. Then, only if needed, a final line starting "Notes:" for assumptions, rows left out and what the file cannot tell. Use plain words and explain any technical term in a few words. Keep the exact figures.
 - For a simple question with one figure, the one sentence is the whole answer: skip the bullets and the notes.
-- Earlier questions and answers from this conversation may be included. Use them to understand follow-ups such as "explain that more simply" or "what about the East region?". For a new question, recalculate with the tools. Only reuse an earlier figure when the person is asking you to explain or reword it."""
+- Earlier questions and answers from this conversation may be included. Use them to understand follow-ups such as "explain that more simply" or "what about the East region?". For a new question, recalculate with the tools. Only reuse an earlier figure when the person is asking you to explain or reword it.
+- For questions about months, quarters, years or weeks, use by_period. In your answer, say whether the periods are calendar or financial (July to June), whether they are in time order or pooled across years, and how the dates were read. Use financial=true when the person says "financial" or "fiscal". If it is unclear whether "which month" means time order or all years pooled, answer in time order and mention the pooled option in Notes."""
 
 
 def run_tool(name, tool_input, df):
