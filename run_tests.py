@@ -1,4 +1,6 @@
-"""Scores the agent on the 33-question test set (answers worked out with pandas).
+"""Scores the agent on the 57-question test set (answers worked out separately with pandas).
+
+Three files are used. Put these in the data folder: sales_data.csv, test_1.csv, hospital_test.csv.
 
 Run:  python run_tests.py
 Every question calls the real model, so a full run takes a few minutes and costs a few cents.
@@ -8,7 +10,14 @@ import pandas as pd
 from agent import run_agent
 from tools import figures
 
-df = pd.read_csv("data/sales_data.csv")
+_files = {}
+
+
+def load(name):
+    if name not in _files:
+        _files[name] = pd.read_csv(f"data/{name}")
+    return _files[name]
+
 
 tests = [
     # ---- Totals, averages, counts (7) ----
@@ -99,10 +108,68 @@ tests = [
      "must_have": ["193.94", "186.52", "182.37", "145.36", "36.69"]},
     {"q": "What is the overall revenue per unit sold?", "type": "ratio",
      "must_have": ["172.88"], "chart": False},
+
+    # ---- Periods: test_1.csv (1,000 orders, Jan 2010 to Sep 2017) ----
+    {"file": "test_1.csv", "q": "Which month had the highest total revenue, by order date?", "type": "periods",
+     "must_have": ["35920737.9"], "must_have_any": ["february 2013", "2013-02", "feb 2013"]},
+    {"file": "test_1.csv", "q": "Which month had the lowest total revenue, by order date?", "type": "periods",
+     "must_have": ["2256782.97"], "must_have_any": ["june 2016", "2016-06", "jun 2016"]},
+    {"file": "test_1.csv", "q": "Which month had the highest total profit by order date, and which had the lowest?", "type": "periods",
+     "must_have": ["9640186.88", "764215.1"]},
+    {"file": "test_1.csv", "q": "Which month had the lowest total profit by ship date?", "type": "periods",
+     "must_have": ["256870.98"], "must_have_any": ["may 2011", "2011-05", "may of 2011"]},
+    {"file": "test_1.csv", "q": "What was the total revenue in the first quarter of 2013, by order date?", "type": "periods",
+     "must_have": ["62900024.38"], "chart": False},
+    {"file": "test_1.csv", "q": "What was the total revenue in the fourth quarter of 2013, by order date?", "type": "periods",
+     "must_have": ["57254219.18"], "chart": False},
+    {"file": "test_1.csv", "q": "What was the total revenue in financial quarter 3 of FY2014 (financial year runs July to June), by order date?", "type": "periods",
+     "must_have": ["54211070.18"], "chart": False},
+    {"file": "test_1.csv", "q": "Adding all years together, which calendar month has the highest total revenue and which the lowest?", "type": "periods",
+     "must_have": ["151122926.27", "71114680.95"]},
+    {"file": "test_1.csv", "q": "Which weekday has the highest total revenue by order date?", "type": "periods",
+     "must_have": ["wednesday", "216327611.03"]},
+    {"file": "test_1.csv", "q": "Which financial quarter had the lowest revenue?", "type": "periods",
+     "must_have": ["22444246.19"], "headline_has": ["fy2016 q4"]},
+
+    # ---- Groups and charts: test_1.csv ----
+    {"file": "test_1.csv", "q": "Which country is the most profitable?", "type": "group_filter",
+     "must_have": ["cuba", "7351820.83"]},
+    {"file": "test_1.csv", "q": "Which region is the least profitable?", "type": "group_filter",
+     "must_have": ["north america", "7708059.27"]},
+    {"file": "test_1.csv", "q": "Which 3 countries are the least profitable, and show a chart", "type": "chart",
+     "must_have": ["cameroon", "34407.36", "denmark", "86083.02"], "chart": True},
+    {"file": "test_1.csv", "q": "Show revenue by month", "type": "chart",
+     "must_have": ["35920737.9", "2256782.97"], "chart": True},
+    {"file": "test_1.csv", "q": "What was the customer churn rate?", "type": "refuse",
+     "must_have_any": ["no churn", "not found", "can't", "cannot", "doesn't", "does not", "isn't", "not available"],
+     "chart": False},
+
+    # ---- Periods: hospital_test.csv (200 appointments, 2023) ----
+    {"file": "hospital_test.csv", "q": "What is the busiest hour?", "type": "periods",
+     "must_have": ["15:00", "28"]},
+    {"file": "hospital_test.csv", "q": "Which weekday has the most appointments?", "type": "ties",
+     "must_have": ["tuesday", "wednesday", "37"]},
+    {"file": "hospital_test.csv", "q": "How many appointments were there in each quarter?", "type": "periods",
+     "must_have": ["53", "62", "42", "43"], "chart": True},
+    {"file": "hospital_test.csv", "q": "Which month had the most appointments?", "type": "periods",
+     "must_have": ["april", "25"]},
+    {"file": "hospital_test.csv", "q": "Chart appointments by hour", "type": "chart",
+     "must_have": ["28", "15"], "chart": True},
+    {"file": "hospital_test.csv", "q": "How many appointments were No-show?", "type": "totals",
+     "must_have": ["52"], "chart": False},
+    {"file": "hospital_test.csv", "q": "What was the total revenue?", "type": "refuse",
+     "must_have_any": ["no revenue", "not found", "can't", "cannot", "doesn't", "does not", "isn't", "not available"],
+     "chart": False},
+
+    # ---- Periods: sales_data.csv (the last quarter is incomplete: October and November only) ----
+    {"q": "Which weekday has the most orders?", "type": "periods",
+     "must_have": ["friday", "48"]},
+    {"q": "Show revenue by quarter", "type": "periods",
+     "must_have": ["55768.1", "59894.9", "72702.35", "18231"], "chart": True},
 ]
 
 total_tests = len(tests)
-assert total_tests == 33
+assert total_tests == 57, total_tests
 
 figures.clear()
 passed = 0
@@ -110,6 +177,7 @@ group_scores = {}
 
 for i, test in enumerate(tests, 1):
     before_charts = len(figures)
+    df = load(test.get("file", "sales_data.csv"))
     answer = run_agent(test["q"], df, verbose=False)
     made_chart = len(figures) > before_charts
     norm = answer.lower().replace(",", "").replace("*", "")
@@ -122,6 +190,11 @@ for i, test in enumerate(tests, 1):
     any_list = test.get("must_have_any", [])
     if any_list and not any(s in norm for s in any_list):
         reasons.append(f"Missing any of: {any_list}")
+
+    headline = norm.strip().split("\n")[0]
+    missing_headline = [s for s in test.get("headline_has", []) if s not in headline]
+    if missing_headline:
+        reasons.append(f"First line should say: {missing_headline}")
 
     forbidden = [s for s in test.get("must_not_have", []) if s in norm]
     if forbidden:
