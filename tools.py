@@ -411,7 +411,8 @@ def make_chart(df, chart_type, group_column, value_column=None, filter_column=No
 
 
 MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-PERIODS = ("month", "quarter", "year", "week")
+DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+PERIODS = ("month", "quarter", "year", "week", "weekday", "hour")
 AGGS = ("sum", "mean", "count", "min", "max")
 
 
@@ -447,7 +448,7 @@ def by_period(df, date_column, period="month", value_column=None, agg="sum",
             return f"Column '{value_column}' not found. Available columns: {list(df.columns)}"
         if not pd.api.types.is_numeric_dtype(df[value_column]):
             return f"Column '{value_column}' is not numeric."
-    if pooled and period not in ("month", "quarter"):
+    if pooled and period in ("year", "week"):
         return "Pooling across years only makes sense for month or quarter."
 
     data = df.copy()
@@ -458,16 +459,31 @@ def by_period(df, date_column, period="month", value_column=None, agg="sum",
         if len(data) == 0:
             return f"No rows match {filter_column} = {filter_value}"
 
-    convention = date_convention(data[date_column])
-    parsed = parse_dates(data[date_column])
+    if period == "hour":
+        convention = "24-hour clock times"
+        parsed = pd.to_datetime(data[date_column], errors="coerce", format="mixed")
+        if parsed.notna().any() and parsed.dt.hour[parsed.notna()].nunique() == 1 \
+                and not data[date_column].astype(str).str.contains(":").any():
+            return f"Column '{date_column}' holds dates without a time of day, so I can't group it by hour."
+    else:
+        convention = date_convention(data[date_column])
+        parsed = parse_dates(data[date_column])
     unreadable = int(parsed.isna().sum())
     data = data[parsed.notna()]
     parsed = parsed[parsed.notna()]
     if len(data) == 0:
-        return f"Column '{date_column}' doesn't look like dates, so I can't group it by {period}."
+        return f"Column '{date_column}' doesn't look like dates or times, so I can't group it by {period}."
 
     # one key per row, plus the full ordered list of labels
-    if pooled:
+    if period == "weekday":
+        key = parsed.dt.dayofweek
+        full = list(range(7))
+        label_of = lambda d: DAY_NAMES[d]
+    elif period == "hour":
+        key = parsed.dt.hour
+        full = list(range(int(key.min()), int(key.max()) + 1))
+        label_of = lambda h: f"{h:02d}:00 to {h:02d}:59"
+    elif pooled:
         if period == "month":
             start = 7 if financial else 1
             order = [((start - 1 + i) % 12) + 1 for i in range(12)]
@@ -525,10 +541,15 @@ def by_period(df, date_column, period="month", value_column=None, agg="sum",
 
     is_count = agg == "count"
     fmt = (lambda v: f"{int(v):,}") if is_count else (lambda v: f"{v:,.2f}")
-    basis = ("financial, July to June" if financial else "calendar") + (", pooled across years" if pooled else ", in time order")
+    if period == "weekday":
+        basis = "all weeks combined, Monday first"
+    elif period == "hour":
+        basis = "all days combined"
+    else:
+        basis = ("financial, July to June" if financial else "calendar") + (", pooled across years" if pooled else ", in time order")
     what = "Row count" if is_count else f"{agg.capitalize()} of {value_column}"
     lines = [f"{what} by {period} of {date_column} ({basis}).",
-             f"Dates were read as {convention}."]
+             f"{'Times' if period == 'hour' else 'Dates'} were read as {convention}."]
     if unreadable:
         lines.append(f"{unreadable} rows with a missing or unreadable date are left out.")
     for k in full:
@@ -644,11 +665,11 @@ TOOLS = [
          "required": ["chart_type", "group_column"]}},
 
     {"name": "by_period",
-     "description": "Groups rows by month, quarter, year or week of a date column and returns a total, average, count, minimum or maximum for each period, in time order, with empty periods shown, plus the highest and lowest periods and how the dates were read. Use for any question about months, quarters, years or weeks, such as 'revenue by quarter', 'orders per month' or 'which month had the highest profit'. Set financial to true for Australian financial years (July to June). Set pooled to true to add up the same month or quarter across all years (for example all Februaries together) instead of listing each period in time order.",
+     "description": "Groups rows by month, quarter, year, week, weekday (Monday to Sunday) or hour of the day, using a date column (or a time column for hour), and returns a total, average, count, minimum or maximum for each period, in time order, with empty periods shown, plus the highest and lowest periods and how the dates were read. Use for any question about months, quarters, years, weeks, weekdays or hours, such as 'revenue by quarter', 'orders per month', 'which weekday is busiest' or 'what is the busiest hour'. Set financial to true for Australian financial years (July to June). Set pooled to true to add up the same month or quarter across all years (for example all Februaries together) instead of listing each period in time order.",
      "input_schema": {"type": "object",
          "properties": {
-             "date_column": {"type": "string", "description": "The date column, e.g. order_date"},
-             "period": {"type": "string", "enum": ["month", "quarter", "year", "week"], "description": "How to group the dates"},
+             "date_column": {"type": "string", "description": "The date column, e.g. order_date. For period hour, use the column holding the time of day, e.g. appointment_time."},
+             "period": {"type": "string", "enum": ["month", "quarter", "year", "week", "weekday", "hour"], "description": "How to group. weekday and hour combine all weeks or all days."},
              "value_column": {"type": "string", "description": "Numeric column to add up or average. Leave out when counting rows."},
              "agg": {"type": "string", "enum": ["sum", "mean", "count", "min", "max"], "description": "What to calculate per period. Default sum. Use count for the number of rows."},
              "financial": {"type": "boolean", "description": "True for financial quarters and years starting in July. Default false (calendar)."},
