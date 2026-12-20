@@ -1,5 +1,12 @@
+import os
 import streamlit as st
 import pandas as pd
+
+try:
+    if "ANTHROPIC_API_KEY" not in os.environ and "ANTHROPIC_API_KEY" in st.secrets:
+        os.environ["ANTHROPIC_API_KEY"] = st.secrets["ANTHROPIC_API_KEY"]
+except Exception:
+    pass
 
 from agent import run_agent
 from tools import figures
