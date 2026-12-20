@@ -1,4 +1,4 @@
-"""Scores the agent on the 57-question test set (answers worked out separately with pandas).
+"""Scores the agent on the 60-question test set (answers worked out separately with pandas).
 
 Three files are used. Put these in the data folder: sales_data.csv, test_1.csv, hospital_test.csv.
 
@@ -166,10 +166,18 @@ tests = [
      "must_have": ["friday", "48"]},
     {"q": "Show revenue by quarter", "type": "periods",
      "must_have": ["55768.1", "59894.9", "72702.35", "18231"], "chart": True},
+
+    # ---- Date window filter (3) ----
+    {"file": "test_1.csv", "q": "Make a chart for revenue by region for quarter one 2016", "type": "dates",
+     "must_have": ["22108850.63", "121774.4"], "chart": True},
+    {"q": "What is the total revenue by region from March to May 2026?", "type": "dates",
+     "must_have": ["15969.35", "13120.8", "8838.75", "7248"]},
+    {"file": "hospital_test.csv", "q": "How many appointments in April 2023 had each status?", "type": "dates",
+     "must_have": ["completed", "9", "cancelled", "7"]},
 ]
 
 total_tests = len(tests)
-assert total_tests == 57, total_tests
+assert total_tests == 60, total_tests
 
 figures.clear()
 passed = 0

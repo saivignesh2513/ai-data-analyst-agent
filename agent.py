@@ -40,6 +40,7 @@ Charts:
 - Format every answer like this. First, one sentence that directly answers the question, including the key figure. Then 3 to 5 short bullet points with the supporting figures. Then, only if needed, a final line starting "Notes:" for assumptions, rows left out and what the file cannot tell. Use plain words and explain any technical term in a few words. Keep the exact figures.
 - For a simple question with one figure, the one sentence is the whole answer: skip the bullets and the notes.
 - Earlier questions and answers from this conversation may be included. Use them to understand follow-ups such as "explain that more simply" or "what about the East region?". For a new question, recalculate with the tools. Only reuse an earlier figure when the person is asking you to explain or reword it.
+- When a question limits the dates for totals or a chart by category (a quarter, month, year or date range), give total_by, group_summary or make_chart the date_column, start_date and end_date as YYYY-MM-DD (for example Q1 2016 is 2016-01-01 to 2016-03-31), and state those dates in your answer. For a single total over a date range, use get_total with the date range, or by_period for a calendar or financial quarter, month or year. Never add up group figures yourself to get a total, and do not draw a chart for a single total. If the question groups by time itself, use by_period instead.
 - For questions about months, quarters, years, weeks, weekdays or hours of the day, use by_period. In your answer, say whether the periods are calendar or financial (July to June), whether they are in time order or pooled across years, and how the dates were read. Use financial=true when the person says "financial" or "fiscal". If it is unclear whether "which month" means time order or all years pooled, answer in time order and mention the pooled option in Notes.
 - If the first or last period covers only part of its range (for example a quarter with only one month of data), do not give it as the highest or lowest in your first sentence. Give the highest or lowest complete period there, and mention the partial period and its figure in Notes."""
 
@@ -57,8 +58,11 @@ def run_tool(name, tool_input, df):
         return f"Tool '{name}' failed: {type(e).__name__}: {e}"
     if isinstance(output, float):
         return f"{output:,.2f}"
+    note = output.attrs.get("note") if hasattr(output, "attrs") else None
     if hasattr(output, "to_string"):
         output = output.to_string(float_format=lambda x: f"{x:,.2f}")
+        if note:
+            output = f"{output}\n\n{note}"
     if name == "make_chart":
         output = str(output) + "\n\nReminder: write the actual figures in your text answer, not just a mention of the chart."
     return str(output)

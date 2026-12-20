@@ -46,15 +46,22 @@ figures = ThreadFigures()
 
 # ---------------------------------------------------------------- functions
 
-def get_total(df, column):
+def get_total(df, column, date_column=None, start_date=None, end_date=None):
     if column not in df.columns:
         return f"Column '{column}' not found. Available columns: {list(df.columns)}"
     if not pd.api.types.is_numeric_dtype(df[column]):
         return f"Column '{column}' is not numeric, so it cannot be summed."
-    return round(float(df[column].sum()), 2)
+    data, note = date_window(df, date_column, start_date, end_date)
+    if data is None:
+        return note
+    total = round(float(data[column].sum()), 2)
+    if note:
+        return f"{total:,.2f}\n{note}"
+    return total
 
 
-def total_by(df, group_column, value_column, filter_column=None, filter_value=None):
+def total_by(df, group_column, value_column, filter_column=None, filter_value=None,
+             date_column=None, start_date=None, end_date=None):
     if group_column not in df.columns:
         return f"Column '{group_column}' not found. Available columns: {list(df.columns)}"
     if value_column not in df.columns:
@@ -69,10 +76,17 @@ def total_by(df, group_column, value_column, filter_column=None, filter_value=No
             return f"Column '{filter_column}' not found. Available columns: {list(data.columns)}"
         data = data[data[filter_column].astype(str) == str(filter_value)]
 
+    data, note = date_window(data, date_column, start_date, end_date)
+    if data is None:
+        return note
+
     if data[group_column].isnull().any():
         data[group_column] = data[group_column].astype(object).fillna("Unknown (missing)")
 
-    return data.groupby(group_column)[value_column].sum().sort_values(ascending=False)
+    result = data.groupby(group_column)[value_column].sum().sort_values(ascending=False)
+    if note:
+        result.attrs["note"] = note
+    return result
 
 
 def describe_data(df):
@@ -117,6 +131,38 @@ def parse_dates(series):
     second = pd.to_numeric(parts[1], errors="coerce")
     day_first = bool((first > 12).any() and not (second > 12).any())
     return pd.to_datetime(series, errors="coerce", format="mixed", dayfirst=day_first)
+
+
+def date_window(df, date_column=None, start_date=None, end_date=None):
+    """Keep only rows whose date falls from start_date to end_date (both included, as YYYY-MM-DD).
+    Returns (rows, note). If something is wrong, returns (None, message for the model)."""
+    if date_column is None and start_date is None and end_date is None:
+        return df, None
+    if date_column is None or (start_date is None and end_date is None):
+        return None, "A date range needs date_column and at least one of start_date and end_date."
+    if date_column not in df.columns:
+        return None, f"Column '{date_column}' not found. Available columns: {list(df.columns)}"
+    start = pd.to_datetime(start_date, errors="coerce") if start_date else None
+    end = pd.to_datetime(end_date, errors="coerce") if end_date else None
+    if (start_date and pd.isna(start)) or (end_date and pd.isna(end)):
+        return None, "start_date and end_date must look like 2016-01-31 (year-month-day)."
+    parsed = parse_dates(df[date_column])
+    keep = parsed.notna()
+    if start is not None:
+        keep &= parsed >= start
+    if end is not None:
+        keep &= parsed < end.normalize() + pd.Timedelta(days=1)
+    rows = df[keep]
+    first = start_date or "the start of the file"
+    last = end_date or "the end of the file"
+    if len(rows) == 0:
+        return None, f"No rows have {date_column} from {first} to {last}."
+    note = (f"Only rows with {date_column} from {first} to {last} are included "
+            f"({len(rows)} of {len(df)} rows). Dates were read as {date_convention(df[date_column])}.")
+    unreadable = int(parsed.isna().sum())
+    if unreadable:
+        note += f" {unreadable} rows with a missing or unreadable date are left out."
+    return rows, note
 
 
 def revenue_by_month(df, date_column, value_column):
@@ -202,7 +248,8 @@ def top_rows(df, sort_column, n=5, ascending=False, filter_column=None, filter_v
     return result
 
 
-def group_summary(df, group_column, agg="count", value_column=None, filter_column=None, filter_value=None):
+def group_summary(df, group_column, agg="count", value_column=None, filter_column=None, filter_value=None,
+                  date_column=None, start_date=None, end_date=None):
     valid_aggs = ["count", "sum", "mean", "nunique"]
     agg = str(agg).lower().strip()
     if agg not in valid_aggs:
@@ -229,6 +276,10 @@ def group_summary(df, group_column, agg="count", value_column=None, filter_colum
         if len(data) == 0:
             return f"No rows match {filter_column} = {filter_value}"
 
+    data, note = date_window(data, date_column, start_date, end_date)
+    if data is None:
+        return note
+
     data[group_column] = data[group_column].fillna("Unknown (missing)").replace("", "Unknown (missing)")
 
     if agg == "count":
@@ -246,8 +297,11 @@ def group_summary(df, group_column, agg="count", value_column=None, filter_colum
 
     if total_groups > 20:
         top_20 = grouped.head(20)
-        return f"{top_20.to_string()}\n\nNote: Showing top 20 of {total_groups} groups."
+        extra = f"\n{note}" if note else ""
+        return f"{top_20.to_string()}\n\nNote: Showing top 20 of {total_groups} groups.{extra}"
 
+    if note:
+        grouped.attrs["note"] = note
     return grouped
 
 
@@ -386,7 +440,8 @@ def _period_chart(df, chart_type, date_column, value_column, filter_column, filt
 
 
 def make_chart(df, chart_type, group_column, value_column=None, filter_column=None, filter_value=None,
-               agg="sum", period=None, financial=False, pooled=False, order="highest"):
+               agg="sum", period=None, financial=False, pooled=False, order="highest",
+               date_column=None, start_date=None, end_date=None):
     chart_type = chart_type.lower()
     if chart_type not in ["bar", "line"]:
         return "Only bar and line charts are supported so far."
@@ -422,13 +477,16 @@ def make_chart(df, chart_type, group_column, value_column=None, filter_column=No
 
     # Bar chart powered by group_summary
     grouped = group_summary(df, group_column, agg=agg, value_column=value_column,
-                            filter_column=filter_column, filter_value=filter_value)
+                            filter_column=filter_column, filter_value=filter_value,
+                            date_column=date_column, start_date=start_date, end_date=end_date)
+    window_note = None
     if isinstance(grouped, str):
         # If group_summary returned a "Note: Showing top 20..." string, rebuild the full list here
         if "Note: Showing top 20 of" in grouped:
             data = df.copy()
             if filter_column is not None and filter_value is not None:
                 data = data[data[filter_column].astype(str) == str(filter_value)]
+            data, window_note = date_window(data, date_column, start_date, end_date)
             data[group_column] = data[group_column].fillna("Unknown (missing)").replace("", "Unknown (missing)")
             if agg == "count":
                 full = data.groupby(group_column).size().sort_values(ascending=False)
@@ -442,6 +500,7 @@ def make_chart(df, chart_type, group_column, value_column=None, filter_column=No
             return grouped
     else:
         full = grouped
+        window_note = grouped.attrs.get("note")
     total_groups = len(full)
     top_data = full.head(10) if order == "highest" else full.sort_values(ascending=True).head(10)
 
@@ -455,7 +514,10 @@ def make_chart(df, chart_type, group_column, value_column=None, filter_column=No
         title = "Lowest: " + title
     if filter_column is not None and filter_value is not None:
         title += f" ({filter_column} = {filter_value})"
-    ax.set_title(title)
+    plot_title = title
+    if window_note:
+        plot_title += f"\n{start_date or 'start'} to {end_date or 'end'}"
+    ax.set_title(plot_title)
     ax.set_xlabel(group_column)
     ax.set_ylabel(metric_label)
     fig.tight_layout()
@@ -467,7 +529,8 @@ def make_chart(df, chart_type, group_column, value_column=None, filter_column=No
     if total_groups > 10:
         summary += f" — showing the {'lowest' if order == 'lowest' else 'top'} 10 of {total_groups} groups"
 
-    return f"{summary}\n\n{top_data.to_string()}"
+    extra = f"\n{window_note}" if window_note else ""
+    return f"{summary}{extra}\n\n{top_data.to_string()}"
 
 
 MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -514,7 +577,7 @@ def by_period(df, date_column, period="month", value_column=None, agg="sum",
     data = df.copy()
     if filter_column is not None and filter_value is not None:
         if filter_column not in data.columns:
-            return f"Column '{filter_column}' not found. Available columns: {list(df.columns)}"
+            return f"Column '{filter_column}' not found. Available columns: {list(data.columns)}"
         data = data[data[filter_column].astype(str) == str(filter_value)]
         if len(data) == 0:
             return f"No rows match {filter_column} = {filter_value}"
@@ -630,9 +693,13 @@ def by_period(df, date_column, period="month", value_column=None, agg="sum",
 
 TOOLS = [
     {"name": "get_total",
-     "description": "Returns the sum of one numeric column across all rows. Use for overall totals.",
+     "description": "Returns the sum of one numeric column across all rows, or only across rows in a date range when date_column and start_date or end_date are given. Use for overall totals and for a single total over a period such as a quarter, a month or a date range.",
      "input_schema": {"type": "object",
-         "properties": {"column": {"type": "string", "description": "Column to sum, e.g. revenue"}},
+         "properties": {
+             "column": {"type": "string", "description": "Column to sum, e.g. revenue"},
+             "date_column": {"type": "string", "description": "Optional. The date column, used with start_date and end_date."},
+             "start_date": {"type": "string", "description": "Optional. First date to include, as YYYY-MM-DD."},
+             "end_date": {"type": "string", "description": "Optional. Last date to include, as YYYY-MM-DD."}},
          "required": ["column"]}},
 
     {"name": "total_by",
@@ -642,7 +709,10 @@ TOOLS = [
              "group_column": {"type": "string", "description": "Column to group by, e.g. region"},
              "value_column": {"type": "string", "description": "Numeric column to sum, e.g. revenue"},
              "filter_column": {"type": "string", "description": "Optional. Column to filter on, e.g. region"},
-             "filter_value": {"type": "string", "description": "Optional. Value filter_column must equal, e.g. West"}},
+             "filter_value": {"type": "string", "description": "Optional. Value filter_column must equal, e.g. West"},
+             "date_column": {"type": "string", "description": "Optional. The date column, used with start_date and end_date."},
+             "start_date": {"type": "string", "description": "Optional. First date to include, as YYYY-MM-DD."},
+             "end_date": {"type": "string", "description": "Optional. Last date to include, as YYYY-MM-DD."}},
          "required": ["group_column", "value_column"]}},
 
     {"name": "describe_data",
@@ -696,7 +766,10 @@ TOOLS = [
                      "description": "Aggregation type: 'count' for rows per group, 'sum' for totals, 'mean' for averages, 'nunique' for distinct count of value_column."},
              "value_column": {"type": "string", "description": "Column to aggregate. Required for 'sum', 'mean', and 'nunique'; omit or leave null for 'count'."},
              "filter_column": {"type": "string", "description": "Optional column name to filter on before grouping."},
-             "filter_value": {"type": "string", "description": "Optional value that filter_column must equal."}},
+             "filter_value": {"type": "string", "description": "Optional value that filter_column must equal."},
+             "date_column": {"type": "string", "description": "Optional. The date column, used with start_date and end_date."},
+             "start_date": {"type": "string", "description": "Optional. First date to include, as YYYY-MM-DD."},
+             "end_date": {"type": "string", "description": "Optional. Last date to include, as YYYY-MM-DD."}},
          "required": ["group_column", "agg"]}},
 
     {"name": "get_ratio",
@@ -729,7 +802,10 @@ TOOLS = [
              "financial": {"type": "boolean", "description": "With period: true for Australian financial quarters and years (July to June)."},
              "pooled": {"type": "boolean", "description": "With period month or quarter: true to combine the same month or quarter across years."},
              "order": {"type": "string", "enum": ["highest", "lowest"],
-                       "description": "For bar charts by category: 'highest' (default) shows the 10 largest groups, 'lowest' the 10 smallest. Use 'lowest' for questions about the lowest, least or worst group."}},
+                       "description": "For bar charts by category: 'highest' (default) shows the 10 largest groups, 'lowest' the 10 smallest. Use 'lowest' for questions about the lowest, least or worst group."},
+             "date_column": {"type": "string", "description": "Optional. The date column, used with start_date and end_date."},
+             "start_date": {"type": "string", "description": "Optional. First date to include, as YYYY-MM-DD."},
+             "end_date": {"type": "string", "description": "Optional. Last date to include, as YYYY-MM-DD."}},
          "required": ["chart_type", "group_column"]}},
 
     {"name": "by_period",
