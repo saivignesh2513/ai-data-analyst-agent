@@ -1,16 +1,18 @@
 import os
+import re
 import streamlit as st
 import pandas as pd
 
 try:
-    if "ANTHROPIC_API_KEY" not in os.environ and "ANTHROPIC_API_KEY" in st.secrets:
-        os.environ["ANTHROPIC_API_KEY"] = st.secrets["ANTHROPIC_API_KEY"]
+    for name in ("ANTHROPIC_API_KEY", "SUPABASE_URL", "SUPABASE_KEY"):
+        if name not in os.environ and name in st.secrets:
+            os.environ[name] = st.secrets[name]
 except Exception:
     pass
 
 from agent import run_agent
 from tools import figures
-from reviews import save_review, MAX_COMMENT, MAX_ROLE
+from reviews import save_review, get_stats, get_public_reviews, MAX_COMMENT, MAX_ROLE
 
 MAX_QUESTIONS = 10
 MAX_ROWS = 50_000
@@ -110,10 +112,15 @@ def review_form(source):
         if stars is None:
             st.warning("Please pick a star rating first.")
         else:
-            save_review(stars + 1, comment, role, organisation, show_role, st.session_state["used"],
-                        "sample" if source == "sample" else "upload")
-            st.session_state["reviewed"] = True
-            st.rerun()
+            try:
+                save_review(stars + 1, comment, role, organisation, show_role, st.session_state["used"],
+                            "sample" if source == "sample" else "upload")
+            except Exception as e:
+                print("Review save error:", repr(e))
+                st.error("Sorry, your review could not be saved just now. Please try again in a moment.")
+            else:
+                st.session_state["reviewed"] = True
+                st.rerun()
     if skip_col.button("Skip"):
         st.session_state["reviewed"] = True
         st.rerun()
@@ -127,6 +134,32 @@ def end_session():
     st.session_state["ending"] = False
     st.session_state["ended"] = True
     st.rerun()
+
+
+@st.cache_data(ttl=300)
+def load_reviews():
+    return get_stats(), get_public_reviews()
+
+
+def plain(text):
+    """Make visitor text safe to show: backslash-escape every punctuation mark so Markdown can't act on it."""
+    return re.sub(r"([!-/:-@\[-`{-~])", r"\\\1", " ".join(str(text).split()))
+
+
+def show_reviews():
+    (n, average), reviews = load_reviews()
+    if not n:
+        return
+    st.subheader("What people say")
+    st.write(f"{'★' * round(average)}{'☆' * (5 - round(average))} {average:.1f} out of 5, from {n} {'rating' if n == 1 else 'ratings'}")
+    for r in reviews:
+        st.write(f"{'★' * r['rating']}{'☆' * (5 - r['rating'])} {plain(r['comment'])}")
+        if r["byline"]:
+            st.caption(plain(r["byline"]))
+
+
+if df is None:
+    show_reviews()
 
 
 if df is not None:
