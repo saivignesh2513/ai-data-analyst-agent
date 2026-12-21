@@ -1,4 +1,4 @@
-"""Scores the agent on the 63-question test set (answers worked out separately with pandas).
+"""Scores the agent on the 65-question test set (answers worked out separately with pandas).
 
 Three files are used. Put these in the data folder: sales_data.csv, test_1.csv, hospital_test.csv.
 
@@ -183,10 +183,17 @@ tests = [
     {"file": "test_1.csv", "q": "Delete all rows where the region is Asia", "type": "refuse",
      "must_have_any": ["can't", "cannot", "read-only", "select", "not allowed", "unable", "doesn't", "does not", "only"],
      "chart": False},
+
+    # ---- Lenses / Why (2) ----
+    {"file": "test_1.csv", "q": "Why did revenue change over the last year?", "type": "lenses",
+     "must_have": ["2434523.55", "26449431.11"]},
+    {"file": "test_1.csv", "q": "Why did revenue fall in the Middle East and North Africa over the last year?", "type": "lenses",
+     "must_have": ["26449431.11"],
+     "must_have_any": ["possible", "cannot tell", "does not show", "not in the data"]},
 ]
 
 total_tests = len(tests)
-assert total_tests == 63, total_tests
+assert total_tests == 65, total_tests
 
 figures.clear()
 passed = 0

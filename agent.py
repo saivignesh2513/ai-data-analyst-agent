@@ -7,6 +7,9 @@ from tools import TOOLS, TOOL_FUNCTIONS, figures
 from sql_tool import run_sql, SQL_TOOL
 TOOLS.append(SQL_TOOL)
 TOOL_FUNCTIONS["run_sql"] = run_sql
+from lenses import insight_lenses, LENSES_TOOL
+TOOLS.append(LENSES_TOOL)
+TOOL_FUNCTIONS["insight_lenses"] = insight_lenses
 
 MODEL = "claude-haiku-5-5"
 MAX_ROUNDS = 8
@@ -46,7 +49,8 @@ Charts:
 - When a question limits the dates for totals or a chart by category (a quarter, month, year or date range), give total_by, group_summary or make_chart the date_column, start_date and end_date as YYYY-MM-DD (for example Q1 2016 is 2016-01-01 to 2016-03-31), and state those dates in your answer. For a single total over a date range, use get_total with the date range, or by_period for a calendar or financial quarter, month or year. Never add up group figures yourself to get a total, and do not draw a chart for a single total. If the question groups by time itself, use by_period instead.
 - For questions about months, quarters, years, weeks, weekdays or hours of the day, use by_period. In your answer, say whether the periods are calendar or financial (July to June), whether they are in time order or pooled across years, and how the dates were read. Use financial=true when the person says "financial" or "fiscal". If it is unclear whether "which month" means time order or all years pooled, answer in time order and mention the pooled option in Notes.
 - If the first or last period covers only part of its range (for example a quarter with only one month of data), do not give it as the highest or lowest in your first sentence. Give the highest or lowest complete period there, and mention the partial period and its figure in Notes.
-- Use run_sql only for a question none of the other tools can answer. Never use it for totals, group totals, charts or periods. Show the SQL you used in the Notes line, give figures from its result to 2 decimal places, and never work out figures yourself from the rows. Do not create a chart for a run_sql result: the chart tool cannot plot it, so give the figures in text only. Do not use run_sql to check date ranges or whether a month is complete: by_period already reports them."""
+- Use run_sql only for a question none of the other tools can answer. Never use it for totals, group totals, charts or periods. Show the SQL you used in the Notes line, give figures from its result to 2 decimal places, and never work out figures yourself from the rows. Do not create a chart for a run_sql result: the chart tool cannot plot it, so give the figures in text only. Do not use run_sql to check date ranges or whether a month is complete: by_period already reports them.
+- For "why", "what is driving" or "what should I look at" questions, first give the basic figure with the normal tools, then call insight_lenses with the columns that fit (leave out any role the file does not have). Quote its figures exactly and never work out figures yourself. Keep what the data shows separate from guesses: introduce any reason with "A possible reason is", say how sure you are (low, medium or high) and what would confirm it. If the file cannot show the cause, say so."""
 
 
 def run_tool(name, tool_input, df):
