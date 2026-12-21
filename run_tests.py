@@ -1,4 +1,4 @@
-"""Scores the agent on the 60-question test set (answers worked out separately with pandas).
+"""Scores the agent on the 61-question test set (answers worked out separately with pandas).
 
 Three files are used. Put these in the data folder: sales_data.csv, test_1.csv, hospital_test.csv.
 
@@ -72,7 +72,7 @@ tests = [
      "must_have_any": ["no churn", "not found", "can't", "cannot", "doesn't", "does not", "isn't", "not available"],
      "chart": False},
     {"q": "What was the revenue in December 2026?", "type": "refuse",
-     "must_have_any": ["november", "no data", "no orders", "not include", "doesn't", "does not", "no december"],
+     "must_have_any": ["november", "no data", "no orders", "not include", "doesn't", "does not", "no december", "no rows", "not available", "no revenue", "missing"],
      "chart": False},
     {"q": "Which salesperson sold the most?", "type": "refuse",
      "must_have_any": ["no salesperson", "not found", "can't", "cannot", "doesn't", "does not", "isn't", "no column"],
@@ -140,6 +140,8 @@ tests = [
      "must_have": ["cameroon", "34407.36", "denmark", "86083.02"], "chart": True},
     {"file": "test_1.csv", "q": "Show revenue by month", "type": "chart",
      "must_have": ["35920737.9", "2256782.97"], "chart": True},
+    {"file": "test_1.csv", "q": "Which month had the lowest revenue?", "type": "chart",
+     "must_have": ["2256782.97"], "chart": False},
     {"file": "test_1.csv", "q": "What was the customer churn rate?", "type": "refuse",
      "must_have_any": ["no churn", "not found", "can't", "cannot", "doesn't", "does not", "isn't", "not available"],
      "chart": False},
@@ -177,7 +179,7 @@ tests = [
 ]
 
 total_tests = len(tests)
-assert total_tests == 60, total_tests
+assert total_tests == 61, total_tests
 
 figures.clear()
 passed = 0

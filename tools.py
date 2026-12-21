@@ -731,14 +731,6 @@ TOOLS = [
          "properties": {"column": {"type": "string", "description": "The name of the column to inspect."}},
          "required": ["column"]}},
 
-    {"name": "revenue_by_month",
-     "description": "Returns the monthly total of a numeric column, grouped by a date column, in calendar order (January first). Use for trend questions like 'revenue by month', 'which month had the highest revenue' or 'how did revenue change over time'.",
-     "input_schema": {"type": "object",
-         "properties": {
-             "date_column": {"type": "string", "description": "The column holding dates, e.g. order_date."},
-             "value_column": {"type": "string", "description": "The numeric column to sum by month, e.g. revenue."}},
-         "required": ["date_column", "value_column"]}},
-
     {"name": "count_rows",
      "description": "Counts rows. With no inputs it returns the total number of rows. With filter_column and filter_value it counts only rows where that column equals that value. Use for one specific count, such as 'how many orders came from the West'.",
      "input_schema": {"type": "object",
@@ -830,7 +822,6 @@ TOOL_FUNCTIONS = {
     "describe_data": describe_data,
     "average_of": average_of,
     "list_values": list_values,
-    "revenue_by_month": revenue_by_month,
     "count_rows": count_rows,
     "top_rows": top_rows,
     "group_summary": group_summary,

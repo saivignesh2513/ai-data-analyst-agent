@@ -10,6 +10,7 @@ except Exception:
 
 from agent import run_agent
 from tools import figures
+from reviews import save_review, MAX_COMMENT, MAX_ROLE
 
 MAX_QUESTIONS = 10
 MAX_ROWS = 50_000
@@ -17,9 +18,22 @@ MAX_FILE_MB = 5
 
 st.title("AI Data Analyst")
 
+if "uploader_key" not in st.session_state:
+    st.session_state["uploader_key"] = 0
+if "reviewed" not in st.session_state:
+    st.session_state["reviewed"] = False
+if "ending" not in st.session_state:
+    st.session_state["ending"] = False
+
+if st.session_state.pop("ended", False):
+    st.success("Session ended. Thank you. Your file and chat have been cleared from this session.")
+
 st.markdown(
     """<style>
     [data-testid="stFileUploaderDropzoneInstructions"] {display: none;}
+    .st-key-end_session button{background:#0044FF;color:#fff;border:none;font-weight:600}
+    .st-key-end_session button:hover{background:#2A62FF;color:#fff}
+    .st-key-end_session button p{color:#fff}
     </style>""",
     unsafe_allow_html=True,
 )
@@ -30,7 +44,7 @@ st.info(
     "Figures are calculated with pandas, but check anything important yourself."
 )
 
-uploaded = st.file_uploader("Upload a CSV", type="csv")
+uploaded = st.file_uploader("Upload a CSV", type="csv", key=f"uploader_{st.session_state['uploader_key']}")
 st.caption(f"CSV files only, up to {MAX_FILE_MB} MB and {MAX_ROWS:,} rows.")
 
 if st.button("Or try with sample sales data"):
@@ -74,6 +88,47 @@ if "history" not in st.session_state:
 if "used" not in st.session_state:
     st.session_state["used"] = 0
 
+
+def review_form(source):
+    st.subheader("How was it?")
+    st.caption(
+        "Your rating and comment are stored. A comment is shown publicly only if I approve it, "
+        "so please don't include personal or confidential details. Nothing from your file is stored. "
+        "If you add your role and organisation, they are shown next to your comment only if you tick the box "
+        "and I have checked them."
+    )
+    stars = st.feedback("stars", key="review_stars")
+    comment = st.text_area("Comment (optional)", max_chars=MAX_COMMENT, key="review_comment")
+    role = st.text_input("Your role (optional), for example Senior analyst", max_chars=MAX_ROLE, key="review_role")
+    organisation = st.text_input("Your organisation (optional)", max_chars=MAX_ROLE, key="review_org")
+    show_role = st.checkbox(
+        "I'm happy for my role and organisation to be shown next to my comment if it is approved.",
+        key="review_show_role",
+    )
+    submit_col, skip_col = st.columns(2)
+    if submit_col.button("Submit review"):
+        if stars is None:
+            st.warning("Please pick a star rating first.")
+        else:
+            save_review(stars + 1, comment, role, organisation, show_role, st.session_state["used"],
+                        "sample" if source == "sample" else "upload")
+            st.session_state["reviewed"] = True
+            st.rerun()
+    if skip_col.button("Skip"):
+        st.session_state["reviewed"] = True
+        st.rerun()
+
+
+def end_session():
+    st.session_state["history"] = []
+    st.session_state["source"] = None
+    st.session_state["use_sample"] = False
+    st.session_state["uploader_key"] += 1
+    st.session_state["ending"] = False
+    st.session_state["ended"] = True
+    st.rerun()
+
+
 if df is not None:
     st.write(f"{len(df)} rows, {len(df.columns)} columns")
     st.dataframe(df.head(10))
@@ -87,8 +142,16 @@ if df is not None:
             st.write(item["answer"])
 
     st.caption(f"Questions used: {st.session_state['used']} of {MAX_QUESTIONS}")
+    if st.session_state["ending"]:
+        if not st.session_state["reviewed"]:
+            review_form(source)
+            st.stop()
+        end_session()
+
     if st.session_state["used"] >= MAX_QUESTIONS:
         st.info("You've used all your questions for this session.")
+        if not st.session_state["reviewed"]:
+            review_form(source)
         question = None
     else:
         question = st.chat_input("Ask a question about your data")
@@ -114,3 +177,9 @@ if df is not None:
             {"question": question, "answer": answer, "figs": new_figs}
         )
         st.session_state["used"] += 1
+        if st.session_state["used"] >= MAX_QUESTIONS:
+            st.rerun()
+
+    if st.button("End session", key="end_session"):
+        st.session_state["ending"] = True
+        st.rerun()
