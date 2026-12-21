@@ -556,6 +556,26 @@ def date_convention(series):
     return "month/day/year, assumed because every date could be read either way"
 
 
+def _partial_periods(parsed, full, period, financial, threshold=0.75):
+    """First or last periods that the file covers by less than 75% of their days: {period key: (days covered, days in period)}."""
+    if len(full) < 2:
+        return {}
+    first_day, last_day = parsed.min().normalize(), parsed.max().normalize()
+    found = {}
+    for k in (full[0], full[-1]):
+        if isinstance(k, pd.Period):
+            start, end = k.start_time.normalize(), k.end_time.normalize()
+        elif financial:
+            start, end = pd.Timestamp(k - 1, 7, 1), pd.Timestamp(k, 6, 30)
+        else:
+            start, end = pd.Timestamp(k, 1, 1), pd.Timestamp(k, 12, 31)
+        length = (end - start).days + 1
+        covered = (min(end, last_day) - max(start, first_day)).days + 1
+        if covered / length < threshold:
+            found[k] = (covered, length)
+    return found
+
+
 def by_period(df, date_column, period="month", value_column=None, agg="sum",
               financial=False, pooled=False, filter_column=None, filter_value=None, _raw=False):
     if date_column not in df.columns:
@@ -677,13 +697,25 @@ def by_period(df, date_column, period="month", value_column=None, agg="sum",
              f"{'Times' if period == 'hour' else 'Dates'} were read as {convention}."]
     if unreadable:
         lines.append(f"{unreadable} rows with a missing or unreadable date are left out.")
+    partial = _partial_periods(parsed, full, period, financial) if not pooled and period not in ("weekday", "hour") else {}
     for k in full:
         v = result.loc[k] if not isinstance(full[0], pd.Period) else result.loc[k]
-        lines.append(f"{label_of(k)}: {'no data' if pd.isna(v) else fmt(v)}")
-    hi, lo = grouped.max(), grouped.min()
-    hi_labels = ", ".join(label_of(k) for k in grouped[grouped == hi].index)
-    lo_labels = ", ".join(label_of(k) for k in grouped[grouped == lo].index)
-    lines.append(f"Highest: {hi_labels} ({fmt(hi)}). Lowest among periods with rows: {lo_labels} ({fmt(lo)}).")
+        note = f" (partial: the file covers {partial[k][0]} of {partial[k][1]} days of this period)" if k in partial else ""
+        lines.append(f"{label_of(k)}: {'no data' if pd.isna(v) else fmt(v)}{note}")
+    complete = grouped.drop(index=[k for k in partial if k in grouped.index]) if partial else grouped
+    if partial and len(complete) == 0:
+        complete = grouped
+        partial = {}
+    hi, lo = complete.max(), complete.min()
+    hi_labels = ", ".join(label_of(k) for k in complete[complete == hi].index)
+    lo_labels = ", ".join(label_of(k) for k in complete[complete == lo].index)
+    if partial:
+        lines.append(f"Highest among complete periods: {hi_labels} ({fmt(hi)}). Lowest among complete periods: {lo_labels} ({fmt(lo)}).")
+        left_out = ", ".join(f"{label_of(k)} ({fmt(grouped[k])})" for k in partial if k in grouped.index)
+        if left_out:
+            lines.append(f"Left out of the highest and lowest because the file covers too little of them: {left_out}. Mention them in Notes; do not name them as highest or lowest.")
+    else:
+        lines.append(f"Highest: {hi_labels} ({fmt(hi)}). Lowest among periods with rows: {lo_labels} ({fmt(lo)}).")
     if empty:
         lines.append(f"{empty} periods in the range have no rows" + (" and are shown as 0." if agg in ("sum", "count") else "."))
     return "\n".join(lines)

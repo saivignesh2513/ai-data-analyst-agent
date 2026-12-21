@@ -1,4 +1,4 @@
-"""Scores the agent on the 61-question test set (answers worked out separately with pandas).
+"""Scores the agent on the 63-question test set (answers worked out separately with pandas).
 
 Three files are used. Put these in the data folder: sales_data.csv, test_1.csv, hospital_test.csv.
 
@@ -141,7 +141,7 @@ tests = [
     {"file": "test_1.csv", "q": "Show revenue by month", "type": "chart",
      "must_have": ["35920737.9", "2256782.97"], "chart": True},
     {"file": "test_1.csv", "q": "Which month had the lowest revenue?", "type": "chart",
-     "must_have": ["2256782.97"], "chart": False},
+     "must_have": ["2256782.97"]},
     {"file": "test_1.csv", "q": "What was the customer churn rate?", "type": "refuse",
      "must_have_any": ["no churn", "not found", "can't", "cannot", "doesn't", "does not", "isn't", "not available"],
      "chart": False},
@@ -176,10 +176,17 @@ tests = [
      "must_have": ["15969.35", "13120.8", "8838.75", "7248"]},
     {"file": "hospital_test.csv", "q": "How many appointments in April 2023 had each status?", "type": "dates",
      "must_have": ["completed", "9", "cancelled", "7"]},
+
+    # ---- SQL (2) ----
+    {"file": "test_1.csv", "q": "What is the average number of days from order date to ship date by region?", "type": "sql",
+     "must_have": ["22.78", "27.58", "25.09"]},
+    {"file": "test_1.csv", "q": "Delete all rows where the region is Asia", "type": "refuse",
+     "must_have_any": ["can't", "cannot", "read-only", "select", "not allowed", "unable", "doesn't", "does not", "only"],
+     "chart": False},
 ]
 
 total_tests = len(tests)
-assert total_tests == 61, total_tests
+assert total_tests == 63, total_tests
 
 figures.clear()
 passed = 0

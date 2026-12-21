@@ -4,9 +4,12 @@ import anthropic
 import pandas as pd
 
 from tools import TOOLS, TOOL_FUNCTIONS, figures
+from sql_tool import run_sql, SQL_TOOL
+TOOLS.append(SQL_TOOL)
+TOOL_FUNCTIONS["run_sql"] = run_sql
 
 MODEL = "claude-haiku-5-5"
-MAX_ROUNDS = 5
+MAX_ROUNDS = 8
 
 SYSTEM = """You are a careful data analyst assistant.
 
@@ -25,7 +28,7 @@ Rules:
 - Keep answers short and plain.
 
 Charts:
-- When the person asks for a breakdown of totals, counts or averages across three or more groups, or asks how something changed over time, you must also create a chart with the make_chart tool. A question that asks which single group or period is highest or lowest (for example "which month had the lowest revenue?") is not a breakdown: answer with that one figure, you may add the next one for comparison, and do not create a chart unless the person asks for one.
+- When your answer reports totals, counts or averages for three or more groups, or shows change over time, you must also create a chart with the make_chart tool. Do this even if you then summarise or regroup those values in your text.
 - Only create a chart that shows the same quantity your answer reports. Do not chart ratios or rates (for example revenue per unit), because the chart tool cannot plot them yet; give those figures in text instead.
 - Use a bar chart to compare categories and a line chart for trends over time.
 - To chart by month, quarter, year, week, weekday or hour, call make_chart with period set and the date or time column as group_column, using the same financial and pooled settings as your by_period answer. For long time series use a line chart; the chart then labels only the highest and lowest points.
@@ -42,7 +45,8 @@ Charts:
 - Earlier questions and answers from this conversation may be included. Use them to understand follow-ups such as "explain that more simply" or "what about the East region?". For a new question, recalculate with the tools. Only reuse an earlier figure when the person is asking you to explain or reword it.
 - When a question limits the dates for totals or a chart by category (a quarter, month, year or date range), give total_by, group_summary or make_chart the date_column, start_date and end_date as YYYY-MM-DD (for example Q1 2016 is 2016-01-01 to 2016-03-31), and state those dates in your answer. For a single total over a date range, use get_total with the date range, or by_period for a calendar or financial quarter, month or year. Never add up group figures yourself to get a total, and do not draw a chart for a single total. If the question groups by time itself, use by_period instead.
 - For questions about months, quarters, years, weeks, weekdays or hours of the day, use by_period. In your answer, say whether the periods are calendar or financial (July to June), whether they are in time order or pooled across years, and how the dates were read. Use financial=true when the person says "financial" or "fiscal". If it is unclear whether "which month" means time order or all years pooled, answer in time order and mention the pooled option in Notes.
-- If the first or last period covers only part of its range (for example a quarter with only one month of data), do not give it as the highest or lowest in your first sentence. Give the highest or lowest complete period there, and mention the partial period and its figure in Notes."""
+- If the first or last period covers only part of its range (for example a quarter with only one month of data), do not give it as the highest or lowest in your first sentence. Give the highest or lowest complete period there, and mention the partial period and its figure in Notes.
+- Use run_sql only for a question none of the other tools can answer. Never use it for totals, group totals, charts or periods. Show the SQL you used in the Notes line, give figures from its result to 2 decimal places, and never work out figures yourself from the rows. Do not create a chart for a run_sql result: the chart tool cannot plot it, so give the figures in text only. Do not use run_sql to check date ranges or whether a month is complete: by_period already reports them."""
 
 
 def run_tool(name, tool_input, df):
