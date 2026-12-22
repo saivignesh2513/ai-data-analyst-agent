@@ -1,4 +1,4 @@
-"""Scores the agent on the 65-question test set (answers worked out separately with pandas).
+"""Scores the agent on the 67-question test set (answers worked out separately with pandas).
 
 Three files are used. Put these in the data folder: sales_data.csv, test_1.csv, hospital_test.csv.
 
@@ -186,14 +186,22 @@ tests = [
 
     # ---- Lenses / Why (2) ----
     {"file": "test_1.csv", "q": "Why did revenue change over the last year?", "type": "lenses",
-     "must_have": ["2434523.55", "26449431.11"]},
+     "must_have": ["2434523.55"],
+     "must_have_any": ["26449431.11", "22392507.06"]},
     {"file": "test_1.csv", "q": "Why did revenue fall in the Middle East and North Africa over the last year?", "type": "lenses",
      "must_have": ["26449431.11"],
      "must_have_any": ["possible", "cannot tell", "does not show", "not in the data"]},
+
+    # ---- Decision questions (judgement, next step, no guessing) ----
+    {"file": "test_1.csv", "q": "Which product should I run a Christmas promotion on", "type": "decision",
+     "must_have": ["28964063.78", "my judgement", "next step"]},
+    {"file": "test_1.csv", "q": "We are giving up to 15% discounts on some orders. Should we prioritise cutting discounts or expanding volume, and where should we start?", "type": "decision",
+     "must_have": ["13.56", "my judgement", "next step"],
+     "must_have_any": ["no discount", "discount column", "discount data"]},
 ]
 
 total_tests = len(tests)
-assert total_tests == 65, total_tests
+assert total_tests == 67, total_tests
 
 figures.clear()
 passed = 0

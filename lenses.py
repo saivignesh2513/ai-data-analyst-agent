@@ -72,7 +72,9 @@ def insight_lenses(df, value_column=None, group_column=None, date_column=None,
         skipped.append("concentration, margin by group and speed by group (no group_column given)")
 
     # margin
-    if cost_column and value_column:
+    if cost_column and value_column and "profit" in value_column.lower():
+        skipped.append("margin (value_column is a profit column; margin needs a revenue column as value_column)")
+    elif cost_column and value_column:
         cost = data[cost_column].sum()
         margin = (total - cost) / total if total else float("nan")
         line = f"Lens 2, margin: {measure} {_n(total)} less {cost_column} {_n(cost)} leaves {_n(total - cost)}, a margin of {_pct(margin)}."
@@ -177,6 +179,6 @@ LENSES_TOOL = {
         "group_column": {"type": "string", "description": "What to break it down by, for example region."},
         "date_column": {"type": "string", "description": "When each row happened, for example the order date."},
         "units_column": {"type": "string", "description": "Numeric quantity sold, for the price and volume lens."},
-        "cost_column": {"type": "string", "description": "Numeric cost of the same rows, for the margin lens."},
+        "cost_column": {"type": "string", "description": "Numeric cost of the same rows, for the margin lens. Use a revenue column as value_column when you give cost_column."},
         "end_date_column": {"type": "string", "description": "A second date such as the ship date, for the speed lens."}}},
 }
