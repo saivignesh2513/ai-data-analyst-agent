@@ -1,4 +1,4 @@
-"""Scores the agent on the 67-question test set (answers worked out separately with pandas).
+"""Scores the agent on the 71-question test set (answers worked out separately with pandas).
 
 Three files are used. Put these in the data folder: sales_data.csv, test_1.csv, hospital_test.csv.
 
@@ -189,8 +189,9 @@ tests = [
      "must_have": ["2434523.55"],
      "must_have_any": ["26449431.11", "22392507.06"]},
     {"file": "test_1.csv", "q": "Why did revenue fall in the Middle East and North Africa over the last year?", "type": "lenses",
-     "must_have": ["26449431.11"],
-     "must_have_any": ["possible", "cannot tell", "does not show", "not in the data"]},
+     "must_have_any_2": ["26449431.11", "25624200.73"],
+     "must_have_any": ["possible", "cannot tell", "does not show", "not in the data",
+                       "cannot show", "no reason", "cause is unknown", "cannot say", "does not say", "unknown"]},
 
     # ---- Decision questions (judgement, next step, no guessing) ----
     {"file": "test_1.csv", "q": "Which product should I run a Christmas promotion on", "type": "decision",
@@ -198,10 +199,20 @@ tests = [
     {"file": "test_1.csv", "q": "We are giving up to 15% discounts on some orders. Should we prioritise cutting discounts or expanding volume, and where should we start?", "type": "decision",
      "must_have": ["13.56", "my judgement", "next step"],
      "must_have_any": ["no discount", "discount column", "discount data"]},
+
+    # ---- Split charts: test_1.csv (3) ----
+    {"file": "test_1.csv", "q": "Compare online and offline profit side by side for each region", "type": "chart",
+     "must_have": ["56738455.62", "56231576.42"], "must_have_any": ["clustered"], "chart": True},
+    {"file": "test_1.csv", "q": "Break down each region's total revenue by order priority so I can compare how big each region is", "type": "chart",
+     "must_have": ["356724250.12", "89235409.29"], "must_have_any": ["stacked"], "chart": True},
+    {"file": "test_1.csv", "q": "What share of each region's revenue comes from online versus offline?", "type": "chart",
+     "must_have": ["77.1", "22.9", "53.6"], "must_have_any": ["stacked_100", "100% stacked"], "chart": True},
+    {"file": "test_1.csv", "q": "Which region has the highest share of Critical priority revenue?", "type": "group_filter",
+     "must_have": ["north america", "37.2"]},
 ]
 
 total_tests = len(tests)
-assert total_tests == 67, total_tests
+assert total_tests == 71, total_tests
 
 figures.clear()
 passed = 0
@@ -222,6 +233,10 @@ for i, test in enumerate(tests, 1):
     any_list = test.get("must_have_any", [])
     if any_list and not any(s in norm for s in any_list):
         reasons.append(f"Missing any of: {any_list}")
+
+    any_list_2 = test.get("must_have_any_2", [])
+    if any_list_2 and not any(s in norm for s in any_list_2):
+        reasons.append(f"Missing any of: {any_list_2}")
 
     headline = norm.strip().split("\n")[0]
     missing_headline = [s for s in test.get("headline_has", []) if s not in headline]

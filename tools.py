@@ -9,8 +9,11 @@ Every function takes the DataFrame as its first argument and returns either
 a result (number, Series or text) or a plain-English message when it can't answer.
 """
 import threading
+import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+
+SERIES_CHARTS = ("clustered", "stacked", "stacked_100")
 
 
 class ThreadFigures:
@@ -439,10 +442,176 @@ def _period_chart(df, chart_type, date_column, value_column, filter_column, filt
     return "\n".join(lines)
 
 
+def _series_chart(df, chart_type, group_column, series_column, value_column=None, agg="sum",
+                  filter_column=None, filter_value=None, date_column=None, start_date=None, end_date=None):
+    # 1. Validate inputs
+    agg = str(agg).lower().strip()
+    if agg not in ("sum", "count"):
+        return f"A {chart_type} chart only supports agg='sum' or agg='count' (got '{agg}')."
+    if group_column not in df.columns:
+        return f"Column '{group_column}' not found. Available columns: {list(df.columns)}"
+    if series_column not in df.columns:
+        return f"Column '{series_column}' not found. Available columns: {list(df.columns)}"
+    if group_column == series_column:
+        return "group_column and series_column must be different columns."
+    if agg == "sum":
+        if not value_column:
+            return "'sum' requires a value_column."
+        if value_column not in df.columns:
+            return f"Column '{value_column}' not found. Available columns: {list(df.columns)}"
+        if not pd.api.types.is_numeric_dtype(df[value_column]):
+            return f"Column '{value_column}' is not numeric (required for 'sum')."
+
+    # 2. Filter, date-window, and fill blanks in both columns
+    data = df.copy()
+    if filter_column is not None and filter_value is not None:
+        if filter_column not in data.columns:
+            return f"Column '{filter_column}' not found. Available columns: {list(data.columns)}"
+        data = data[data[filter_column].astype(str) == str(filter_value)]
+        if len(data) == 0:
+            return f"No rows match {filter_column} = {filter_value}"
+
+    data, window_note = date_window(data, date_column, start_date, end_date)
+    if data is None:
+        return window_note
+
+    data[group_column] = data[group_column].fillna("Unknown (missing)").replace("", "Unknown (missing)")
+    data[series_column] = data[series_column].fillna("Unknown (missing)").replace("", "Unknown (missing)")
+
+    # 3. Build table
+    if agg == "count":
+        table = data.groupby([group_column, series_column]).size().unstack(fill_value=0)
+    else:
+        table = data.pivot_table(index=group_column, columns=series_column,
+                                 values=value_column, aggfunc="sum", fill_value=0)
+
+    k = len(table.columns)
+    if k > 6:
+        return (f"series_column has {k} values; a stacked chart needs 6 or fewer. "
+                "Filter to one group or pick another column.")
+
+    if chart_type in ("stacked", "stacked_100") and (table.values < 0).any():
+        return (f"The data contains negative values, and {chart_type} bars hide negatives. "
+                "Use chart_type='clustered' instead.")
+
+    # 4. Sort by total descending and keep top 10
+    row_totals = table.sum(axis=1)
+    table = table.loc[row_totals.sort_values(ascending=False).index]
+    total_groups = len(table)
+    trim_note = ""
+    if total_groups > 10:
+        table = table.head(10)
+        trim_note = f" — showing top 10 of {total_groups} groups"
+
+    # 5. Compute shares for 100% stacked (drop zero-total rows first)
+    shares = None
+    if chart_type == "stacked_100":
+        non_zero = table.sum(axis=1) != 0
+        table = table[non_zero]
+        if len(table) == 0:
+            return "All groups have a total of 0, so a 100% stacked chart cannot be drawn."
+        shares = table.div(table.sum(axis=1), axis=0) * 100
+
+    # 6. Draw the chart
+    n_groups = len(table)
+    x = np.arange(n_groups)
+    fig, ax = plt.subplots(figsize=(10, 5))
+    total_bars = n_groups * k
+    number_format = "{:,.0f}" if agg == "count" else "{:,.2f}"
+
+    if chart_type == "clustered":
+        w = 0.8 / k
+        for j, col in enumerate(table.columns):
+            vals = table[col].values
+            bars = ax.bar(x - 0.4 + w * (j + 0.5), vals, w, label=str(col))
+            if total_bars <= 24:
+                ax.bar_label(bars, labels=[number_format.format(v) for v in vals], padding=3, fontsize=7)
+        ax.margins(y=0.12)
+    else:
+        bottom = np.zeros(n_groups, dtype=float)
+        plot_table = shares if chart_type == "stacked_100" else table
+        for col in plot_table.columns:
+            vals = plot_table[col].values.astype(float)
+            bars = ax.bar(x, vals, bottom=bottom, label=str(col))
+            if chart_type == "stacked_100":
+                labels = [f"{v:.0f}%" if v >= 5 else "" for v in vals]
+                ax.bar_label(bars, labels=labels, label_type="center", fontsize=7)
+            elif total_bars <= 24:
+                ax.bar_label(bars, labels=[number_format.format(v) if v != 0 else "" for v in vals],
+                             label_type="center", fontsize=7)
+            bottom += vals
+        if chart_type == "stacked_100":
+            ax.set_ylim(0, 100)
+            ax.set_ylabel("Share of group total (%)")
+        else:
+            ax.margins(y=0.12)
+
+    metric_label = "count" if agg == "count" else value_column
+    title = f"{metric_label} by {group_column} split by {series_column}"
+    if filter_column is not None and filter_value is not None:
+        title += f" ({filter_column} = {filter_value})"
+    plot_title = title
+    if window_note:
+        plot_title += f"\n{start_date or 'start'} to {end_date or 'end'}"
+
+    ax.set_title(plot_title)
+    ax.set_xlabel(group_column)
+    if chart_type != "stacked_100":
+        ax.set_ylabel(metric_label)
+    ax.set_xticks(x)
+    ax.set_xticklabels([str(idx) for idx in table.index], rotation=40, ha="right", fontsize=8)
+    ax.legend(title=series_column, fontsize=8)
+    fig.tight_layout()
+
+    figures.append(fig)
+    plt.close(fig)
+
+    # 7. Returned text
+    display_table = table.copy()
+    display_table["Total"] = display_table.sum(axis=1)
+    chart_name = {"clustered": "Clustered", "stacked": "Stacked", "stacked_100": "100% stacked"}[chart_type]
+    header = (f"{chart_name} chart created: {metric_label} by {group_column} split by {series_column} "
+              f"({n_groups} groups, {k} series){trim_note}")
+    parts = [header]
+    if window_note:
+        parts.append(window_note)
+    parts.append("")
+    parts.append(display_table.to_string(float_format=lambda v: f"{v:,.2f}"))
+    if chart_type == "stacked_100":
+        parts.append("")
+        parts.append("Share of each group's total (%):")
+        parts.append(shares.round(1).to_string())
+
+    basis_table = shares if shares is not None else table
+    if shares is not None:
+        fmt = lambda v: f"{v:.1f}%"
+    elif agg == "count":
+        fmt = lambda v: f"{v:,.0f}"
+    else:
+        fmt = lambda v: f"{v:,.2f}"
+    scope = " (among the groups shown)" if trim_note else ""
+    parts.append("")
+    parts.append(f"Highest and lowest{scope}:")
+    for col in basis_table.columns:
+        parts.append(
+            f"- {series_column} = {col}: highest {basis_table[col].idxmax()} ({fmt(basis_table[col].max())}), "
+            f"lowest {basis_table[col].idxmin()} ({fmt(basis_table[col].min())})."
+        )
+    for grp, row in basis_table.iterrows():
+        parts.append(f"- {grp}: largest piece is {row.idxmax()} ({fmt(row.max())}).")
+
+    return "\n".join(parts)
+
+
 def make_chart(df, chart_type, group_column, value_column=None, filter_column=None, filter_value=None,
                agg="sum", period=None, financial=False, pooled=False, order="highest",
-               date_column=None, start_date=None, end_date=None):
+               date_column=None, start_date=None, end_date=None, series_column=None):
     chart_type = chart_type.lower()
+    if chart_type in SERIES_CHARTS:
+        if not series_column:
+            return f"A {chart_type} chart needs series_column, the second column to split each group by."
+        return _series_chart(df, chart_type, group_column, series_column, value_column, agg,
+                             filter_column, filter_value, date_column, start_date, end_date)
     if chart_type not in ["bar", "line"]:
         return "Only bar and line charts are supported so far."
     order = str(order).lower().strip()
@@ -811,10 +980,10 @@ TOOLS = [
          "required": ["numerator_column"]}},
 
     {"name": "make_chart",
-     "description": "Creates a chart. 'bar' compares categories (10 highest groups by default, or the 10 lowest with order='lowest'; agg 'count', 'sum', 'mean' or 'nunique'). 'line' shows a monthly trend over time (group_column is a date column, value_column numeric). To chart by month, quarter, year, week, weekday or hour of the day, set period (group_column is then the date or time column; agg may also be 'min' or 'max'); use the same financial and pooled settings as the by_period tool. Use whenever the user asks for a chart or asks how a metric changed over time.",
+     "description": "Creates a chart. 'bar' compares categories (10 highest groups by default, or the 10 lowest with order='lowest'; agg 'count', 'sum', 'mean' or 'nunique'). 'line' shows a monthly trend over time (group_column is a date column, value_column numeric). To chart by month, quarter, year, week, weekday or hour of the day, set period (group_column is then the date or time column; agg may also be 'min' or 'max'); use the same financial and pooled settings as the by_period tool. 'clustered' puts each group's pieces side by side, 'stacked' stacks them to show how each total is made up, 'stacked_100' shows each group's mix as shares of 100%. These three need series_column, and agg must be 'sum' or 'count'. Use whenever the user asks for a chart or asks how a metric changed over time.",
      "input_schema": {"type": "object",
          "properties": {
-             "chart_type": {"type": "string", "enum": ["bar", "line"]},
+             "chart_type": {"type": "string", "enum": ["bar", "line", "clustered", "stacked", "stacked_100"]},
              "group_column": {"type": "string", "description": "Column to group by, or the date column for a line chart."},
              "value_column": {"type": "string", "description": "Numeric column to total, e.g. revenue. Not needed for bar charts with agg='count'."},
              "filter_column": {"type": "string", "description": "Optional. Column to filter on."},
@@ -829,7 +998,8 @@ TOOLS = [
                        "description": "For bar charts by category: 'highest' (default) shows the 10 largest groups, 'lowest' the 10 smallest. Use 'lowest' for questions about the lowest, least or worst group."},
              "date_column": {"type": "string", "description": "Optional. The date column, used with start_date and end_date."},
              "start_date": {"type": "string", "description": "Optional. First date to include, as YYYY-MM-DD."},
-             "end_date": {"type": "string", "description": "Optional. Last date to include, as YYYY-MM-DD."}},
+             "end_date": {"type": "string", "description": "Optional. Last date to include, as YYYY-MM-DD."},
+             "series_column": {"type": "string", "description": "Only for clustered, stacked and stacked_100 charts: the second column that splits each group, with 6 or fewer values, e.g. Sales Channel."}},
          "required": ["chart_type", "group_column"]}},
 
     {"name": "by_period",

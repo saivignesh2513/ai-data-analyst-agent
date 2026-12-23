@@ -8,3 +8,5 @@ empty.csv
 test_call.py
 reviews.csv
 baseline.txt
+
+check_*.py
