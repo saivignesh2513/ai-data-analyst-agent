@@ -385,13 +385,15 @@ def get_ratio(
     return "\n".join(formatted_lines)
 
 
-def _draw_series(ax, labels, values, as_line, number_format):
+def _draw_series(ax, labels, values, as_line, number_format, horizontal=False, fill=False):
     """Draw one series on ax. Long series get a readable layout: few x labels, only the highest and lowest points labelled."""
     n = len(labels)
     x = list(range(n))
     vals = pd.Series(values, dtype=float)
     if as_line:
         ax.plot(x, vals.values, marker="o" if n <= 36 else None)
+        if fill:
+            ax.fill_between(x, vals.fillna(0).values, alpha=0.25)
         if n <= 24:
             marks = [i for i in x if pd.notna(vals[i])]
         else:
@@ -400,6 +402,17 @@ def _draw_series(ax, labels, values, as_line, number_format):
             ax.annotate(number_format.format(vals[i]), (i, vals[i]), textcoords="offset points",
                         xytext=(0, 8), ha="center", fontsize=8)
         ax.margins(y=0.15)
+        if fill:
+            ax.set_ylim(bottom=0)
+    elif horizontal:
+        bars = ax.barh(x, vals.fillna(0).values)
+        ax.bar_label(bars, labels=["" if pd.isna(v) else number_format.format(v) for v in vals],
+                     padding=3, fontsize=8 if n <= 16 else 6)
+        ax.margins(x=0.22)
+        ax.set_yticks(x)
+        ax.set_yticklabels(labels, fontsize=8)
+        ax.invert_yaxis()
+        return
     else:
         bars = ax.bar(x, vals.fillna(0).values)
         ax.bar_label(bars, labels=["" if pd.isna(v) else number_format.format(v) for v in vals],
@@ -419,11 +432,11 @@ def _period_chart(df, chart_type, date_column, value_column, filter_column, filt
     labels = [label_of(k) for k in full]
     n = len(labels)
     time_order = period in ("month", "quarter", "year", "week") and not pooled
-    as_line = time_order and (n > 24 or chart_type == "line")
+    as_line = time_order and (n > 24 or chart_type in ("line", "area"))
     number_format = "{:,.0f}" if agg in ("count", "sum") else "{:,.2f}"
 
     fig, ax = plt.subplots(figsize=(10, 5))
-    _draw_series(ax, labels, result.values, as_line, number_format)
+    _draw_series(ax, labels, result.values, as_line, number_format, fill=(chart_type == "area" and as_line))
     title = f"{what} by {period} of {date_column} ({basis})"
     if filter_column is not None and filter_value is not None:
         title += f", {filter_column} = {filter_value}"
@@ -433,7 +446,7 @@ def _period_chart(df, chart_type, date_column, value_column, filter_column, filt
     figures.append(fig)
     plt.close(fig)
 
-    lines = [f"{'Line' if as_line else 'Bar'} chart created: {title} ({n} {'points' if as_line else 'bars'})"]
+    lines = [f"{'Area' if (as_line and chart_type == 'area') else 'Line' if as_line else 'Bar'} chart created: {title} ({n} {'points' if as_line else 'bars'})"]
     if as_line and n > 24:
         lines.append("Only the highest and lowest points are labelled on the chart.")
     lines.append("")
@@ -443,7 +456,8 @@ def _period_chart(df, chart_type, date_column, value_column, filter_column, filt
 
 
 def _series_chart(df, chart_type, group_column, series_column, value_column=None, agg="sum",
-                  filter_column=None, filter_value=None, date_column=None, start_date=None, end_date=None):
+                  filter_column=None, filter_value=None, date_column=None, start_date=None, end_date=None,
+                  horizontal=False):
     # 1. Validate inputs
     agg = str(agg).lower().strip()
     if agg not in ("sum", "count"):
@@ -518,31 +532,37 @@ def _series_chart(df, chart_type, group_column, series_column, value_column=None
     fig, ax = plt.subplots(figsize=(10, 5))
     total_bars = n_groups * k
     number_format = "{:,.0f}" if agg == "count" else "{:,.2f}"
+    draw = ax.barh if horizontal else ax.bar
+    stack_key = "left" if horizontal else "bottom"
 
     if chart_type == "clustered":
         w = 0.8 / k
         for j, col in enumerate(table.columns):
             vals = table[col].values
-            bars = ax.bar(x - 0.4 + w * (j + 0.5), vals, w, label=str(col))
+            bars = draw(x - 0.4 + w * (j + 0.5), vals, w, label=str(col))
             if total_bars <= 24:
                 ax.bar_label(bars, labels=[number_format.format(v) for v in vals], padding=3, fontsize=7)
-        ax.margins(y=0.12)
+        if horizontal:
+            ax.margins(x=0.22)
+        else:
+            ax.margins(y=0.12)
     else:
-        bottom = np.zeros(n_groups, dtype=float)
+        base = np.zeros(n_groups, dtype=float)
         plot_table = shares if chart_type == "stacked_100" else table
         for col in plot_table.columns:
             vals = plot_table[col].values.astype(float)
-            bars = ax.bar(x, vals, bottom=bottom, label=str(col))
+            bars = draw(x, vals, label=str(col), **{stack_key: base})
             if chart_type == "stacked_100":
                 labels = [f"{v:.0f}%" if v >= 5 else "" for v in vals]
                 ax.bar_label(bars, labels=labels, label_type="center", fontsize=7)
             elif total_bars <= 24:
                 ax.bar_label(bars, labels=[number_format.format(v) if v != 0 else "" for v in vals],
                              label_type="center", fontsize=7)
-            bottom += vals
+            base += vals
         if chart_type == "stacked_100":
-            ax.set_ylim(0, 100)
-            ax.set_ylabel("Share of group total (%)")
+            (ax.set_xlim if horizontal else ax.set_ylim)(0, 100)
+        elif horizontal:
+            ax.margins(x=0.2)
         else:
             ax.margins(y=0.12)
 
@@ -553,15 +573,22 @@ def _series_chart(df, chart_type, group_column, series_column, value_column=None
     plot_title = title
     if window_note:
         plot_title += f"\n{start_date or 'start'} to {end_date or 'end'}"
-
     ax.set_title(plot_title)
-    ax.set_xlabel(group_column)
-    if chart_type != "stacked_100":
-        ax.set_ylabel(metric_label)
-    ax.set_xticks(x)
-    ax.set_xticklabels([str(idx) for idx in table.index], rotation=40, ha="right", fontsize=8)
-    ax.legend(title=series_column, fontsize=8)
-    fig.tight_layout()
+    val_label = "Share of group total (%)" if chart_type == "stacked_100" else metric_label
+    names = [str(idx) for idx in table.index]
+    if horizontal:
+        ax.set_yticks(x)
+        ax.set_yticklabels(names, fontsize=8)
+        ax.invert_yaxis()
+        ax.set_ylabel(group_column)
+        ax.set_xlabel(val_label)
+    else:
+        ax.set_xticks(x)
+        ax.set_xticklabels(names, rotation=40, ha="right", fontsize=8)
+        ax.set_xlabel(group_column)
+        ax.set_ylabel(val_label)
+    ax.legend(title=series_column, fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1))
+    fig.tight_layout(rect=(0, 0, 0.88, 1))
 
     figures.append(fig)
     plt.close(fig)
@@ -599,30 +626,46 @@ def _series_chart(df, chart_type, group_column, series_column, value_column=None
         )
     for grp, row in basis_table.iterrows():
         parts.append(f"- {grp}: largest piece is {row.idxmax()} ({fmt(row.max())}).")
+    leaders = basis_table.idxmax(axis=1)
+    for col in basis_table.columns:
+        names = [str(g) for g in leaders[leaders == col].index]
+        parts.append(f"- {series_column} = {col} is the largest piece in {len(names)} of {len(basis_table)} groups"
+                     + (f": {', '.join(names)}." if names else "."))
 
     return "\n".join(parts)
 
 
 def make_chart(df, chart_type, group_column, value_column=None, filter_column=None, filter_value=None,
                agg="sum", period=None, financial=False, pooled=False, order="highest",
-               date_column=None, start_date=None, end_date=None, series_column=None):
+               date_column=None, start_date=None, end_date=None, series_column=None,
+               orientation=None):
     chart_type = chart_type.lower()
+    if orientation is not None:
+        orientation = str(orientation).lower().strip()
+        if orientation not in ("vertical", "horizontal"):
+            return "orientation must be 'vertical' or 'horizontal'."
+    horizontal = orientation == "horizontal"
+
     if chart_type in SERIES_CHARTS:
         if not series_column:
             return f"A {chart_type} chart needs series_column, the second column to split each group by."
         return _series_chart(df, chart_type, group_column, series_column, value_column, agg,
-                             filter_column, filter_value, date_column, start_date, end_date)
-    if chart_type not in ["bar", "line"]:
-        return "Only bar and line charts are supported so far."
+                             filter_column, filter_value, date_column, start_date, end_date,
+                             horizontal=horizontal)
+    if chart_type not in ["bar", "line", "area", "pie"]:
+        return "Only bar, line, area, pie, clustered, stacked and stacked_100 charts are supported so far."
     order = str(order).lower().strip()
     if order not in ("highest", "lowest"):
         return "order must be 'highest' or 'lowest'."
+
+    if period is not None and chart_type == "pie":
+        return "A pie chart cannot be drawn by period. Use a line, area or bar chart."
 
     if period is not None:
         return _period_chart(df, chart_type, group_column, value_column, filter_column, filter_value,
                              agg, period, financial, pooled)
 
-    if chart_type == "line":
+    if chart_type in ("line", "area"):
         if not value_column:
             return "Line charts require a value_column."
         monthly = revenue_by_month(df, group_column, value_column)
@@ -631,7 +674,7 @@ def make_chart(df, chart_type, group_column, value_column=None, filter_column=No
 
         labels = list(monthly.index.astype(str))
         fig, ax = plt.subplots(figsize=(9, 5))
-        _draw_series(ax, labels, monthly.values, True, "{:,.0f}")
+        _draw_series(ax, labels, monthly.values, True, "{:,.0f}", fill=(chart_type == "area"))
         title = f"{value_column} by month ({group_column})"
         ax.set_title(title)
         ax.set_xlabel("month")
@@ -642,7 +685,7 @@ def make_chart(df, chart_type, group_column, value_column=None, filter_column=No
         plt.close(fig)
 
         note = "\nOnly the highest and lowest points are labelled on the chart." if len(labels) > 24 else ""
-        return f"Line chart created: {title} ({len(monthly)} points){note}\n\n{monthly.to_string()}"
+        return f"{'Area' if chart_type == 'area' else 'Line'} chart created: {title} ({len(monthly)} points){note}\n\n{monthly.to_string()}"
 
     # Bar chart powered by group_summary
     grouped = group_summary(df, group_column, agg=agg, value_column=value_column,
@@ -671,11 +714,47 @@ def make_chart(df, chart_type, group_column, value_column=None, filter_column=No
         full = grouped
         window_note = grouped.attrs.get("note")
     total_groups = len(full)
+
+    pie_note = ""
+    if chart_type == "pie":
+        if agg not in ("count", "sum"):
+            return "A pie chart only works with agg='sum' or agg='count'."
+        if full.sum() == 0:
+            return "All values are 0, so a pie chart cannot be drawn."
+        if (full < 0).any():
+            pie_note = "A pie chart cannot show negative values, so a bar chart was drawn instead."
+            chart_type = "bar"
+        elif total_groups > 6:
+            pie_note = (f"A pie chart with {total_groups} slices is unreadable, so a bar chart of the "
+                        f"{'lowest' if order == 'lowest' else 'top'} 10 was drawn instead.")
+            chart_type = "bar"
+    if chart_type == "pie":
+        pie_label = "count" if agg == "count" else value_column
+        shares = full / full.sum() * 100
+        fig, ax = plt.subplots(figsize=(7, 6))
+        ax.pie(full.values, labels=[str(i) for i in full.index], startangle=90, counterclock=False,
+               autopct=lambda p: f"{p:.1f}%", textprops={"fontsize": 8})
+        ax.set_title(f"{pie_label} by {group_column}")
+        ax.axis("equal")
+        fig.tight_layout()
+        figures.append(fig)
+        plt.close(fig)
+        pie_format = "{:,.0f}" if agg == "count" else "{:,.2f}"
+        lines = [f"Pie chart created: {pie_label} by {group_column} ({total_groups} slices)", ""]
+        for lab, v, s in zip(full.index, full.values, shares.values):
+            lines.append(f"{lab}: {pie_format.format(v)} ({s:.1f}%)")
+        lines.append(f"Total: {pie_format.format(full.sum())}")
+        if window_note:
+            lines.append(window_note)
+        return "\n".join(lines)
+
     top_data = full.head(10) if order == "highest" else full.sort_values(ascending=True).head(10)
+    if orientation is None and len(top_data) > 6:
+        horizontal = True
 
     fig, ax = plt.subplots(figsize=(9, 5))
     number_format = "{:,.0f}" if agg in ("count", "nunique") else "{:,.2f}"
-    _draw_series(ax, list(top_data.index.astype(str)), top_data.values, False, number_format)
+    _draw_series(ax, list(top_data.index.astype(str)), top_data.values, False, number_format, horizontal=horizontal)
 
     metric_label = "count" if agg == "count" else (f"{value_column}" if agg == "sum" else f"{agg} of {value_column}")
     title = f"{metric_label} by {group_column}"
@@ -687,16 +766,22 @@ def make_chart(df, chart_type, group_column, value_column=None, filter_column=No
     if window_note:
         plot_title += f"\n{start_date or 'start'} to {end_date or 'end'}"
     ax.set_title(plot_title)
-    ax.set_xlabel(group_column)
-    ax.set_ylabel(metric_label)
+    if horizontal:
+        ax.set_ylabel(group_column)
+        ax.set_xlabel(metric_label)
+    else:
+        ax.set_xlabel(group_column)
+        ax.set_ylabel(metric_label)
     fig.tight_layout()
 
     figures.append(fig)
     plt.close(fig)
 
-    summary = f"Bar chart created: {title} ({len(top_data)} bars)"
+    summary = f"{'Horizontal bar' if horizontal else 'Bar'} chart created: {title} ({len(top_data)} bars)"
     if total_groups > 10:
         summary += f" — showing the {'lowest' if order == 'lowest' else 'top'} 10 of {total_groups} groups"
+    if pie_note:
+        summary = f"{pie_note}\n{summary}"
 
     extra = f"\n{window_note}" if window_note else ""
     return f"{summary}{extra}\n\n{top_data.to_string()}"
@@ -980,10 +1065,10 @@ TOOLS = [
          "required": ["numerator_column"]}},
 
     {"name": "make_chart",
-     "description": "Creates a chart. 'bar' compares categories (10 highest groups by default, or the 10 lowest with order='lowest'; agg 'count', 'sum', 'mean' or 'nunique'). 'line' shows a monthly trend over time (group_column is a date column, value_column numeric). To chart by month, quarter, year, week, weekday or hour of the day, set period (group_column is then the date or time column; agg may also be 'min' or 'max'); use the same financial and pooled settings as the by_period tool. 'clustered' puts each group's pieces side by side, 'stacked' stacks them to show how each total is made up, 'stacked_100' shows each group's mix as shares of 100%. These three need series_column, and agg must be 'sum' or 'count'. Use whenever the user asks for a chart or asks how a metric changed over time.",
+     "description": "Creates a chart. 'bar' compares categories (10 highest groups by default, or the 10 lowest with order='lowest'; agg 'count', 'sum', 'mean' or 'nunique'). 'line' shows a monthly trend over time (group_column is a date column, value_column numeric). 'area' is a line with the area under it filled, for the size of a total over time (same inputs as 'line', including period). 'pie' shows one measure's parts of a whole for 6 or fewer groups (agg 'sum' or 'count'); with more groups it draws a bar chart instead and says why. To chart by month, quarter, year, week, weekday or hour of the day, set period (group_column is then the date or time column; agg may also be 'min' or 'max'); use the same financial and pooled settings as the by_period tool. 'clustered' puts each group's pieces side by side, 'stacked' stacks them to show how each total is made up, 'stacked_100' shows each group's mix as shares of 100%. These three need series_column, and agg must be 'sum' or 'count'. Use whenever the user asks for a chart or asks how a metric changed over time.",
      "input_schema": {"type": "object",
          "properties": {
-             "chart_type": {"type": "string", "enum": ["bar", "line", "clustered", "stacked", "stacked_100"]},
+             "chart_type": {"type": "string", "enum": ["bar", "line", "area", "pie", "clustered", "stacked", "stacked_100"]},
              "group_column": {"type": "string", "description": "Column to group by, or the date column for a line chart."},
              "value_column": {"type": "string", "description": "Numeric column to total, e.g. revenue. Not needed for bar charts with agg='count'."},
              "filter_column": {"type": "string", "description": "Optional. Column to filter on."},
@@ -999,7 +1084,9 @@ TOOLS = [
              "date_column": {"type": "string", "description": "Optional. The date column, used with start_date and end_date."},
              "start_date": {"type": "string", "description": "Optional. First date to include, as YYYY-MM-DD."},
              "end_date": {"type": "string", "description": "Optional. Last date to include, as YYYY-MM-DD."},
-             "series_column": {"type": "string", "description": "Only for clustered, stacked and stacked_100 charts: the second column that splits each group, with 6 or fewer values, e.g. Sales Channel."}},
+             "series_column": {"type": "string", "description": "Only for clustered, stacked and stacked_100 charts: the second column that splits each group, with 6 or fewer values, e.g. Sales Channel."},
+             "orientation": {"type": "string", "enum": ["vertical", "horizontal"],
+                             "description": "For bar, clustered, stacked and stacked_100 charts: 'horizontal' puts the categories on the vertical axis, 'vertical' keeps them along the bottom. Leave unset for plain bar charts, which switch to horizontal automatically when there are more than 6 bars. Not used for charts over time."}},
          "required": ["chart_type", "group_column"]}},
 
     {"name": "by_period",

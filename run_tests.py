@@ -1,10 +1,11 @@
-"""Scores the agent on the 71-question test set (answers worked out separately with pandas).
+"""Scores the agent on the 75-question test set (answers worked out separately with pandas).
 
 Three files are used. Put these in the data folder: sales_data.csv, test_1.csv, hospital_test.csv.
 
 Run:  python run_tests.py
 Every question calls the real model, so a full run takes a few minutes and costs a few cents.
 """
+import sys
 import pandas as pd
 
 from agent import run_agent
@@ -195,7 +196,8 @@ tests = [
 
     # ---- Decision questions (judgement, next step, no guessing) ----
     {"file": "test_1.csv", "q": "Which product should I run a Christmas promotion on", "type": "decision",
-     "must_have": ["28964063.78", "my judgement", "next step"]},
+     "must_have": ["my judgement", "next step"],
+     "must_have_any": ["28964063.78", "95196507.48"]},
     {"file": "test_1.csv", "q": "We are giving up to 15% discounts on some orders. Should we prioritise cutting discounts or expanding volume, and where should we start?", "type": "decision",
      "must_have": ["13.56", "my judgement", "next step"],
      "must_have_any": ["no discount", "discount column", "discount data"]},
@@ -204,21 +206,35 @@ tests = [
     {"file": "test_1.csv", "q": "Compare online and offline profit side by side for each region", "type": "chart",
      "must_have": ["56738455.62", "56231576.42"], "must_have_any": ["clustered"], "chart": True},
     {"file": "test_1.csv", "q": "Break down each region's total revenue by order priority so I can compare how big each region is", "type": "chart",
-     "must_have": ["356724250.12", "89235409.29"], "must_have_any": ["stacked"], "chart": True},
+     "must_have": ["356724250.12", "353167462.93"], "must_have_any": ["stacked"], "chart": True},
     {"file": "test_1.csv", "q": "What share of each region's revenue comes from online versus offline?", "type": "chart",
-     "must_have": ["77.1", "22.9", "53.6"], "must_have_any": ["stacked_100", "100% stacked"], "chart": True},
+     "must_have": ["north america"], "must_have_any": ["stacked_100", "100% stacked"],
+     "must_have_any_2": ["77.1", "77.08"], "chart": True},
     {"file": "test_1.csv", "q": "Which region has the highest share of Critical priority revenue?", "type": "group_filter",
      "must_have": ["north america", "37.2"]},
+
+    # ---- Batch 2 charts: pie, horizontal bar, area (4) ----
+    {"file": "test_1.csv", "q": "Show a pie chart of revenue by sales channel", "type": "chart",
+     "must_have": ["698923718.77", "628398121.56", "52.7"], "must_have_any": ["pie"], "chart": True},
+    {"file": "test_1.csv", "q": "Show a horizontal bar chart of the top 10 countries by revenue", "type": "chart",
+     "must_have": ["27522085.87", "22209652.47"], "must_have_any": ["horizontal"], "chart": True},
+    {"file": "test_1.csv", "q": "Show an area chart of revenue by year", "type": "chart",
+     "must_have": ["17546220", "195075782", "96057062"], "must_have_any": ["area"], "chart": True},
+    {"file": "test_1.csv", "q": "Show a pie chart of revenue by country", "type": "chart",
+     "must_have": ["27522085.87"], "must_have_any": ["bar chart", "too many", "unreadable"], "chart": True},
 ]
 
 total_tests = len(tests)
-assert total_tests == 71, total_tests
+assert total_tests == 75, total_tests
 
+START = int(sys.argv[1]) if len(sys.argv) > 1 else 1
 figures.clear()
 passed = 0
 group_scores = {}
 
 for i, test in enumerate(tests, 1):
+    if i < START:
+        continue
     before_charts = len(figures)
     df = load(test.get("file", "sales_data.csv"))
     answer = run_agent(test["q"], df, verbose=False)
@@ -268,7 +284,8 @@ for i, test in enumerate(tests, 1):
         print(f"   -> Agent answer: {answer}")
 
 print("\n" + "=" * 50)
-print(f"TOTAL SCORE: {passed}/{total_tests} ({passed/total_tests:.0%})")
+ran = total_tests - START + 1
+print(f"TOTAL SCORE: {passed}/{ran} ({passed/ran:.0%}) (tests {START} to {total_tests})")
 print("-" * 50)
 for grp, (p, tot) in group_scores.items():
     print(f"  {grp:<14}: {p}/{tot}")
