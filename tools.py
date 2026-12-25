@@ -635,10 +635,125 @@ def _series_chart(df, chart_type, group_column, series_column, value_column=None
     return "\n".join(parts)
 
 
+def _relation_chart(df, chart_type, group_column, x_column, y_column, size_column, agg,
+                    filter_column, filter_value, date_column, start_date, end_date):
+    """Scatter (two measures) or bubble (three measures): one dot per group. All values come from pandas."""
+    is_bubble = chart_type == "bubble"
+    measures = [x_column, y_column] + ([size_column] if is_bubble else [])
+    if not x_column or not y_column:
+        return f"A {chart_type} chart needs x_column and y_column, the two numeric columns to compare."
+    if is_bubble and not size_column:
+        return "A bubble chart needs size_column, the third numeric column that sets the bubble size."
+    if len(set(measures)) < len(measures):
+        return "Each axis (and the bubble size) must use a different column."
+    if agg not in ("sum", "mean"):
+        return f"A {chart_type} chart works with agg='sum' or agg='mean'."
+    for col in [group_column] + measures:
+        if col not in df.columns:
+            return f"Column '{col}' not found. Available columns: {list(df.columns)}"
+    for col in measures:
+        if not pd.api.types.is_numeric_dtype(df[col]):
+            return f"'{col}' is not a number column, so it cannot be used on a {chart_type} chart."
+
+    data = df
+    if filter_column is not None and filter_value is not None:
+        if filter_column not in df.columns:
+            return f"Column '{filter_column}' not found. Available columns: {list(df.columns)}"
+        data = data[data[filter_column].astype(str) == str(filter_value)]
+    data, window_note = date_window(data, date_column, start_date, end_date)
+    if data is None:
+        return window_note
+    data = data.copy()
+    data[group_column] = data[group_column].fillna("Unknown (missing)").replace("", "Unknown (missing)")
+    table = data.groupby(group_column)[measures].agg(agg)
+    table = table.dropna()
+    n_all = len(table)
+    if n_all < 3:
+        return (f"Only {n_all} group(s) to plot, which is too few for a {chart_type} chart. "
+                f"Use a bar chart, or a column with more groups than '{group_column}'.")
+    if n_all > 200:
+        return (f"{group_column} has {n_all} groups, which is too many dots to read. "
+                f"Group by a column with fewer values, or use a bar chart of the top 10.")
+    if is_bubble and (table[size_column] < 0).any():
+        return f"Bubble size cannot be negative, and {size_column} has negative totals."
+
+    note = ""
+    if is_bubble and n_all > 30:
+        table = table.sort_values(size_column, ascending=False).head(30)
+        note = (f"A bubble chart with {n_all} bubbles is unreadable, so the 30 largest by "
+                f"{size_column} are shown.")
+    n = len(table)
+
+    fig, ax = plt.subplots(figsize=(9, 6))
+    xs, ys = table[x_column], table[y_column]
+    if is_bubble:
+        top = table[size_column].max()
+        sizes = 150 + 1850 * (table[size_column] / top if top > 0 else 0)
+        ax.scatter(xs, ys, s=sizes, alpha=0.55, edgecolors="black", linewidths=0.6)
+    else:
+        ax.scatter(xs, ys, s=50, alpha=0.8, edgecolors="black", linewidths=0.5)
+    if n <= 15:
+        labelled = list(table.index)
+    else:
+        labelled = list(dict.fromkeys(list(ys.nlargest(3).index) + list(xs.nlargest(3).index)
+                                       + list(ys.nsmallest(1).index)))
+    for name in labelled:
+        ax.annotate(str(name), (xs[name], ys[name]), textcoords="offset points", xytext=(6, 6), fontsize=8)
+    verb = "total" if agg == "sum" else "average"
+    per = "sum per group" if agg == "sum" else "average per group"
+    ax.set_xlabel(f"{x_column} ({per})")
+    ax.set_ylabel(f"{y_column} ({per})")
+    title = f"{y_column} against {x_column} by {group_column}"
+    if is_bubble:
+        title += f"\nBubble area = {size_column} ({per})"
+    ax.set_title(title, fontsize=10)
+    fmt = plt.FuncFormatter(lambda v, _: f"{v:,.0f}")
+    ax.xaxis.set_major_formatter(fmt)
+    ax.yaxis.set_major_formatter(fmt)
+    ax.margins(0.12)
+    ax.grid(alpha=0.25)
+    fig.tight_layout()
+    figures.append(fig)
+    plt.close(fig)
+
+    whole = {c: bool((table[c] == table[c].round()).all()) for c in measures}
+
+    def _num(c, v):
+        return f"{v:,.0f}" if whole[c] else f"{v:,.2f}"
+    shown = {c: table[c].map(lambda v, c=c: _num(c, v)) for c in measures}
+    out = pd.DataFrame(shown)
+    lines = [f"{'Bubble' if is_bubble else 'Scatter'} chart created: {title.replace(chr(10), ', ')} "
+             f"({n} {group_column} values, one dot or bubble each, {verb} per group)"]
+    if note:
+        lines.append(note)
+    if window_note:
+        lines.append(window_note)
+    hl_head = "Highest and lowest:" if n == n_all else f"Highest and lowest among these {n} only (not all {n_all}):"
+    ranks = table[measures].rank(ascending=False, method="min").astype(int)
+    if n > 20:
+        out = out.loc[table[y_column].sort_values(ascending=False).head(15).index]
+        lines += ["", f"Table: the 15 highest by {y_column} of {n} (the chart shows all {n}).", out.to_string(), "", hl_head]
+    else:
+        lines += ["", out.to_string(), "", hl_head]
+    for c in measures:
+        lines.append(f"- {c}: highest {table[c].idxmax()} ({_num(c, table[c].max())}), "
+                     f"lowest {table[c].idxmin()} ({_num(c, table[c].min())}).")
+    rank_frame = ranks.loc[out.index].rename(columns={c: f"{c} rank" for c in measures})
+    lines += ["", f"Ranks (1 = highest of {n}{' shown' if n < n_all else ''}; ties share a rank):", rank_frame.to_string()]
+    if n >= 3 and xs.nunique() > 1 and ys.nunique() > 1:
+        r = float(np.corrcoef(xs.values, ys.values)[0, 1])
+        lines.append(f"Correlation between {x_column} and {y_column} across these {n} points: {r:.2f} "
+                     f"(1 = they rise together, -1 = one falls as the other rises, 0 = no straight-line link).")
+    lines.append("A scatter or bubble chart shows whether two measures move together. It does not show that one causes the other.")
+    if len(labelled) < n:
+        lines.append("Labelled on the chart: " + ", ".join(str(x) for x in labelled) + ".")
+    return "\n".join(lines)
+
+
 def make_chart(df, chart_type, group_column, value_column=None, filter_column=None, filter_value=None,
                agg="sum", period=None, financial=False, pooled=False, order="highest",
                date_column=None, start_date=None, end_date=None, series_column=None,
-               orientation=None):
+               orientation=None, x_column=None, y_column=None, size_column=None):
     chart_type = chart_type.lower()
     if orientation is not None:
         orientation = str(orientation).lower().strip()
@@ -652,8 +767,11 @@ def make_chart(df, chart_type, group_column, value_column=None, filter_column=No
         return _series_chart(df, chart_type, group_column, series_column, value_column, agg,
                              filter_column, filter_value, date_column, start_date, end_date,
                              horizontal=horizontal)
+    if chart_type in ("scatter", "bubble"):
+        return _relation_chart(df, chart_type, group_column, x_column, y_column, size_column, agg,
+                               filter_column, filter_value, date_column, start_date, end_date)
     if chart_type not in ["bar", "line", "area", "pie"]:
-        return "Only bar, line, area, pie, clustered, stacked and stacked_100 charts are supported so far."
+        return "Only bar, line, area, pie, clustered, stacked, stacked_100, scatter and bubble charts are supported so far."
     order = str(order).lower().strip()
     if order not in ("highest", "lowest"):
         return "order must be 'highest' or 'lowest'."
@@ -1065,10 +1183,10 @@ TOOLS = [
          "required": ["numerator_column"]}},
 
     {"name": "make_chart",
-     "description": "Creates a chart. 'bar' compares categories (10 highest groups by default, or the 10 lowest with order='lowest'; agg 'count', 'sum', 'mean' or 'nunique'). 'line' shows a monthly trend over time (group_column is a date column, value_column numeric). 'area' is a line with the area under it filled, for the size of a total over time (same inputs as 'line', including period). 'pie' shows one measure's parts of a whole for 6 or fewer groups (agg 'sum' or 'count'); with more groups it draws a bar chart instead and says why. To chart by month, quarter, year, week, weekday or hour of the day, set period (group_column is then the date or time column; agg may also be 'min' or 'max'); use the same financial and pooled settings as the by_period tool. 'clustered' puts each group's pieces side by side, 'stacked' stacks them to show how each total is made up, 'stacked_100' shows each group's mix as shares of 100%. These three need series_column, and agg must be 'sum' or 'count'. Use whenever the user asks for a chart or asks how a metric changed over time.",
+     "description": "Creates a chart. 'bar' compares categories (10 highest groups by default, or the 10 lowest with order='lowest'; agg 'count', 'sum', 'mean' or 'nunique'). 'line' shows a monthly trend over time (group_column is a date column, value_column numeric). 'area' is a line with the area under it filled, for the size of a total over time (same inputs as 'line', including period). 'pie' shows one measure's parts of a whole for 6 or fewer groups (agg 'sum' or 'count'); with more groups it draws a bar chart instead and says why. To chart by month, quarter, year, week, weekday or hour of the day, set period (group_column is then the date or time column; agg may also be 'min' or 'max'); use the same financial and pooled settings as the by_period tool. 'clustered' puts each group's pieces side by side, 'stacked' stacks them to show how each total is made up, 'stacked_100' shows each group's mix as shares of 100%. These three need series_column, and agg must be 'sum' or 'count'. 'scatter' compares two numeric measures with one dot per group (group_column is what each dot is, such as Country or Item Type; x_column and y_column are the two measures, each added up per group with agg 'sum' or 'mean'); 'bubble' adds a third measure, size_column, as the bubble area. They show whether measures move together, never over time. Use whenever the user asks for a chart or asks how a metric changed over time.",
      "input_schema": {"type": "object",
          "properties": {
-             "chart_type": {"type": "string", "enum": ["bar", "line", "area", "pie", "clustered", "stacked", "stacked_100"]},
+             "chart_type": {"type": "string", "enum": ["bar", "line", "area", "pie", "clustered", "stacked", "stacked_100", "scatter", "bubble"]},
              "group_column": {"type": "string", "description": "Column to group by, or the date column for a line chart."},
              "value_column": {"type": "string", "description": "Numeric column to total, e.g. revenue. Not needed for bar charts with agg='count'."},
              "filter_column": {"type": "string", "description": "Optional. Column to filter on."},
@@ -1085,6 +1203,9 @@ TOOLS = [
              "start_date": {"type": "string", "description": "Optional. First date to include, as YYYY-MM-DD."},
              "end_date": {"type": "string", "description": "Optional. Last date to include, as YYYY-MM-DD."},
              "series_column": {"type": "string", "description": "Only for clustered, stacked and stacked_100 charts: the second column that splits each group, with 6 or fewer values, e.g. Sales Channel."},
+             "x_column": {"type": "string", "description": "Only for scatter and bubble charts: the numeric column for the horizontal axis."},
+             "y_column": {"type": "string", "description": "Only for scatter and bubble charts: the numeric column for the vertical axis."},
+             "size_column": {"type": "string", "description": "Only for bubble charts: the numeric column that sets the bubble area (not negative)."},
              "orientation": {"type": "string", "enum": ["vertical", "horizontal"],
                              "description": "For bar, clustered, stacked and stacked_100 charts: 'horizontal' puts the categories on the vertical axis, 'vertical' keeps them along the bottom. Leave unset for plain bar charts, which switch to horizontal automatically when there are more than 6 bars. Not used for charts over time."}},
          "required": ["chart_type", "group_column"]}},

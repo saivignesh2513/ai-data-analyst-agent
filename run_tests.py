@@ -1,4 +1,4 @@
-"""Scores the agent on the 75-question test set (answers worked out separately with pandas).
+"""Scores the agent on the 77-question test set (answers worked out separately with pandas).
 
 Three files are used. Put these in the data folder: sales_data.csv, test_1.csv, hospital_test.csv.
 
@@ -222,10 +222,16 @@ tests = [
      "must_have": ["17546220", "195075782", "96057062"], "must_have_any": ["area"], "chart": True},
     {"file": "test_1.csv", "q": "Show a pie chart of revenue by country", "type": "chart",
      "must_have": ["27522085.87"], "must_have_any": ["bar chart", "too many", "unreadable"], "chart": True},
+
+    # ---- Scatter and bubble charts (2) ----
+    {"file": "test_1.csv", "q": "Do the item types that sell the most units also make the most profit?", "type": "chart",
+     "must_have": ["-0.11", "74081138.64", "504905"], "must_have_any": ["scatter"], "chart": True},
+    {"file": "test_1.csv", "q": "Compare item types on units sold and profit, with the dot size showing total revenue.", "type": "chart",
+     "must_have": ["-0.11", "74081138.64", "289451123.22"], "must_have_any": ["bubble"], "chart": True},
 ]
 
 total_tests = len(tests)
-assert total_tests == 75, total_tests
+assert total_tests == 77, total_tests
 
 START = int(sys.argv[1]) if len(sys.argv) > 1 else 1
 figures.clear()
