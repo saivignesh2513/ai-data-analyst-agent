@@ -880,10 +880,170 @@ def _combo_chart(df, group_column, value_column, line_column, agg, period, finan
     return "\n".join(lines)
 
 
+def _waterfall_chart(df, group_column, value_column, agg, date_column, period, from_period, to_period,
+                     financial, filter_column, filter_value):
+    """What moved a total between two periods: start total, each group's change, end total. All numbers from pandas."""
+    if not date_column or not from_period or not to_period:
+        return ("A waterfall chart needs date_column, from_period and to_period, for example date_column 'Order Date', "
+                "period 'year', from_period '2015' and to_period '2016'.")
+    if financial:
+        return "Waterfall charts use calendar periods only. Leave financial off."
+    period = period or "year"
+    if period not in ("year", "quarter", "month"):
+        return "A waterfall chart compares two calendar years, quarters or months: period must be year, quarter or month."
+    if agg not in ("sum", "count"):
+        return "A waterfall chart works with agg='sum' or agg='count'."
+    for col in [group_column, date_column] + ([value_column] if agg == "sum" else []):
+        if col not in df.columns:
+            return f"Column '{col}' not found. Available columns: {list(df.columns)}"
+    if agg == "sum":
+        if not value_column:
+            return "A waterfall chart with agg='sum' needs value_column."
+        if not pd.api.types.is_numeric_dtype(df[value_column]):
+            return f"'{value_column}' is not a number column."
+    data = df
+    if filter_column is not None and filter_value is not None:
+        if filter_column not in df.columns:
+            return f"Column '{filter_column}' not found. Available columns: {list(df.columns)}"
+        data = data[data[filter_column].astype(str) == str(filter_value)]
+    parsed = parse_dates(data[date_column])
+    if parsed.notna().sum() == 0:
+        return f"Column '{date_column}' doesn't look like dates."
+    data = data[parsed.notna()].copy()
+    parsed = parsed[parsed.notna()]
+    freq = {"year": "Y", "quarter": "Q", "month": "M"}[period]
+    keys = parsed.dt.to_period(freq)
+    data["_key"] = keys.astype(str)
+
+    def norm(label):
+        t = str(label).strip().upper().replace(" ", "")
+        if period == "quarter" and "Q" in t and "-" in t:
+            t = t.replace("-", "")
+        return t
+    available = sorted(data["_key"].unique())
+    lookup = {norm(k): k for k in available}
+    a_key, b_key = lookup.get(norm(from_period)), lookup.get(norm(to_period))
+    for given, found in ((from_period, a_key), (to_period, b_key)):
+        if found is None:
+            return f"No rows fall in {period} '{given}'. Periods with data: {', '.join(available[:40])}."
+    if a_key == b_key:
+        return "from_period and to_period are the same, so there is nothing to compare."
+    what = "Row count" if agg == "count" else f"Sum of {value_column}"
+
+    def totals(key):
+        rows = data[data["_key"] == key]
+        return (rows.groupby(group_column).size() if agg == "count"
+                else rows.groupby(group_column)[value_column].sum())
+    ta, tb = totals(a_key), totals(b_key)
+    table = pd.concat([ta.rename("from"), tb.rename("to")], axis=1).fillna(0)
+    table["change"] = table["to"] - table["from"]
+    start, end = float(table["from"].sum()), float(table["to"].sum())
+    change = end - start
+    if abs(table["change"].sum() - change) > 0.01:
+        return "Internal check failed: the group changes do not add up to the total change. No chart was drawn."
+    if len(table) < 2:
+        return f"Only {len(table)} {group_column} value to compare, which is too few for a waterfall chart."
+
+    table = table.sort_values("change", ascending=False)
+    other_note = ""
+    shown = table
+    if len(table) > 10:
+        order = table["change"].abs().sort_values(ascending=False).index
+        keep = table.loc[order[:9]].sort_values("change", ascending=False)
+        rest = table.drop(index=keep.index)
+        shown = pd.concat([keep, pd.DataFrame({"from": [rest["from"].sum()], "to": [rest["to"].sum()],
+                                               "change": [rest["change"].sum()]},
+                                              index=[f"Other ({len(rest)} {group_column} values)"])])
+        other_note = (f"{len(table)} {group_column} values is too many bars, so the 9 with the largest change are "
+                      f"shown and the other {len(rest)} are combined as one bar.")
+
+    # coverage of each period in the file
+    first_day, last_day = parsed.min().normalize(), parsed.max().normalize()
+    coverage = []
+    for key in (a_key, b_key):
+        p = pd.Period(key, freq=freq)
+        s, e = p.start_time.normalize(), p.end_time.normalize()
+        length = (e - s).days + 1
+        covered = max(0, (min(e, last_day) - max(s, first_day)).days + 1)
+        if covered < length:
+            coverage.append((key, covered, length))
+
+    fmtn = (lambda v: f"{v:,.0f}") if agg == "count" else (lambda v: f"{v:,.2f}")
+    labels = [str(a_key)] + [str(i) for i in shown.index] + [str(b_key)]
+    n = len(labels)
+    fig, ax = plt.subplots(figsize=(10, 5.8))
+    c_total, c_up, c_down = "#4C78A8", "#2A9D8F", "#E4572E"
+    ax.bar(0, start, color=c_total)
+    running = start
+    tops = [start]
+    for i, ch in enumerate(shown["change"].values, start=1):
+        bottom = running if ch >= 0 else running + ch
+        ax.bar(i, abs(ch), bottom=bottom, color=c_up if ch >= 0 else c_down)
+        ax.plot([i - 1 + 0.4, i - 0.4], [running, running], color="grey", linewidth=0.8)
+        running += ch
+        tops.append(max(running, running - ch))
+    ax.plot([n - 2 + 0.4, n - 1 - 0.4], [running, running], color="grey", linewidth=0.8)
+    ax.bar(n - 1, end, color=c_total)
+    tops.append(end)
+    span = max(tops) if max(tops) > 0 else 1
+    ax.text(0, start + span * 0.01, fmtn(start), ha="center", va="bottom", fontsize=8)
+    run = start
+    for i, ch in enumerate(shown["change"].values, start=1):
+        y = max(run, run + ch)
+        ax.text(i, y + span * 0.01, f"{ch:+,.0f}" if agg == "count" else f"{ch:+,.2f}", ha="center", va="bottom", fontsize=7,
+                color=c_up if ch >= 0 else c_down)
+        run += ch
+    ax.text(n - 1, end + span * 0.01, fmtn(end), ha="center", va="bottom", fontsize=8)
+    ax.set_xticks(range(n))
+    ax.set_xticklabels(labels, rotation=40, ha="right", fontsize=8)
+    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    ax.set_ylim(bottom=min(0, running, min(tops) if tops else 0))
+    ax.margins(y=0.1)
+    ax.grid(axis="y", alpha=0.25)
+    title = f"{what} by {group_column}: change from {a_key} to {b_key} ({period}, calendar)"
+    if filter_column is not None and filter_value is not None:
+        title += f", {filter_column} = {filter_value}"
+    ax.set_title(title, fontsize=9)
+    fig.tight_layout()
+    if coverage:
+        fig.text(0.01, 0.005, "The file covers only part of: " + ", ".join(f"{k} ({c} of {l} days)" for k, c, l in coverage),
+                 fontsize=7)
+    figures.append(fig)
+    plt.close(fig)
+
+    pct = f" ({change / start * 100:+.1f}%)" if start else ""
+    lines = [f"Waterfall chart created: {title}",
+             f"{what} was {fmtn(start)} in {a_key} and {fmtn(end)} in {b_key}: a change of "
+             f"{('+' if change >= 0 else '-')}{fmtn(abs(change))}{pct}.",
+             f"Dates were read as {date_convention(df[date_column])}."]
+    if other_note:
+        lines.append(other_note)
+    for key, covered, length in coverage:
+        lines.append(f"Warning: the file covers only {covered} of {length} days of {key}, so part of this change is "
+                     f"missing data, not a real rise or fall. Say so in Notes.")
+    out = pd.DataFrame({f"{a_key}": shown["from"].map(fmtn), f"{b_key}": shown["to"].map(fmtn),
+                        "change": shown["change"].map(lambda v: f"{v:+,.0f}" if agg == "count" else f"{v:+,.2f}")})
+    lines += ["", out.to_string(), ""]
+    ups, downs = table[table["change"] > 0], table[table["change"] < 0]
+    if len(ups):
+        top = ups["change"].idxmax()
+        lines.append(f"Largest rise: {top} ({fmtn(ups['change'].max())}). Groups that rose: {len(ups)} of {len(table)}.")
+    else:
+        lines.append(f"No {group_column} value rose. Groups that rose: 0 of {len(table)}.")
+    if len(downs):
+        bot = downs["change"].idxmin()
+        lines.append(f"Largest fall: {bot} ({fmtn(abs(downs['change'].min()))}). Groups that fell: {len(downs)} of {len(table)}.")
+    else:
+        lines.append(f"No {group_column} value fell. Groups that fell: 0 of {len(table)}.")
+    lines.append("The group changes add up exactly to the total change. A waterfall chart shows what moved the total, not why.")
+    return "\n".join(lines)
+
+
 def make_chart(df, chart_type, group_column, value_column=None, filter_column=None, filter_value=None,
                agg="sum", period=None, financial=False, pooled=False, order="highest",
                date_column=None, start_date=None, end_date=None, series_column=None,
-               orientation=None, x_column=None, y_column=None, size_column=None, line_column=None):
+               orientation=None, x_column=None, y_column=None, size_column=None, line_column=None,
+               from_period=None, to_period=None):
     chart_type = chart_type.lower()
     if orientation is not None:
         orientation = str(orientation).lower().strip()
@@ -897,6 +1057,9 @@ def make_chart(df, chart_type, group_column, value_column=None, filter_column=No
         return _series_chart(df, chart_type, group_column, series_column, value_column, agg,
                              filter_column, filter_value, date_column, start_date, end_date,
                              horizontal=horizontal)
+    if chart_type == "waterfall":
+        return _waterfall_chart(df, group_column, value_column, agg, date_column, period, from_period, to_period,
+                                financial, filter_column, filter_value)
     if chart_type == "combo":
         return _combo_chart(df, group_column, value_column, line_column, agg, period, financial, pooled,
                             filter_column, filter_value, date_column, start_date, end_date)
@@ -904,7 +1067,7 @@ def make_chart(df, chart_type, group_column, value_column=None, filter_column=No
         return _relation_chart(df, chart_type, group_column, x_column, y_column, size_column, agg,
                                filter_column, filter_value, date_column, start_date, end_date)
     if chart_type not in ["bar", "line", "area", "pie"]:
-        return "Only bar, line, area, pie, clustered, stacked, stacked_100, scatter, bubble and combo charts are supported so far."
+        return "Only bar, line, area, pie, clustered, stacked, stacked_100, scatter, bubble, combo and waterfall charts are supported so far."
     order = str(order).lower().strip()
     if order not in ("highest", "lowest"):
         return "order must be 'highest' or 'lowest'."
@@ -1006,6 +1169,7 @@ def make_chart(df, chart_type, group_column, value_column=None, filter_column=No
     fig, ax = plt.subplots(figsize=(9, 5))
     number_format = "{:,.0f}" if agg in ("count", "nunique") else "{:,.2f}"
     _draw_series(ax, list(top_data.index.astype(str)), top_data.values, False, number_format, horizontal=horizontal)
+    (ax.xaxis if horizontal else ax.yaxis).set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:,.0f}"))
 
     metric_label = "count" if agg == "count" else (f"{value_column}" if agg == "sum" else f"{agg} of {value_column}")
     title = f"{metric_label} by {group_column}"
@@ -1035,7 +1199,20 @@ def make_chart(df, chart_type, group_column, value_column=None, filter_column=No
         summary = f"{pie_note}\n{summary}"
 
     extra = f"\n{window_note}" if window_note else ""
-    return f"{summary}{extra}\n\n{top_data.to_string()}"
+    share_block = ""
+    if agg in ("sum", "count") and full.sum() > 0 and (full >= 0).all():
+        grand = float(full.sum())
+        fmt_v = (lambda v: f"{v:,.0f}") if agg == "count" else (lambda v: f"{v:,.2f}")
+        rows = [f"Share of the total ({fmt_v(grand)} across {total_groups} groups):"]
+        rows += [f"- {lab}: {v / grand * 100:.2f}%" for lab, v in top_data.items()]
+        rows.append(f"The {len(top_data)} shown together: {fmt_v(float(top_data.sum()))} "
+                    f"({float(top_data.sum()) / grand * 100:.2f}% of the total).")
+        if total_groups > len(top_data):
+            small = full.idxmin()
+            rows.append(f"Smallest of all {total_groups}: {small} ({fmt_v(float(full.min()))}, "
+                        f"{float(full.min()) / grand * 100:.2f}%).")
+        share_block = "\n\n" + "\n".join(rows)
+    return f"{summary}{extra}\n\n{top_data.to_string()}{share_block}"
 
 
 MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -1317,10 +1494,10 @@ TOOLS = [
          "required": ["numerator_column"]}},
 
     {"name": "make_chart",
-     "description": "Creates a chart. 'bar' compares categories (10 highest groups by default, or the 10 lowest with order='lowest'; agg 'count', 'sum', 'mean' or 'nunique'). 'line' shows a monthly trend over time (group_column is a date column, value_column numeric). 'area' is a line with the area under it filled, for the size of a total over time (same inputs as 'line', including period). 'pie' shows one measure's parts of a whole for 6 or fewer groups (agg 'sum' or 'count'); with more groups it draws a bar chart instead and says why. To chart by month, quarter, year, week, weekday or hour of the day, set period (group_column is then the date or time column; agg may also be 'min' or 'max'); use the same financial and pooled settings as the by_period tool. 'clustered' puts each group's pieces side by side, 'stacked' stacks them to show how each total is made up, 'stacked_100' shows each group's mix as shares of 100%. These three need series_column, and agg must be 'sum' or 'count'. 'scatter' compares two numeric measures with one dot per group (group_column is what each dot is, such as Country or Item Type; x_column and y_column are the two measures, each added up per group with agg 'sum' or 'mean'); 'bubble' adds a third measure, size_column, as the bubble area. They show whether measures move together, never over time. 'combo' draws one measure as columns (value_column) and another as a line on a second axis (line_column), either by category (group_column) or over time (set period, with group_column as the date column); agg 'sum' or 'mean' applies to both. Use whenever the user asks for a chart or asks how a metric changed over time.",
+     "description": "Creates a chart. 'bar' compares categories (10 highest groups by default, or the 10 lowest with order='lowest'; agg 'count', 'sum', 'mean' or 'nunique'). 'line' shows a monthly trend over time (group_column is a date column, value_column numeric). 'area' is a line with the area under it filled, for the size of a total over time (same inputs as 'line', including period). 'pie' shows one measure's parts of a whole for 6 or fewer groups (agg 'sum' or 'count'); with more groups it draws a bar chart instead and says why. To chart by month, quarter, year, week, weekday or hour of the day, set period (group_column is then the date or time column; agg may also be 'min' or 'max'); use the same financial and pooled settings as the by_period tool. 'clustered' puts each group's pieces side by side, 'stacked' stacks them to show how each total is made up, 'stacked_100' shows each group's mix as shares of 100%. These three need series_column, and agg must be 'sum' or 'count'. 'scatter' compares two numeric measures with one dot per group (group_column is what each dot is, such as Country or Item Type; x_column and y_column are the two measures, each added up per group with agg 'sum' or 'mean'); 'bubble' adds a third measure, size_column, as the bubble area. They show whether measures move together, never over time. 'combo' draws one measure as columns (value_column) and another as a line on a second axis (line_column), either by category (group_column) or over time (set period, with group_column as the date column); agg 'sum' or 'mean' applies to both. 'waterfall' shows what moved a total between two calendar periods: group_column is the column to break the change down by (for example Region), value_column the measure (agg 'sum' or 'count'), date_column the date column, period 'year', 'quarter' or 'month', and from_period and to_period the two periods, such as '2015' and '2016' (quarters like '2016Q1', months like '2016-03'). It draws the start total, each group's change and the end total. Use whenever the user asks for a chart or asks how a metric changed over time.",
      "input_schema": {"type": "object",
          "properties": {
-             "chart_type": {"type": "string", "enum": ["bar", "line", "area", "pie", "clustered", "stacked", "stacked_100", "scatter", "bubble", "combo"]},
+             "chart_type": {"type": "string", "enum": ["bar", "line", "area", "pie", "clustered", "stacked", "stacked_100", "scatter", "bubble", "combo", "waterfall"]},
              "group_column": {"type": "string", "description": "Column to group by, or the date column for a line chart."},
              "value_column": {"type": "string", "description": "Numeric column to total, e.g. revenue. Not needed for bar charts with agg='count'."},
              "filter_column": {"type": "string", "description": "Optional. Column to filter on."},
@@ -1339,6 +1516,8 @@ TOOLS = [
              "series_column": {"type": "string", "description": "Only for clustered, stacked and stacked_100 charts: the second column that splits each group, with 6 or fewer values, e.g. Sales Channel."},
              "x_column": {"type": "string", "description": "Only for scatter and bubble charts: the numeric column for the horizontal axis."},
              "y_column": {"type": "string", "description": "Only for scatter and bubble charts: the numeric column for the vertical axis."},
+             "from_period": {"type": "string", "description": "Only for waterfall charts: the earlier period to compare from, e.g. 2015, 2016Q1 or 2016-03."},
+             "to_period": {"type": "string", "description": "Only for waterfall charts: the later period to compare to, in the same style as from_period."},
              "size_column": {"type": "string", "description": "Only for bubble charts: the numeric column that sets the bubble area (not negative)."},
              "line_column": {"type": "string", "description": "Only for combo charts: the numeric column drawn as the line on the second axis. value_column is drawn as the columns."},
              "orientation": {"type": "string", "enum": ["vertical", "horizontal"],
