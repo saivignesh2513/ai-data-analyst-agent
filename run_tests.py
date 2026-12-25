@@ -1,4 +1,4 @@
-"""Scores the agent on the 80-question test set (answers worked out separately with pandas).
+"""Scores the agent on the 81-question test set (answers worked out separately with pandas).
 
 Three files are used. Put these in the data folder: sales_data.csv, test_1.csv, hospital_test.csv.
 
@@ -239,10 +239,14 @@ tests = [
     {"file": "test_1.csv", "q": "What share of total revenue comes from each country?", "type": "chart",
      "must_have": ["14.45", "2.07", "1327321840.33"], "must_have_any": ["too many", "unreadable"],
      "must_not_have": ["15.6"], "chart": True},
+
+    # ---- Waterfall chart (1) ----
+    {"file": "test_1.csv", "q": "What moved revenue from 2015 to 2016? Break it down by region.", "type": "chart",
+     "must_have": ["16365229.77", "36296434.37", "14585144.32"], "must_have_any": ["waterfall"], "chart": True},
 ]
 
 total_tests = len(tests)
-assert total_tests == 80, total_tests
+assert total_tests == 81, total_tests
 
 START = int(sys.argv[1]) if len(sys.argv) > 1 else 1
 figures.clear()
