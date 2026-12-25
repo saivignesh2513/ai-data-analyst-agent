@@ -97,7 +97,7 @@ def describe_data(df):
     lines.append(f"Columns: {df.shape[1]}")
 
     for col in df.columns:
-        lines.append(f"- {col}: {df[col].dtype} (missing: {df[col].isnull().sum()})")
+        lines.append(f"- {col}: {df[col].dtype} (missing: {df[col].isnull().sum()}, distinct values: {df[col].nunique()})")
 
     return "\n".join(lines)
 

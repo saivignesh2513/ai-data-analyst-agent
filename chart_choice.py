@@ -3,13 +3,16 @@
 The expected chart type for every question is written in this file BEFORE the run
 (commit this file first, then run it, so the order is on record).
 
-Run:  python chart_choice.py
+Run:  python chart_choice.py          (all 15 questions)
+      python chart_choice.py 4 6      (only questions 4 and 6)
 Costs about 15 cents (15 questions). Answers are saved to chart_choice_answers.txt (not committed).
 A question passes when the chart type the agent asked for matches "expect".
 "none" means the agent should draw no chart at all.
 "facts" are figures (pandas-checked, no commas) that the answer should contain; they are reported
 separately and do not decide the chart-choice score.
 """
+import sys
+
 import pandas as pd
 
 import agent
@@ -64,9 +67,12 @@ def _recording_run_tool(name, tool_input, frame):
 
 agent.run_tool = _recording_run_tool
 
+wanted = {int(a) for a in sys.argv[1:]}
 results = []
 with open("chart_choice_answers.txt", "w", encoding="utf-8") as log:
     for qid, expect, question, facts in QUESTIONS:
+        if wanted and qid not in wanted:
+            continue
         called.clear()
         before = len(figures)
         answer = agent.run_agent(question, df, verbose=False)
