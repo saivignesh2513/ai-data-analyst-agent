@@ -1,4 +1,4 @@
-"""Scores the agent on the 77-question test set (answers worked out separately with pandas).
+"""Scores the agent on the 78-question test set (answers worked out separately with pandas).
 
 Three files are used. Put these in the data folder: sales_data.csv, test_1.csv, hospital_test.csv.
 
@@ -228,10 +228,14 @@ tests = [
      "must_have": ["-0.11", "74081138.64", "504905"], "must_have_any": ["scatter"], "chart": True},
     {"file": "test_1.csv", "q": "Compare item types on units sold and profit, with the dot size showing total revenue.", "type": "chart",
      "must_have": ["-0.11", "74081138.64", "289451123.22"], "must_have_any": ["bubble"], "chart": True},
+
+    # ---- Combo chart (1) ----
+    {"file": "test_1.csv", "q": "Show revenue and profit by year as columns and a line.", "type": "chart",
+     "must_have": ["195075782.43", "149927966.63", "0.95"], "must_have_any": ["combo"], "chart": True},
 ]
 
 total_tests = len(tests)
-assert total_tests == 77, total_tests
+assert total_tests == 78, total_tests
 
 START = int(sys.argv[1]) if len(sys.argv) > 1 else 1
 figures.clear()

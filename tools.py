@@ -428,7 +428,7 @@ def _period_chart(df, chart_type, date_column, value_column, filter_column, filt
                     filter_column, filter_value, _raw=True)
     if isinstance(raw, str):
         return raw
-    result, full, label_of, what, basis = raw
+    result, full, label_of, what, basis, _partial = raw
     labels = [label_of(k) for k in full]
     n = len(labels)
     time_order = period in ("month", "quarter", "year", "week") and not pooled
@@ -750,10 +750,140 @@ def _relation_chart(df, chart_type, group_column, x_column, y_column, size_colum
     return "\n".join(lines)
 
 
+def _combo_chart(df, group_column, value_column, line_column, agg, period, financial, pooled,
+                 filter_column, filter_value, date_column, start_date, end_date):
+    """Columns for one measure and a line (second axis) for another, by category or by period."""
+    if not value_column or not line_column:
+        return "A combo chart needs value_column (drawn as columns) and line_column (drawn as a line on a second axis)."
+    if value_column == line_column:
+        return "A combo chart needs two different columns, one for the columns and one for the line."
+    if agg not in ("sum", "mean"):
+        return "A combo chart works with agg='sum' or agg='mean'."
+    for col in (value_column, line_column):
+        if col not in df.columns:
+            return f"Column '{col}' not found. Available columns: {list(df.columns)}"
+        if not pd.api.types.is_numeric_dtype(df[col]):
+            return f"'{col}' is not a number column, so it cannot be used on a combo chart."
+    per = "sum per" if agg == "sum" else "average per"
+    partial = {}
+    if period is not None:
+        raw_a = by_period(df, group_column, period, value_column, agg, financial, pooled,
+                          filter_column, filter_value, _raw=True)
+        if isinstance(raw_a, str):
+            return raw_a
+        raw_b = by_period(df, group_column, period, line_column, agg, financial, pooled,
+                          filter_column, filter_value, _raw=True)
+        if isinstance(raw_b, str):
+            return raw_b
+        result_a, full, label_of, _what, basis, partial = raw_a
+        result_b = raw_b[0]
+        labels = [label_of(k) for k in full]
+        partial_labels = {label_of(k) for k in partial}
+        table = pd.DataFrame({value_column: result_a.values, line_column: result_b.values}, index=labels)
+        what_by = f"{period} of {group_column} ({basis})"
+        window_note = None
+        if len(table) > 36:
+            return f"That gives {len(table)} periods, which is too many columns to read. Use a longer period such as quarter or year."
+    else:
+        if group_column not in df.columns:
+            return f"Column '{group_column}' not found. Available columns: {list(df.columns)}"
+        data = df
+        if filter_column is not None and filter_value is not None:
+            if filter_column not in df.columns:
+                return f"Column '{filter_column}' not found. Available columns: {list(df.columns)}"
+            data = data[data[filter_column].astype(str) == str(filter_value)]
+        data, window_note = date_window(data, date_column, start_date, end_date)
+        if data is None:
+            return window_note
+        data = data.copy()
+        data[group_column] = data[group_column].fillna("Unknown (missing)").replace("", "Unknown (missing)")
+        full_table = data.groupby(group_column)[[value_column, line_column]].agg(agg).dropna()
+        full_table = full_table.sort_values(value_column, ascending=False)
+        if len(full_table) < 3:
+            return f"Only {len(full_table)} group(s) to plot, which is too few for a combo chart. Use a bar chart."
+        table = full_table.head(10)
+        partial_labels = set()
+        what_by = group_column
+        basis = None
+        labels = [str(i) for i in table.index]
+        table.index = labels
+    n = len(table)
+    n_all = n if period is not None else len(full_table)
+
+    fig, ax = plt.subplots(figsize=(10, 5.5))
+    xs = list(range(n))
+    bars = ax.bar(xs, table[value_column].fillna(0).values, color="#4C78A8", alpha=0.9, label=f"{value_column} (columns)")
+    for i, lab in enumerate(labels):
+        if lab in partial_labels:
+            bars[i].set_hatch("//")
+            bars[i].set_alpha(0.45)
+    ax.set_ylabel(f"{value_column} (columns, {per} group)" if period is None else f"{value_column} (columns)", color="#4C78A8")
+    ax2 = ax.twinx()
+    ax2.plot(xs, table[line_column].values, color="#E45756", marker="o", linewidth=2, label=f"{line_column} (line)")
+    ax2.set_ylabel(f"{line_column} (line)", color="#E45756")
+    ax2.set_ylim(bottom=0)
+    ax.set_ylim(bottom=0)
+    fmt = plt.FuncFormatter(lambda v, _: f"{v:,.0f}")
+    ax.yaxis.set_major_formatter(fmt)
+    ax2.yaxis.set_major_formatter(fmt)
+    ax.set_xticks(xs)
+    ax.set_xticklabels(labels, rotation=40, ha="right", fontsize=8)
+    ax.grid(axis="y", alpha=0.25)
+    h1, l1 = ax.get_legend_handles_labels()
+    h2, l2 = ax2.get_legend_handles_labels()
+    fig.legend(h1 + h2, l1 + l2, loc="lower center", ncol=2, fontsize=8, frameon=False)
+    title = f"{value_column} (columns) and {line_column} (line) by {what_by}"
+    if filter_column is not None and filter_value is not None:
+        title += f", {filter_column} = {filter_value}"
+    ax.set_title(title, fontsize=10)
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    if partial_labels:
+        fig.text(0.01, 0.012, "Hatched column: the file covers only part of that period.", fontsize=7)
+    figures.append(fig)
+    plt.close(fig)
+
+    whole = {c: bool((table[c].dropna() == table[c].dropna().round()).all()) for c in table.columns}
+
+    def _num(c, v):
+        return f"{v:,.0f}" if whole[c] else f"{v:,.2f}"
+    shown = pd.DataFrame({c: table[c].map(lambda v, c=c: "no data" if pd.isna(v) else _num(c, v)) for c in table.columns})
+    lines = [f"Combo chart created: {title} ({n} {'periods' if period is not None else group_column + ' values'}"
+             + (f", {per} group" if period is None else "") + ")"]
+    if period is None and n_all > n:
+        lines.append(f"Showing the 10 highest {group_column} values by {value_column} of {n_all}.")
+    if window_note:
+        lines.append(window_note)
+    lines += ["", shown.to_string(), ""]
+    complete = table.drop(index=[p for p in partial_labels if p in table.index]).dropna()
+    if len(complete) == 0:
+        complete = table.dropna()
+        partial_labels = set()
+    head = "Highest and lowest" + (" among complete periods" if partial_labels else "") + ":"
+    lines.append(head)
+    for c in table.columns:
+        lines.append(f"- {c}: highest {complete[c].idxmax()} ({_num(c, complete[c].max())}), "
+                     f"lowest {complete[c].idxmin()} ({_num(c, complete[c].min())}).")
+    if partial_labels:
+        lines.append("Left out of the highest, lowest, ranks and correlation because the file covers too little of them: "
+                     + ", ".join(f"{p} ({partial[k][0]} of {partial[k][1]} days)"
+                                 for k in partial for p in [label_of(k)] if p in table.index)
+                     + ". Mention them in Notes; do not name them as highest or lowest.")
+    ranks = complete.rank(ascending=False, method="min").astype(int).rename(
+        columns={c: f"{c} rank" for c in complete.columns})
+    lines += ["", f"Ranks (1 = highest of {len(complete)}; ties share a rank):", ranks.to_string()]
+    if len(complete) >= 3 and complete[value_column].nunique() > 1 and complete[line_column].nunique() > 1:
+        r = float(np.corrcoef(complete[value_column].values, complete[line_column].values)[0, 1])
+        lines.append(f"Correlation between {value_column} and {line_column} across these {len(complete)} points: {r:.2f} "
+                     f"(1 = they rise together, -1 = one falls as the other rises, 0 = no straight-line link).")
+    lines.append("The columns use the left axis and the line uses the right axis, so compare how they move, not their heights. "
+                 "A combo chart does not show that one measure causes the other.")
+    return "\n".join(lines)
+
+
 def make_chart(df, chart_type, group_column, value_column=None, filter_column=None, filter_value=None,
                agg="sum", period=None, financial=False, pooled=False, order="highest",
                date_column=None, start_date=None, end_date=None, series_column=None,
-               orientation=None, x_column=None, y_column=None, size_column=None):
+               orientation=None, x_column=None, y_column=None, size_column=None, line_column=None):
     chart_type = chart_type.lower()
     if orientation is not None:
         orientation = str(orientation).lower().strip()
@@ -767,11 +897,14 @@ def make_chart(df, chart_type, group_column, value_column=None, filter_column=No
         return _series_chart(df, chart_type, group_column, series_column, value_column, agg,
                              filter_column, filter_value, date_column, start_date, end_date,
                              horizontal=horizontal)
+    if chart_type == "combo":
+        return _combo_chart(df, group_column, value_column, line_column, agg, period, financial, pooled,
+                            filter_column, filter_value, date_column, start_date, end_date)
     if chart_type in ("scatter", "bubble"):
         return _relation_chart(df, chart_type, group_column, x_column, y_column, size_column, agg,
                                filter_column, filter_value, date_column, start_date, end_date)
     if chart_type not in ["bar", "line", "area", "pie"]:
-        return "Only bar, line, area, pie, clustered, stacked, stacked_100, scatter and bubble charts are supported so far."
+        return "Only bar, line, area, pie, clustered, stacked, stacked_100, scatter, bubble and combo charts are supported so far."
     order = str(order).lower().strip()
     if order not in ("highest", "lowest"):
         return "order must be 'highest' or 'lowest'."
@@ -1064,7 +1197,8 @@ def by_period(df, date_column, period="month", value_column=None, agg="sum",
         basis = ("financial, July to June" if financial else "calendar") + (", pooled across years" if pooled else ", in time order")
     what = "Row count" if is_count else f"{agg.capitalize()} of {value_column}"
     if _raw:  # used by make_chart: the numbers and labels, before they are turned into text
-        return result, full, label_of, what, basis
+        partial_raw = _partial_periods(parsed, full, period, financial) if not pooled and period not in ("weekday", "hour") else {}
+        return result, full, label_of, what, basis, partial_raw
     lines = [f"{what} by {period} of {date_column} ({basis}).",
              f"{'Times' if period == 'hour' else 'Dates'} were read as {convention}."]
     if unreadable:
@@ -1183,10 +1317,10 @@ TOOLS = [
          "required": ["numerator_column"]}},
 
     {"name": "make_chart",
-     "description": "Creates a chart. 'bar' compares categories (10 highest groups by default, or the 10 lowest with order='lowest'; agg 'count', 'sum', 'mean' or 'nunique'). 'line' shows a monthly trend over time (group_column is a date column, value_column numeric). 'area' is a line with the area under it filled, for the size of a total over time (same inputs as 'line', including period). 'pie' shows one measure's parts of a whole for 6 or fewer groups (agg 'sum' or 'count'); with more groups it draws a bar chart instead and says why. To chart by month, quarter, year, week, weekday or hour of the day, set period (group_column is then the date or time column; agg may also be 'min' or 'max'); use the same financial and pooled settings as the by_period tool. 'clustered' puts each group's pieces side by side, 'stacked' stacks them to show how each total is made up, 'stacked_100' shows each group's mix as shares of 100%. These three need series_column, and agg must be 'sum' or 'count'. 'scatter' compares two numeric measures with one dot per group (group_column is what each dot is, such as Country or Item Type; x_column and y_column are the two measures, each added up per group with agg 'sum' or 'mean'); 'bubble' adds a third measure, size_column, as the bubble area. They show whether measures move together, never over time. Use whenever the user asks for a chart or asks how a metric changed over time.",
+     "description": "Creates a chart. 'bar' compares categories (10 highest groups by default, or the 10 lowest with order='lowest'; agg 'count', 'sum', 'mean' or 'nunique'). 'line' shows a monthly trend over time (group_column is a date column, value_column numeric). 'area' is a line with the area under it filled, for the size of a total over time (same inputs as 'line', including period). 'pie' shows one measure's parts of a whole for 6 or fewer groups (agg 'sum' or 'count'); with more groups it draws a bar chart instead and says why. To chart by month, quarter, year, week, weekday or hour of the day, set period (group_column is then the date or time column; agg may also be 'min' or 'max'); use the same financial and pooled settings as the by_period tool. 'clustered' puts each group's pieces side by side, 'stacked' stacks them to show how each total is made up, 'stacked_100' shows each group's mix as shares of 100%. These three need series_column, and agg must be 'sum' or 'count'. 'scatter' compares two numeric measures with one dot per group (group_column is what each dot is, such as Country or Item Type; x_column and y_column are the two measures, each added up per group with agg 'sum' or 'mean'); 'bubble' adds a third measure, size_column, as the bubble area. They show whether measures move together, never over time. 'combo' draws one measure as columns (value_column) and another as a line on a second axis (line_column), either by category (group_column) or over time (set period, with group_column as the date column); agg 'sum' or 'mean' applies to both. Use whenever the user asks for a chart or asks how a metric changed over time.",
      "input_schema": {"type": "object",
          "properties": {
-             "chart_type": {"type": "string", "enum": ["bar", "line", "area", "pie", "clustered", "stacked", "stacked_100", "scatter", "bubble"]},
+             "chart_type": {"type": "string", "enum": ["bar", "line", "area", "pie", "clustered", "stacked", "stacked_100", "scatter", "bubble", "combo"]},
              "group_column": {"type": "string", "description": "Column to group by, or the date column for a line chart."},
              "value_column": {"type": "string", "description": "Numeric column to total, e.g. revenue. Not needed for bar charts with agg='count'."},
              "filter_column": {"type": "string", "description": "Optional. Column to filter on."},
@@ -1206,6 +1340,7 @@ TOOLS = [
              "x_column": {"type": "string", "description": "Only for scatter and bubble charts: the numeric column for the horizontal axis."},
              "y_column": {"type": "string", "description": "Only for scatter and bubble charts: the numeric column for the vertical axis."},
              "size_column": {"type": "string", "description": "Only for bubble charts: the numeric column that sets the bubble area (not negative)."},
+             "line_column": {"type": "string", "description": "Only for combo charts: the numeric column drawn as the line on the second axis. value_column is drawn as the columns."},
              "orientation": {"type": "string", "enum": ["vertical", "horizontal"],
                              "description": "For bar, clustered, stacked and stacked_100 charts: 'horizontal' puts the categories on the vertical axis, 'vertical' keeps them along the bottom. Leave unset for plain bar charts, which switch to horizontal automatically when there are more than 6 bars. Not used for charts over time."}},
          "required": ["chart_type", "group_column"]}},
