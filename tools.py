@@ -1212,7 +1212,7 @@ def make_chart(df, chart_type, group_column, value_column=None, filter_column=No
             rows.append(f"Smallest of all {total_groups}: {small} ({fmt_v(float(full.min()))}, "
                         f"{float(full.min()) / grand * 100:.2f}%).")
         share_block = "\n\n" + "\n".join(rows)
-    return f"{summary}{extra}\n\n{top_data.to_string()}{share_block}"
+    return f"{summary}{extra}\n\n{top_data.to_string(float_format=number_format.format)}{share_block}"
 
 
 MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]

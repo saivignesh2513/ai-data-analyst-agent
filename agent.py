@@ -86,7 +86,7 @@ def run_tool(name, tool_input, df):
     return str(output)
 
 
-def run_agent(question, df, client=None, verbose=True, history=None):
+def run_agent(question, df, client=None, verbose=True, history=None, trace=None):
     """Ask one question about df. Returns the model's final text answer."""
     client = client or anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
     messages = []
@@ -121,10 +121,14 @@ def run_agent(question, df, client=None, verbose=True, history=None):
             if block.type == "tool_use":
                 if verbose:
                     print("Tool called:", block.name, block.input)
+                output = run_tool(block.name, block.input, df)
+                if trace is not None:
+                    trace.append({"tool": block.name, "inputs": dict(block.input),
+                                  "result": output.split("\n\nReminder:")[0]})
                 results.append({
                     "type": "tool_result",
                     "tool_use_id": block.id,
-                    "content": run_tool(block.name, block.input, df),
+                    "content": output,
                 })
         messages.append({"role": "user", "content": results})
 

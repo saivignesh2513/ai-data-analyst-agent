@@ -1,3 +1,4 @@
+import io
 import os
 import re
 import streamlit as st
@@ -194,10 +195,11 @@ if df is not None:
             st.write(question)
         with st.chat_message("assistant"):
             before = len(figures)
+            trace = []
             with st.spinner("Thinking..."):
                 try:
                     past = [(h["question"], h["answer"]) for h in st.session_state["history"]]
-                    answer = run_agent(question, df, verbose=False, history=past)
+                    answer = run_agent(question, df, verbose=False, history=past, trace=trace)
                 except Exception as e:
                     print("Agent error:", repr(e))
                     st.error("The demo is temporarily unavailable. Please try again in a little while.")
@@ -206,8 +208,13 @@ if df is not None:
             for fig in new_figs:
                 st.pyplot(fig)
             st.write(answer)
+        pngs = []
+        for fig in new_figs:
+            buf = io.BytesIO()
+            fig.savefig(buf, format="png", dpi=150, bbox_inches="tight")
+            pngs.append(buf.getvalue())
         st.session_state["history"].append(
-            {"question": question, "answer": answer, "figs": new_figs}
+            {"question": question, "answer": answer, "figs": new_figs, "tools": trace, "pngs": pngs}
         )
         st.session_state["used"] += 1
         if st.session_state["used"] >= MAX_QUESTIONS:
