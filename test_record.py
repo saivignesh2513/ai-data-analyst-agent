@@ -143,6 +143,10 @@ def check_export_ui():
     assert "presenting or sharing" in captions[0], captions
     assert "checking how each figure was worked out" in captions[1], captions
     assert len(at.get("download_button")) == 1
+    assert at.radio[1].options == ["Web page (.html)", "PowerPoint (.pptx)"], at.radio[1].options
+    at.radio[1].set_value("PowerPoint (.pptx)").run()
+    assert not at.exception, at.exception
+    assert len(at.get("download_button")) == 1, "one download button whichever file type is chosen"
     # skip the review, then finish: the download stays available until Finish clears the session
     next(b for b in at.button if b.label == "Skip").click().run()
     assert len(at.get("download_button")) == 1, "download must stay after the review is skipped"
@@ -152,8 +156,34 @@ def check_export_ui():
     print("PASS export UI: layout note shown at End Session, download kept until Finish, then cleared")
 
 
+def check_without_pptx_library():
+    """If python-pptx is missing the app must still run and offer the web page download."""
+    import sys
+    from streamlit.testing.v1 import AppTest
+
+    saved = sys.modules.pop("export_pptx", None)
+    sys.modules["export_pptx"] = None          # makes "from export_pptx import ..." raise ImportError
+    try:
+        client = FakeClient([reply("end_turn", block_text("Fine."))])
+        agent.anthropic.Anthropic = lambda *a, **k: client
+        at = AppTest.from_file("app.py", default_timeout=60)
+        at.session_state["use_sample"] = True
+        at.run()
+        at.chat_input[0].set_value("One question").run()
+        next(b for b in at.button if b.key == "end_session").click().run()
+        assert not at.exception, at.exception
+        assert len(at.radio) == 1 and len(at.get("download_button")) == 1
+    finally:
+        if saved is not None:
+            sys.modules["export_pptx"] = saved
+        else:
+            sys.modules.pop("export_pptx", None)
+    print("PASS no pptx library: the app still runs and offers the web page download")
+
+
 if __name__ == "__main__":
     check_agent_trace()
     check_app_record()
     check_export_ui()
+    check_without_pptx_library()
     print("ALL PASS")

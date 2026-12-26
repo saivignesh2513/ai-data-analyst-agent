@@ -14,6 +14,11 @@ except Exception:
 from agent import run_agent
 from tools import figures
 from export_deck import build_html, LAYOUTS
+try:
+    from export_pptx import build_pptx
+    HAVE_PPTX = True
+except ImportError:  # the app still works without the PowerPoint library; only the .html download is offered
+    HAVE_PPTX = False
 from reviews import save_review, get_stats, get_public_reviews, MAX_COMMENT, MAX_ROLE
 
 MAX_QUESTIONS = 10
@@ -110,15 +115,35 @@ def export_section(source):
         key="export_layout",
     )
     label = "Sample sales data" if source == "sample" else "Uploaded CSV file"
-    st.download_button(
-        "Download as a web page (.html)",
-        build_html(history, layout, label),
-        file_name="session_report.html",
-        mime="text/html",
-        key="export_html",
-    )
+    file_format = "Web page (.html)"
+    if HAVE_PPTX:
+        file_format = st.radio(
+            "Choose a file type",
+            ["Web page (.html)", "PowerPoint (.pptx)"],
+            captions=[
+                "One file that opens in any browser and prints to PDF.",
+                "An editable PowerPoint file, one slide per question.",
+            ],
+            key="export_format",
+        )
+    if file_format == "PowerPoint (.pptx)":
+        st.download_button(
+            "Download as PowerPoint (.pptx)",
+            build_pptx(history, layout, label),
+            file_name="session_report.pptx",
+            mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            key="export_pptx",
+        )
+    else:
+        st.download_button(
+            "Download as a web page (.html)",
+            build_html(history, layout, label),
+            file_name="session_report.html",
+            mime="text/html",
+            key="export_html",
+        )
     st.caption(
-        "Open the file in any browser; it prints to PDF. It is built only from this session and is not stored. "
+        "The file is built only from this session and is not stored. "
         "Download it before you finish: the session is cleared afterwards."
     )
 
