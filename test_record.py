@@ -6,10 +6,10 @@ matches what pandas says. Run:  python test_record.py
 """
 import types
 
+import matplotlib
+matplotlib.use("Agg")  # no chart windows when the tests run
 import pandas as pd
 
-import matplotlib
-matplotlib.use("Agg")
 import agent
 import tools
 
@@ -123,7 +123,37 @@ def check_app_record():
     print("PASS app record: 2 questions kept in order with answer, tool table and chart PNG")
 
 
+def check_export_ui():
+    """End Session shows the layout choice with a plain-words note on each, then Finish clears the session."""
+    from streamlit.testing.v1 import AppTest
+
+    client = FakeClient([
+        reply("end_turn", block_text("East is highest.\n\n- East: 1\n\nNotes: none.")),
+    ])
+    agent.anthropic.Anthropic = lambda *a, **k: client
+    at = AppTest.from_file("app.py", default_timeout=60)
+    at.session_state["use_sample"] = True
+    at.run()
+    at.chat_input[0].set_value("One question").run()
+    assert len(at.radio) == 0, "no export choice before the session ends"
+    next(b for b in at.button if b.key == "end_session").click().run()
+    assert not at.exception, at.exception
+    assert at.radio[0].options == ["Executive Brief", "Full Audit Deck"]
+    captions = list(at.radio[0].proto.captions)
+    assert "presenting or sharing" in captions[0], captions
+    assert "checking how each figure was worked out" in captions[1], captions
+    assert len(at.get("download_button")) == 1
+    # skip the review, then finish: the download stays available until Finish clears the session
+    next(b for b in at.button if b.label == "Skip").click().run()
+    assert len(at.get("download_button")) == 1, "download must stay after the review is skipped"
+    next(b for b in at.button if b.key == "finish_session").click().run()
+    assert not at.exception, at.exception
+    assert at.session_state["history"] == [], "Finish must clear the session"
+    print("PASS export UI: layout note shown at End Session, download kept until Finish, then cleared")
+
+
 if __name__ == "__main__":
     check_agent_trace()
     check_app_record()
+    check_export_ui()
     print("ALL PASS")

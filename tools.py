@@ -587,6 +587,9 @@ def _series_chart(df, chart_type, group_column, series_column, value_column=None
         ax.set_xticklabels(names, rotation=40, ha="right", fontsize=8)
         ax.set_xlabel(group_column)
         ax.set_ylabel(val_label)
+    (ax.xaxis if horizontal else ax.yaxis).set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    if horizontal:
+        ax.xaxis.set_major_locator(plt.MaxNLocator(5))
     ax.legend(title=series_column, fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1))
     fig.tight_layout(rect=(0, 0, 0.88, 1))
 
@@ -1170,6 +1173,8 @@ def make_chart(df, chart_type, group_column, value_column=None, filter_column=No
     number_format = "{:,.0f}" if agg in ("count", "nunique") else "{:,.2f}"
     _draw_series(ax, list(top_data.index.astype(str)), top_data.values, False, number_format, horizontal=horizontal)
     (ax.xaxis if horizontal else ax.yaxis).set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    if horizontal:
+        ax.xaxis.set_major_locator(plt.MaxNLocator(5))
 
     metric_label = "count" if agg == "count" else (f"{value_column}" if agg == "sum" else f"{agg} of {value_column}")
     title = f"{metric_label} by {group_column}"

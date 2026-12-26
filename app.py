@@ -13,6 +13,7 @@ except Exception:
 
 from agent import run_agent
 from tools import figures
+from export_deck import build_html, LAYOUTS
 from reviews import save_review, get_stats, get_public_reviews, MAX_COMMENT, MAX_ROLE
 
 MAX_QUESTIONS = 10
@@ -90,6 +91,36 @@ if "history" not in st.session_state:
 
 if "used" not in st.session_state:
     st.session_state["used"] = 0
+
+
+def export_section(source):
+    """Download the session as one web page. Built in memory when shown and never stored."""
+    history = st.session_state["history"]
+    if not history:
+        return
+    st.subheader("Download this session")
+    layout = st.radio(
+        "Choose a layout",
+        LAYOUTS,
+        captions=[
+            "The answers and charts only. Best for presenting or sharing.",
+            "The same, plus every tool call with its inputs and results, and any SQL. "
+            "Best for checking how each figure was worked out.",
+        ],
+        key="export_layout",
+    )
+    label = "Sample sales data" if source == "sample" else "Uploaded CSV file"
+    st.download_button(
+        "Download as a web page (.html)",
+        build_html(history, layout, label),
+        file_name="session_report.html",
+        mime="text/html",
+        key="export_html",
+    )
+    st.caption(
+        "Open the file in any browser; it prints to PDF. It is built only from this session and is not stored. "
+        "Download it before you finish: the session is cleared afterwards."
+    )
 
 
 def review_form(source):
@@ -177,13 +208,17 @@ if df is not None:
 
     st.caption(f"Questions used: {st.session_state['used']} of {MAX_QUESTIONS}")
     if st.session_state["ending"]:
+        export_section(source)
         if not st.session_state["reviewed"]:
             review_form(source)
             st.stop()
-        end_session()
+        if st.button("Finish and clear this session", key="finish_session"):
+            end_session()
+        st.stop()
 
     if st.session_state["used"] >= MAX_QUESTIONS:
         st.info("You've used all your questions for this session.")
+        export_section(source)
         if not st.session_state["reviewed"]:
             review_form(source)
         question = None
