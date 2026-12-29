@@ -13,6 +13,7 @@ except Exception:
 
 from agent import run_agent
 from tools import figures
+import privacy
 from export_deck import build_html, LAYOUTS
 try:
     from export_pptx import build_pptx
@@ -90,6 +91,8 @@ elif st.session_state.get("use_sample"):
 if source != st.session_state.get("source"):
     st.session_state["history"] = []
     st.session_state["source"] = source
+    st.session_state.pop("sanitised", None)   # a new file starts with nothing masked and nothing picked
+    st.session_state.pop("pii_cols", None)
 
 if "history" not in st.session_state:
     st.session_state["history"] = []
@@ -186,6 +189,8 @@ def review_form(source):
 def end_session():
     st.session_state["history"] = []
     st.session_state["source"] = None
+    st.session_state.pop("sanitised", None)
+    st.session_state.pop("pii_cols", None)
     st.session_state["use_sample"] = False
     st.session_state["uploader_key"] += 1
     st.session_state["ending"] = False
@@ -223,6 +228,40 @@ if df is not None:
     st.write(f"{len(df)} rows, {len(df.columns)} columns")
     st.dataframe(df.head(10))
 
+    # --- Privacy (optional): the user picks columns, clicks Sanitize, and sees the masked copy the AI will get ---
+    san = st.session_state.get("sanitised")
+    asked = bool(st.session_state["history"])
+    suggested = privacy.suggest_columns(df)
+    st.subheader("Privacy (optional)")
+    st.caption(
+        "If you wish to sanitize personal information before it is sent to the AI, pick the columns below and click Sanitize. "
+        "Masked columns can be counted and grouped, not calculated on."
+    )
+    picked = st.multiselect(
+        "Columns that hold personal information",
+        list(df.columns),
+        key="pii_cols",
+        disabled=asked,
+        help="Nothing is picked for you. These columns are masked before anything is sent to the AI.",
+    )
+    if suggested and not picked and san is None:
+        st.caption("Columns whose names look personal: " + ", ".join(str(c) for c in suggested) + ".")
+    if st.button("Sanitize selected columns", disabled=asked or not picked, key="sanitize_btn"):
+        st.session_state["sanitised"] = privacy.sanitise(df, picked)
+        san = st.session_state["sanitised"]
+    if asked:
+        st.caption("The columns are locked once a question has been asked. Finish the session to start again.")
+    if san is not None:
+        if not san.lists_loaded:
+            st.warning("The name list was not found, so names that are not in a labelled field may not be masked.")
+        st.write(f"**Sanitized copy: this is what the AI sees.** {san.total_items} items masked in "
+                 f"{', '.join(str(c) for c in san.columns)}.")
+        st.dataframe(san.df.head(10))
+    stale = (san is None and bool(picked)) or (san is not None and list(san.columns) != list(picked))
+    if stale:
+        st.warning("Your column choice has not been applied yet. Click Sanitize, or clear the selection, before asking questions.")
+    send_df = san.df if san is not None and not stale else df
+
     for item in st.session_state["history"]:
         with st.chat_message("user"):
             st.write(item["question"])
@@ -241,7 +280,9 @@ if df is not None:
             end_session()
         st.stop()
 
-    if st.session_state["used"] >= MAX_QUESTIONS:
+    if stale:
+        question = None
+    elif st.session_state["used"] >= MAX_QUESTIONS:
         st.info("You've used all your questions for this session.")
         export_section(source)
         if not st.session_state["reviewed"]:
@@ -251,6 +292,8 @@ if df is not None:
         question = st.chat_input("Ask a question about your data")
 
     if question:
+        if san is not None:
+            question = san.mask_question(question)   # a name typed in the question becomes the same token as in the data
         with st.chat_message("user"):
             st.write(question)
         with st.chat_message("assistant"):
@@ -259,7 +302,7 @@ if df is not None:
             with st.spinner("Thinking..."):
                 try:
                     past = [(h["question"], h["answer"]) for h in st.session_state["history"]]
-                    answer = run_agent(question, df, verbose=False, history=past, trace=trace)
+                    answer = run_agent(question, send_df, verbose=False, history=past, trace=trace)
                 except Exception as e:
                     print("Agent error:", repr(e))
                     st.error("The demo is temporarily unavailable. Please try again in a little while.")

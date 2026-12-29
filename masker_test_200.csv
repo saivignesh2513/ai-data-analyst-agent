@@ -1,0 +1,201 @@
+row,customer_name,email,phone,date_of_birth,city,product,order_date,order_ref,order_value,notes
+1,John Smith,laura26@example.org,0454710562,22 August 1964,Brisbane,Mercedes Brake Pads,23/02/2026,9066893294,3372.97,"Repeat order, no personal contact needed."
+2,Sarah Dunlap,kchavez@example.com,0425 676 275,01/06/1966,Brisbane,Jordan Running Shoes,01/02/2026,1310455571,3215.94,"Order placed in April, delivered in May to the Victoria depot."
+3,Dr. Janice Davis,joshuajones@example.net,+61 490 173 301,17 August 1982,Sydney,Standing Desk,01/07/2026,7993076009,2546.02,"Invoice 4521309876 paid in full, reference 20270314."
+4,Alfred Sims,matthewsmith@example.org,(08) 8677 3672,1941-05-09,Adelaide,Victoria Bitter 24 Pack,16/05/2026,7426229323,575.25,"Customer Jacob Mitchell asked for a refund, call back on +61 421 498 235."
+5,John Allen,olsonkristen@example.net,(08) 7249 6453,23 April 1986,Jordan Valley,Laptop Pro,29/08/2026,3504901778,2454.75,"Customer Cindy Burgess asked for a refund, call back on 0436 724 226."
+6,William Hatfield,wnelson@example.org,(02) 4431 1346,13/05/2004,Sydney,Madison Office Chair,13/04/2026,9950365885,3850.6,Delivery left with Sarah Boyd at reception.
+7,James Turner,michael93@example.net,(02) 1368 9532,20 June 1967,Victoria Park,Mercedes Brake Pads,11/01/2026,2224929261,853.32,"Stock was short, shipped in two parts."
+8,Alexandria Contreras,kylebrennan@example.net,0428 315 312,16 February 1968,Melbourne,Laptop Pro,23/08/2026,5160345639,862.99,"Order placed in April, delivered in May to the Victoria depot."
+9,Luis Douglas,melissa62@example.net,(08) 8133 9702,7 March 1944,Adelaide,Wireless Mouse,11/09/2026,5471074598,585.45,"Repeat order, no personal contact needed."
+10,Corey Lopez,kristameyer@example.com,(02) 4674 2220,10/04/1946,Victoria Park,Mercedes Brake Pads,22/06/2026,4186754377,3379.49,"Invoice 4521309876 paid in full, reference 20270314."
+11,Anna Zimmerman,rebecca13@example.org,+61 414 501 547,1979-07-25,Melbourne,Monitor 27in,23/07/2026,1375012172,357.5,Contact Alan Jackson on 0453 976 577 or seth03@example.com before shipping.
+12,Bradley Williams,michaelajacobs@example.com,0419771837,28 November 1968,Brisbane,Mercedes Brake Pads,21/07/2026,8926422636,2845.42,"Gift for Chad Hernandez, wrap in blue paper."
+13,Sandra Davis,jonwhite@example.com,0410275915,17 November 1965,Perth,Standing Desk,17/01/2026,3689538710,1983.69,Delivery left with Erica Sheppard at reception.
+14,Jimmy Avery,cookjessica@example.com,0454590680,9 February 1994,Jordan Valley,Monitor 27in,01/09/2026,5056741081,3987.91,"Order placed in April, delivered in May to the Victoria depot."
+15,Thomas Alexander,hmiller@example.org,+61 473 878 396,1974-01-16,Brisbane,April Planner 2027,16/10/2026,7337244911,2968.03,"Customer Mr. Shawn Fox asked for a refund, call back on 0461228633."
+16,Emily James,amanda65@example.com,+61 435 189 907,20 December 2000,Adelaide,Jordan Running Shoes,11/05/2026,1648266632,1812.89,"Customer Jenna Scott asked for a refund, call back on +61 429 918 148."
+17,Stephanie Brock,btaylor@example.org,0461353054,1986-04-29,Perth,April Planner 2027,03/02/2026,2921339952,1587.12,"Invoice 4521309876 paid in full, reference 20270314."
+18,Janet Kidd,stevensonfrank@example.com,0495 244 229,13/12/1987,Adelaide,Sydney Harbour Print,01/03/2026,7122348121,1240.65,Patricia Kim (born 11/05/1954) requested a statement of account.
+19,Stephanie Newman,sheasteven@example.net,(02) 8895 7604,1972-04-21,Perth,Madison Office Chair,28/06/2026,2685871452,1686.43,Mary Rose (born 1967-04-03) requested a statement of account.
+20,Emily Levy,mooredana@example.net,+61 491 630 501,07/02/1968,Perth,Mercedes Brake Pads,25/09/2026,3267896335,1409.35,"Gift for Morgan Allen, wrap in blue paper."
+21,Jorge Lawson,guerralisa@example.net,+61 413 535 457,1954-06-08,Jordan Valley,Victoria Bitter 24 Pack,10/12/2026,2997300876,829.4,"Gift for Aaron Hughes, wrap in blue paper."
+22,Riley Nelson,shannonhoffman@example.org,0491275833,1998-01-15,Victoria Park,Jordan Running Shoes,23/04/2026,5362272934,2383.82,"Order placed in April, delivered in May to the Victoria depot."
+23,Linda Keller,phanna@example.com,0428 480 188,2 September 1976,Brisbane,Laptop Pro,12/04/2026,2742681252,2886.93,Delivery left with Alicia Daniel at reception.
+24,Gregory Lambert,carla10@example.org,+61 482 617 493,16 November 1988,Adelaide,Grace Desk Lamp,17/02/2026,8410955456,1431.96,Delivery left with Danielle Love at reception.
+25,Eric Morris,mary60@example.com,+61 442 639 236,21 August 1946,Sydney,Mercedes Brake Pads,26/12/2026,3774654262,713.03,"Gift for Karen Mcclain, wrap in blue paper."
+26,Monica Knight,codynguyen@example.net,0442970659,27 July 1978,Jordan Valley,Sydney Harbour Print,25/04/2026,7613796840,230.23,"Order placed in April, delivered in May to the Victoria depot."
+27,Bradley Gonzalez,tinale@example.org,0444164800,3 August 1988,Adelaide,Sydney Harbour Print,04/05/2026,9627439394,1446.2,"Invoice 4521309876 paid in full, reference 20270314."
+28,Kathleen Morris,lisaortega@example.com,(03) 2754 3050,16/12/1996,Melbourne,Standing Desk,07/09/2026,8678889389,3356.28,Jerome Lynn (born 14/11/1944) requested a statement of account.
+29,Linda Morgan,aliciaroman@example.com,(02) 0825 5574,14 July 1949,Adelaide,Grace Desk Lamp,30/06/2026,7007187428,3595.02,"Stock was short, shipped in two parts."
+30,Billy Owen,brian76@example.net,0446564610,8 March 1962,Brisbane,April Planner 2027,26/06/2026,1829334207,3431.37,Emily James DDS (born 1984-08-14) requested a statement of account.
+31,Joshua Baker,garciawilliam@example.net,+61 486 208 306,1990-10-18,Victoria Park,Standing Desk,09/01/2026,5416898577,1826.52,"Gift for Charles Peters, wrap in blue paper."
+32,Frank Sanchez,rjones@example.com,0430 008 434,1991-02-11,Adelaide,Madison Office Chair,10/12/2026,1633394488,3081.26,Contact Patrick Torres on 0461180258 or allisonrichards@example.net before shipping.
+33,Francisco Diaz,joseph13@example.net,(08) 6452 8963,1 October 1968,Perth,Mercedes Brake Pads,02/09/2026,5333439415,955.75,James Lee (born 19/02/1958) requested a statement of account.
+34,Paul Foster,mcintoshjared@example.net,0416 803 615,29 May 1978,Melbourne,Standing Desk,07/01/2026,7698609489,1062.22,Contact Brandy Bradley on (07) 8082 6575 or waltonjohn@example.org before shipping.
+35,Kyle Torres,katie94@example.net,(02) 9762 1252,15/11/1971,Perth,Standing Desk,16/01/2026,7679993663,54.6,Delivery left with Hailey Hebert at reception.
+36,Becky Simmons,brownjoanna@example.com,+61 474 835 110,29/12/1993,Adelaide,Sydney Harbour Print,13/10/2026,8805984287,1727.52,Please email jross@example.org with the new invoice.
+37,Patrick Everett,alanhoward@example.com,0495 284 285,1951-10-30,Perth,Mercedes Brake Pads,02/09/2026,9384913333,469.6,Please email rogerskayla@example.net with the new invoice.
+38,Steven Robinson,wagnerstephanie@example.org,(07) 8845 4760,5 February 1970,Melbourne,Grace Desk Lamp,10/05/2026,6694494466,2064.54,"Customer Sara Campbell asked for a refund, call back on +61 497 386 604."
+39,Adam Ortiz,robert38@example.com,0427092343,26/05/2005,Melbourne,Monitor 27in,10/04/2026,3342783617,1697.84,Please email xpeterson@example.org with the new invoice.
+40,Andrew Chan,joseph95@example.com,0493 901 603,1956-12-26,Melbourne,April Planner 2027,08/03/2026,9450672053,2619.72,"Stock was short, shipped in two parts."
+41,Tammy Hernandez,alanedwards@example.org,(07) 5840 8885,4 October 1981,Adelaide,Victoria Bitter 24 Pack,13/05/2026,7633132302,893.58,Please email jenniferkim@example.com with the new invoice.
+42,Allen Gibson,alexisgrant@example.org,+61 429 485 355,1960-03-09,Jordan Valley,Wireless Mouse,10/10/2026,5882490992,441.98,"Gift for Jason Henderson, wrap in blue paper."
+43,Catherine Andrade,nelsonpenny@example.net,0458343420,1951-01-08,Victoria Park,Jordan Running Shoes,29/07/2026,4739818933,3499.47,Contact Erica Butler on +61 453 620 211 or mitchell89@example.com before shipping.
+44,Jennifer Vazquez,samanthajones@example.org,+61 459 205 058,30/11/1979,Adelaide,Victoria Bitter 24 Pack,08/01/2026,7784765187,980.54,"Customer Mary Solomon asked for a refund, call back on +61 450 611 972."
+45,Benjamin Flores,rileyjamie@example.net,+61 477 663 077,18/05/1996,Jordan Valley,Grace Desk Lamp,10/04/2026,1931987802,1830.46,Jose Brown (born 21/10/1971) requested a statement of account.
+46,Justin Green,monique97@example.com,0432529626,7 December 1951,Jordan Valley,Wireless Mouse,12/04/2026,9489925932,303.17,"Customer Holly Williams asked for a refund, call back on 0414 498 616."
+47,Amanda Wells,danielle70@example.net,0463705800,17/05/1970,Melbourne,Standing Desk,04/08/2026,3101849230,3178.76,Contact Bradley Robles on 0481811925 or wesley14@example.net before shipping.
+48,Richard Shannon,qhall@example.net,0445 909 053,16 October 1956,Sydney,Johnson Water Pump,27/04/2026,7700461700,34.56,Contact Jessica Williamson on 0476388822 or henryturner@example.net before shipping.
+49,Susan Rangel,powersgary@example.org,0440 824 478,26/09/1955,Sydney,Grace Desk Lamp,05/10/2026,5059124485,132.7,Please email bandrews@example.org with the new invoice.
+50,Gwendolyn Knight,amy45@example.com,(02) 6850 4419,28/12/1973,Brisbane,Wireless Mouse,13/01/2026,3545241809,1476.15,Delivery left with Diane Barnes at reception.
+51,Ashley Turner,richard00@example.net,+61 451 273 776,26/05/1953,Perth,Laptop Pro,07/01/2026,2954038287,375.84,"Stock was short, shipped in two parts."
+52,Seth Bradford,wattsgary@example.com,(03) 9611 4485,2003-05-10,Perth,Laptop Pro,08/10/2026,6303853884,2852.04,"Invoice 4521309876 paid in full, reference 20270314."
+53,Paula Delgado,donald49@example.com,0424 571 441,10 May 1984,Perth,Wireless Mouse,19/07/2026,8711695026,3834.17,Delivery left with Sydney Downs at reception.
+54,Lisa Vasquez,hbell@example.com,+61 481 744 880,07/05/1941,Adelaide,April Planner 2027,06/07/2026,4017761049,3680.33,Contact Kimberly Hunt on 0486 479 375 or courtney83@example.net before shipping.
+55,Sarah Long,astokes@example.org,0480020242,18/07/1989,Adelaide,Jordan Running Shoes,08/11/2026,9976616363,2606.12,"Invoice 4521309876 paid in full, reference 20270314."
+56,Mrs. Michelle Yu,mlarson@example.com,0491600813,1981-10-12,Victoria Park,Johnson Water Pump,24/10/2026,1901851714,2292.92,Sharon Kennedy (born 22/02/1968) requested a statement of account.
+57,Jose Gonzalez,julietorres@example.org,+61 497 911 101,10/09/1942,Sydney,Madison Office Chair,17/01/2026,8127102931,737.2,"Stock was short, shipped in two parts."
+58,Joseph Cooper,sawyermadeline@example.net,0447 113 393,11 February 1968,Melbourne,Madison Office Chair,11/03/2026,5007895141,2876.0,Delivery left with Gary Diaz at reception.
+59,Mrs. Jessica Miller,rtaylor@example.com,0499972928,1965-08-22,Adelaide,Madison Office Chair,03/11/2026,5742848939,2408.97,Please email mpearson@example.org with the new invoice.
+60,David Leach,thomaslewis@example.com,(07) 5205 7270,12 May 1996,Brisbane,Grace Desk Lamp,17/03/2026,6469232689,1354.92,"Invoice 4521309876 paid in full, reference 20270314."
+61,Robert Nguyen,cindybrooks@example.com,(03) 1024 0418,07/05/1980,Perth,Sydney Harbour Print,01/11/2026,1939330753,1857.17,Taylor Conley (born 1977-09-12) requested a statement of account.
+62,Kevin Johnson,charles17@example.org,0485 889 983,1966-06-14,Brisbane,Johnson Water Pump,07/02/2026,9450472783,1229.55,Please email hbartlett@example.net with the new invoice.
+63,Renee Jones,maxwellanderson@example.net,(08) 7072 0393,27 August 1994,Victoria Park,April Planner 2027,30/10/2026,7093112793,2022.17,"Repeat order, no personal contact needed."
+64,Stacy Ramirez,garciaangela@example.net,(03) 3434 6017,27/09/1948,Adelaide,Sydney Harbour Print,26/11/2026,8904473220,2863.17,"Invoice 4521309876 paid in full, reference 20270314."
+65,Justin Smith,jennanorris@example.org,0428129548,6 July 1961,Sydney,Monitor 27in,18/09/2026,5414406207,233.55,Shannon King (born 22/08/1979) requested a statement of account.
+66,Miss Sue Reynolds,brucecortez@example.com,(08) 9759 3692,12 December 1974,Perth,Victoria Bitter 24 Pack,17/11/2026,3122588647,3358.45,"Gift for Alyssa Griffith, wrap in blue paper."
+67,Samantha Matthews,johnsullivan@example.net,(08) 2174 0321,21 July 1982,Sydney,April Planner 2027,08/06/2026,5563933835,3390.59,"Repeat order, no personal contact needed."
+68,Timothy Adkins,edward75@example.org,0472282815,14/07/1951,Sydney,April Planner 2027,29/01/2026,4831102701,3065.52,"Invoice 4521309876 paid in full, reference 20270314."
+69,Travis Jones,kingangela@example.org,0421 842 434,24 March 1966,Victoria Park,Mercedes Brake Pads,08/11/2026,1552471585,2818.48,"Stock was short, shipped in two parts."
+70,David Dawson,michaelshah@example.com,+61 414 439 922,1 March 1996,Victoria Park,Sydney Harbour Print,07/04/2026,9051503319,1554.29,"Gift for Brian Miller, wrap in blue paper."
+71,Melissa Ramirez,susan67@example.net,0460 857 469,29 September 1991,Adelaide,Laptop Pro,19/03/2026,8296158167,824.52,"Invoice 4521309876 paid in full, reference 20270314."
+72,Cynthia Snyder,victorjenkins@example.net,0428957107,1988-08-06,Jordan Valley,Victoria Bitter 24 Pack,04/04/2026,1888701220,2870.98,"Invoice 4521309876 paid in full, reference 20270314."
+73,Mark Schwartz,morrowanita@example.net,+61 449 032 166,11 November 1988,Adelaide,Johnson Water Pump,29/04/2026,7377589325,271.21,"Stock was short, shipped in two parts."
+74,Matthew Kirby,gallagherryan@example.org,0468 243 080,18 January 2003,Adelaide,April Planner 2027,04/10/2026,8909221871,3785.09,"Order placed in April, delivered in May to the Victoria depot."
+75,Travis Conner,cbush@example.com,0442 052 528,2005-05-27,Adelaide,Standing Desk,13/01/2026,8260874004,2114.09,"Order placed in April, delivered in May to the Victoria depot."
+76,Brandon Mcdonald,jacob87@example.com,0416 760 164,19/06/2005,Adelaide,Mercedes Brake Pads,11/03/2026,2923617142,2629.96,"Stock was short, shipped in two parts."
+77,Brent Harris,joshuacarter@example.com,0437854479,19 July 2004,Melbourne,April Planner 2027,04/12/2026,9733222425,177.55,Terry Hamilton (born 23/05/1968) requested a statement of account.
+78,Amy Pearson,melissahaley@example.org,0452029773,07/04/1976,Victoria Park,Jordan Running Shoes,18/12/2026,1440110924,3399.86,"Repeat order, no personal contact needed."
+79,Denise Thomas,gstephenson@example.com,+61 458 967 875,23/10/1981,Melbourne,April Planner 2027,22/05/2026,9854460893,1560.75,"Gift for Carl Terry, wrap in blue paper."
+80,Mary Jones,matthew77@example.org,+61 420 931 170,14 October 1982,Adelaide,Victoria Bitter 24 Pack,13/10/2026,4330895424,465.01,"Repeat order, no personal contact needed."
+81,Joseph Davis,lhorne@example.org,(07) 3413 8553,12 January 1959,Melbourne,Victoria Bitter 24 Pack,13/07/2026,2737132027,3402.63,"Customer Jessica Gordon asked for a refund, call back on 0459 023 384."
+82,Ms. Linda Garza,kathyli@example.com,0417312399,11/11/1942,Brisbane,Madison Office Chair,30/01/2026,4467642178,1407.86,"Gift for Gary Brown, wrap in blue paper."
+83,Tracy Torres,tiffany07@example.org,+61 483 321 931,01/09/1942,Sydney,Grace Desk Lamp,30/12/2025,4180872776,1195.36,Contact Crystal Reid on 0428910339 or ugiles@example.net before shipping.
+84,Matthew Burns,sean22@example.net,0425671905,1969-06-18,Jordan Valley,Standing Desk,27/03/2026,9306434242,3205.91,Please email john60@example.org with the new invoice.
+85,Sarah Garza,dsmith@example.net,(08) 1868 4649,24/08/2000,Brisbane,Monitor 27in,31/10/2026,1368980278,580.92,"Order placed in April, delivered in May to the Victoria depot."
+86,Anna Hinton,joshua03@example.org,+61 459 035 392,27 August 1989,Jordan Valley,Laptop Pro,31/12/2025,8414010372,369.39,"Repeat order, no personal contact needed."
+87,Charles Pierce,brian59@example.com,(08) 5470 0051,25/07/1963,Perth,Standing Desk,17/09/2026,8594017036,543.34,Delivery left with Megan Pearson at reception.
+88,Kyle Rodriguez,terrimartin@example.org,0465 628 465,1947-05-19,Melbourne,Jordan Running Shoes,07/01/2026,7500160163,2964.96,"Stock was short, shipped in two parts."
+89,Christine Miles,davidgrant@example.net,+61 416 042 827,1964-08-06,Perth,Monitor 27in,11/02/2026,2972139872,46.09,"Repeat order, no personal contact needed."
+90,Olivia Hill,cummingsallison@example.net,(08) 5607 5298,25 October 1999,Adelaide,Madison Office Chair,08/06/2026,6798283985,248.83,Delivery left with Mark Mason at reception.
+91,Douglas Miller,perrymark@example.net,0479489700,2000-03-28,Melbourne,April Planner 2027,06/11/2026,5121024230,1886.36,Please email jbowers@example.com with the new invoice.
+92,John Davis,heidireese@example.net,+61 458 808 783,26/08/1961,Melbourne,Victoria Bitter 24 Pack,13/02/2026,5533754649,3913.88,"Gift for Roy Richards, wrap in blue paper."
+93,Sarah Rollins,holly99@example.net,(07) 0691 2093,28 October 1952,Victoria Park,April Planner 2027,04/05/2026,6616959402,1549.42,"Stock was short, shipped in two parts."
+94,Joseph Aguilar,lopeznancy@example.com,0483 711 438,06/01/1992,Melbourne,Sydney Harbour Print,10/01/2026,7469543347,1329.03,"Gift for Michael Villarreal, wrap in blue paper."
+95,Monique Watkins,haascory@example.net,+61 446 787 805,9 July 1997,Brisbane,Laptop Pro,11/01/2026,4788740640,1391.44,Delivery left with Dominique Davis at reception.
+96,Dr. Nicholas Thomas,leahsalazar@example.net,0466456401,1943-07-09,Sydney,Madison Office Chair,01/05/2026,7438319513,2180.23,"Stock was short, shipped in two parts."
+97,Teresa Gould,jennifermaxwell@example.org,0436611334,24/08/1954,Melbourne,Laptop Pro,18/06/2026,2988936994,3986.91,"Order placed in April, delivered in May to the Victoria depot."
+98,Karen Taylor,qcharles@example.net,+61 477 025 906,19/12/1973,Sydney,Jordan Running Shoes,11/01/2026,9076410344,1488.32,Cody Thompson (born 24/03/1976) requested a statement of account.
+99,Sarah Kane,gkane@example.com,0432 315 876,26 March 1983,Melbourne,Grace Desk Lamp,26/01/2026,3297773047,3248.46,Please email boydpaul@example.org with the new invoice.
+100,Jessica Lang,cooklisa@example.com,0448648233,30 September 1995,Brisbane,Mercedes Brake Pads,15/12/2026,3250599389,1352.97,"Repeat order, no personal contact needed."
+101,Steven Armstrong II,brian90@example.net,0447 943 435,25 August 1968,Perth,Madison Office Chair,31/03/2026,2662862391,284.82,"Order placed in April, delivered in May to the Victoria depot."
+102,Gina Williams,aliciareed@example.org,0411 261 421,2 March 1997,Sydney,Johnson Water Pump,04/03/2026,8931169240,138.83,Please email burnssean@example.com with the new invoice.
+103,Joseph Beck,tonya79@example.org,0416 016 488,1947-09-04,Adelaide,Mercedes Brake Pads,28/03/2026,8696020342,3736.03,Delivery left with Hannah Sanchez at reception.
+104,Gabriel Moore,shawmorgan@example.org,0494 818 227,1942-08-03,Melbourne,Jordan Running Shoes,13/11/2026,8074432735,3834.51,"Stock was short, shipped in two parts."
+105,Samantha Matthews,hannahlarson@example.net,0433886978,18/12/1978,Victoria Park,Mercedes Brake Pads,07/07/2026,4627871200,3799.57,Delivery left with Joshua Robinson at reception.
+106,Michael Wilson,mharris@example.net,+61 485 534 697,16/01/1943,Jordan Valley,Wireless Mouse,02/05/2026,4277213127,1426.19,"Customer Ronald Hill asked for a refund, call back on +61 440 137 397."
+107,James Church,mnielsen@example.org,0414991594,3 December 1948,Sydney,April Planner 2027,24/07/2026,6093449280,2491.3,"Stock was short, shipped in two parts."
+108,Danielle Williams,cassandradonaldson@example.com,(07) 8883 1760,2002-08-08,Sydney,Standing Desk,28/11/2026,5347417754,3138.68,"Gift for Reginald Rodriguez, wrap in blue paper."
+109,Michelle Burton,jerryharris@example.org,(03) 6749 2839,06/05/1957,Melbourne,Standing Desk,16/01/2026,9813292384,3900.69,Delivery left with Abigail Moore at reception.
+110,Alan Jones,jamesbuck@example.org,0447634143,1988-12-17,Victoria Park,Sydney Harbour Print,29/04/2026,7807967060,859.03,"Customer Amy Barton asked for a refund, call back on (07) 2368 8297."
+111,Kayla Jenkins DVM,stacey81@example.com,0486454053,8 October 2004,Adelaide,Johnson Water Pump,01/10/2026,9687912908,359.53,"Invoice 4521309876 paid in full, reference 20270314."
+112,Scott Mclaughlin,muellerjames@example.net,+61 426 340 194,1969-06-29,Perth,April Planner 2027,05/01/2026,3116884709,3553.19,"Stock was short, shipped in two parts."
+113,Victoria Martinez,daisy11@example.com,+61 470 101 747,1949-11-14,Melbourne,Sydney Harbour Print,20/05/2026,1370589294,1899.88,"Invoice 4521309876 paid in full, reference 20270314."
+114,Laura Lewis,tracy04@example.org,0447104352,1959-10-14,Brisbane,Grace Desk Lamp,29/08/2026,2149892664,2470.75,"Stock was short, shipped in two parts."
+115,Scott Anderson,ybeck@example.com,+61 485 086 232,13/11/2006,Brisbane,Victoria Bitter 24 Pack,29/01/2026,7041776313,2649.3,"Invoice 4521309876 paid in full, reference 20270314."
+116,Theodore Snyder,gillbrandon@example.net,+61 442 004 602,3 March 1963,Adelaide,Mercedes Brake Pads,10/08/2026,5838128855,3527.8,Delivery left with Mark Thomas at reception.
+117,Sarah Nguyen,halllaurie@example.org,0411 402 204,10 December 2003,Victoria Park,Victoria Bitter 24 Pack,10/05/2026,5377730015,3512.48,Donna Hamilton (born 26/10/1943) requested a statement of account.
+118,Mitchell Townsend,greenjesse@example.org,+61 490 039 735,28/11/1975,Jordan Valley,Jordan Running Shoes,09/12/2026,4842152361,2389.03,"Customer Jamie King asked for a refund, call back on 0454219353."
+119,Connor Marsh,marcoperry@example.org,(03) 5678 9916,08/03/1946,Jordan Valley,Sydney Harbour Print,17/11/2026,3686233671,1926.86,"Stock was short, shipped in two parts."
+120,Theresa Burns,carrieferguson@example.net,+61 417 253 184,1 March 1983,Adelaide,Laptop Pro,30/12/2025,8863898640,1800.72,"Repeat order, no personal contact needed."
+121,Jessica Bell,greenbrenda@example.com,+61 468 587 095,30/11/1988,Melbourne,Wireless Mouse,23/01/2026,9781611762,826.7,Contact Patricia Harris on 0439550220 or jessica45@example.org before shipping.
+122,William Edwards,ewilliams@example.net,(07) 7834 0999,26/02/1971,Victoria Park,Standing Desk,15/09/2026,7780961174,607.02,"Stock was short, shipped in two parts."
+123,Brandon Thompson,dawn02@example.net,0447 567 056,14 June 1942,Victoria Park,April Planner 2027,09/06/2026,6425414310,1649.83,Contact Sharon Phillips on (08) 4954 8664 or catherinelam@example.org before shipping.
+124,Sara Hahn,kimjennifer@example.org,(07) 8478 8799,1983-09-26,Jordan Valley,Sydney Harbour Print,23/06/2026,2317465100,56.15,Delivery left with Kevin Trevino at reception.
+125,Nicole Wright,hkrause@example.org,0462151933,27 June 1941,Victoria Park,Victoria Bitter 24 Pack,20/01/2026,4769214862,3647.52,Jonathan Osborne (born 2002-07-13) requested a statement of account.
+126,Jose Mitchell,josephharper@example.org,0479284947,1942-10-19,Jordan Valley,Madison Office Chair,27/04/2026,1888903685,3489.7,Please email gene93@example.org with the new invoice.
+127,Kayla James,wfernandez@example.com,+61 480 018 592,1998-05-11,Perth,Monitor 27in,06/12/2026,5319042285,2316.78,"Gift for Michael Cook, wrap in blue paper."
+128,Miguel Jacobson,donaldsonjeffrey@example.org,(07) 6665 2320,03/12/1998,Melbourne,Standing Desk,13/05/2026,8495657863,756.46,"Customer Stephanie Farrell asked for a refund, call back on 0440 926 929."
+129,Garrett Hampton,ccarter@example.org,0454883188,1943-09-23,Victoria Park,Johnson Water Pump,20/01/2026,2480530961,608.79,"Invoice 4521309876 paid in full, reference 20270314."
+130,Sharon Wright,scottkaiser@example.net,+61 440 040 761,23/08/1955,Adelaide,April Planner 2027,31/12/2025,6837859700,2538.97,"Customer Tyler Fernandez DDS asked for a refund, call back on 0416808904."
+131,Rhonda Ford,wjohnson@example.net,(03) 7323 0630,23 December 1984,Sydney,Madison Office Chair,31/05/2026,4429615491,871.91,"Customer Jennifer Kelley asked for a refund, call back on (03) 9539 8645."
+132,Sandra Bennett,derrickmills@example.net,0441718207,1959-11-04,Perth,Madison Office Chair,03/03/2026,8088576667,3431.71,"Order placed in April, delivered in May to the Victoria depot."
+133,Randall Kemp,anthony56@example.com,+61 415 142 966,04/12/1976,Sydney,Wireless Mouse,28/09/2026,9087533201,2239.92,"Order placed in April, delivered in May to the Victoria depot."
+134,David Fisher,sandra25@example.net,0421 240 710,1962-01-18,Perth,Mercedes Brake Pads,30/12/2025,3307048441,3700.91,"Customer Elizabeth Butler asked for a refund, call back on +61 429 232 211."
+135,Lisa Berger,keithnguyen@example.net,+61 490 475 350,1985-11-09,Jordan Valley,Wireless Mouse,15/01/2026,3976297683,1786.73,Contact Taylor Carter on +61 441 830 980 or bsimpson@example.net before shipping.
+136,Teresa Johnson,jenniferhill@example.com,0450545708,1992-02-26,Jordan Valley,Johnson Water Pump,01/03/2026,4982040123,994.24,Nathan Hernandez (born 06/07/1945) requested a statement of account.
+137,Ashley Norton,ielliott@example.net,0428 902 143,10/04/1972,Adelaide,Johnson Water Pump,07/01/2026,3606782770,3924.96,"Customer William Figueroa asked for a refund, call back on 0487081897."
+138,Benjamin Scott,nancy04@example.org,0439 620 678,1979-05-20,Melbourne,Mercedes Brake Pads,03/08/2026,7843520361,2820.02,"Gift for Andrew Benson, wrap in blue paper."
+139,Ricky Peck,amandakelley@example.org,0458344263,16 July 1987,Victoria Park,April Planner 2027,13/05/2026,5677715307,1423.43,Delivery left with Anthony Wright at reception.
+140,Matthew Flowers,emullen@example.net,+61 473 069 882,6 June 1977,Jordan Valley,Laptop Pro,16/04/2026,2410722889,3446.41,John Riddle (born 7 July 1965) requested a statement of account.
+141,Lori Hess,kevin30@example.net,0431563127,06/04/1976,Brisbane,Johnson Water Pump,23/07/2026,6875444266,1047.47,"Order placed in April, delivered in May to the Victoria depot."
+142,Kevin Williams,fernandezchristopher@example.org,(08) 7197 8551,1972-06-19,Adelaide,Johnson Water Pump,22/02/2026,9657591919,92.38,"Invoice 4521309876 paid in full, reference 20270314."
+143,Nichole Hines,edwin19@example.net,+61 445 659 253,28 March 1946,Perth,Grace Desk Lamp,05/01/2026,1598849505,2630.64,Delivery left with Bonnie Mullen at reception.
+144,David Smith,mcmillanpatrick@example.com,0462030747,22/01/1979,Adelaide,Mercedes Brake Pads,01/08/2026,3685052566,2140.25,Delivery left with Anna Gonzales at reception.
+145,Michelle Moreno,nathanmurray@example.com,+61 470 730 603,1978-09-25,Melbourne,Victoria Bitter 24 Pack,08/10/2026,2653143873,528.93,"Order placed in April, delivered in May to the Victoria depot."
+146,Stephanie Gonzalez,dariusharris@example.org,0468385307,1978-08-29,Adelaide,Wireless Mouse,16/01/2026,9747146110,3106.32,Contact Jonathan Pratt on +61 441 769 269 or andrea70@example.net before shipping.
+147,Angelica Myers,christopher34@example.net,0490 360 566,1997-08-07,Brisbane,Grace Desk Lamp,25/05/2026,2193734779,3288.75,Please email foleyjoshua@example.net with the new invoice.
+148,Brenda Berger,michael97@example.org,0466603917,3 February 1974,Adelaide,Laptop Pro,16/09/2026,9243335280,1746.52,"Customer Gerald Parks asked for a refund, call back on +61 410 976 238."
+149,Stacey Wilson,xarmstrong@example.org,+61 453 657 947,13 September 1994,Sydney,Wireless Mouse,28/01/2026,3226211030,2015.35,Delivery left with Dr. Tracy Erickson at reception.
+150,Mark Hill,pearsonbeth@example.org,+61 493 471 649,4 October 1945,Adelaide,Standing Desk,19/07/2026,5132958353,3803.87,"Customer Jacqueline Riddle asked for a refund, call back on 0458259366."
+151,Jessica Davis,katiewilson@example.org,+61 450 107 240,1946-06-06,Perth,Sydney Harbour Print,04/10/2026,4742777991,3923.61,"Gift for Steve Wilson, wrap in blue paper."
+152,Leonard Nolan,heatherbarnes@example.net,0463 610 797,18 July 1972,Brisbane,Wireless Mouse,31/03/2026,7433228595,866.38,"Customer Maria Fernandez asked for a refund, call back on 0416 529 731."
+153,Steven Heath,davidguerra@example.com,0425818928,31/03/1963,Sydney,Wireless Mouse,31/08/2026,6631952130,3635.3,"Stock was short, shipped in two parts."
+154,Carla Adams,ywilliams@example.org,+61 493 549 153,1956-06-01,Adelaide,Madison Office Chair,17/09/2026,2818606788,912.89,"Stock was short, shipped in two parts."
+155,Timothy Marquez,deborahmoreno@example.com,+61 427 198 110,25 August 1968,Brisbane,Wireless Mouse,25/10/2026,3569422977,584.55,"Gift for Jessica Williams, wrap in blue paper."
+156,Chad Valencia,waynemoss@example.org,+61 472 817 546,11/11/1953,Brisbane,Madison Office Chair,05/11/2026,4936176937,3765.35,Please email thomasbarbara@example.com with the new invoice.
+157,Christopher Paul,deanna40@example.net,+61 459 246 330,20 February 1957,Jordan Valley,Sydney Harbour Print,06/01/2026,5905076204,1009.6,Contact Chelsea Martinez on +61 480 328 593 or oprice@example.org before shipping.
+158,Alicia Rich DDS,allenthomas@example.org,0466460807,7 October 1964,Sydney,April Planner 2027,12/12/2026,2207960521,27.93,Madison Murphy (born 8 November 2005) requested a statement of account.
+159,Carolyn Wilson,michaelmosley@example.net,0469014934,27/11/2007,Adelaide,Jordan Running Shoes,02/08/2026,1891861899,2559.0,"Invoice 4521309876 paid in full, reference 20270314."
+160,Adrian Huff,veronica37@example.net,(03) 3013 7586,1982-08-01,Brisbane,April Planner 2027,29/07/2026,4876438630,3491.62,Anthony Adkins (born 17/08/1942) requested a statement of account.
+161,Vanessa Tanner,james84@example.net,+61 470 597 114,6 August 1964,Adelaide,April Planner 2027,08/06/2026,3567058721,856.8,"Invoice 4521309876 paid in full, reference 20270314."
+162,Danielle Cole,heatherguerra@example.com,0438 673 657,18 December 1950,Victoria Park,Wireless Mouse,12/06/2026,5983545849,428.8,Heather Warren (born 30/08/1950) requested a statement of account.
+163,Lauren Bates,petersonmarcus@example.org,+61 499 281 822,1950-04-29,Perth,Johnson Water Pump,14/11/2026,6614796031,3158.99,Delivery left with Sharon Williams at reception.
+164,Courtney Mitchell,lawsonjanice@example.net,0412076155,19 October 1959,Jordan Valley,Monitor 27in,02/05/2026,8114098736,2843.03,"Stock was short, shipped in two parts."
+165,Sara Riley,josephchan@example.net,0446595486,1985-03-10,Adelaide,Jordan Running Shoes,17/08/2026,6181859327,2928.59,Delivery left with Jeffrey Diaz at reception.
+166,Robert Rich,jessica54@example.net,0440349788,7 March 1988,Sydney,Laptop Pro,30/08/2026,3900822074,3784.49,Please email carrie46@example.com with the new invoice.
+167,Joshua Porter,melanie42@example.com,+61 419 063 197,1953-06-03,Sydney,Jordan Running Shoes,02/04/2026,1643441615,3803.03,"Customer Gail Keller asked for a refund, call back on (07) 6244 9749."
+168,Elizabeth Smith,frazierdeborah@example.com,0430 978 991,3 December 1946,Sydney,Sydney Harbour Print,17/08/2026,8957531883,2775.51,"Gift for Cynthia Nunez, wrap in blue paper."
+169,Belinda Wagner,kparks@example.net,0488314571,7 May 1980,Jordan Valley,Johnson Water Pump,10/08/2026,6565961848,1950.66,Dwayne Lewis (born 17 June 1960) requested a statement of account.
+170,Michael Stephens,ypope@example.org,0471255445,17 September 1971,Brisbane,Victoria Bitter 24 Pack,25/07/2026,3972582600,293.92,"Order placed in April, delivered in May to the Victoria depot."
+171,David Smith,dunnmelinda@example.net,0431634341,9 June 1952,Victoria Park,Monitor 27in,22/12/2026,1534835179,3149.29,"Order placed in April, delivered in May to the Victoria depot."
+172,Victoria Duncan,regina97@example.org,0465 236 217,16/04/1958,Adelaide,Standing Desk,28/10/2026,8417508692,1498.33,Please email francisco32@example.org with the new invoice.
+173,Catherine Lopez,richardmoore@example.org,+61 453 997 312,2002-12-11,Perth,Wireless Mouse,21/03/2026,7918725604,92.33,"Invoice 4521309876 paid in full, reference 20270314."
+174,Kim Mann,qdudley@example.net,0456000512,26 December 1991,Melbourne,April Planner 2027,20/02/2026,3788591304,3396.76,Please email katherinetucker@example.org with the new invoice.
+175,Toni Coleman,brendan76@example.org,+61 469 763 501,4 March 1987,Sydney,Monitor 27in,13/04/2026,5006988023,741.55,"Invoice 4521309876 paid in full, reference 20270314."
+176,Chelsea Reed,christyhoward@example.net,(03) 4313 5809,03/10/1995,Adelaide,Monitor 27in,14/01/2026,2782602127,2755.41,"Customer Randy Logan asked for a refund, call back on +61 424 979 783."
+177,Yvonne Shea,coopercaitlin@example.org,0425 537 244,2002-12-19,Adelaide,Monitor 27in,10/02/2026,4045903335,372.4,Contact Jessica Bailey on +61 463 715 108 or russelllindsey@example.org before shipping.
+178,Juan Smith,laurachapman@example.com,0456 805 659,25 January 1972,Melbourne,Jordan Running Shoes,17/03/2026,4255506789,585.14,"Order placed in April, delivered in May to the Victoria depot."
+179,Helen Gardner,xvincent@example.net,(08) 3553 1109,1970-09-16,Victoria Park,Sydney Harbour Print,30/11/2026,4924713951,2172.7,"Gift for Christian Bennett, wrap in blue paper."
+180,James Mata,joelholland@example.com,(02) 5580 8573,15 February 1992,Adelaide,Jordan Running Shoes,18/10/2026,9131792776,2263.35,Please email burnettlaura@example.org with the new invoice.
+181,Gabriel Mcknight,westmelissa@example.org,+61 459 886 878,30/03/1953,Sydney,Sydney Harbour Print,12/06/2026,5478204260,655.48,"Customer Alyssa Hernandez asked for a refund, call back on (07) 6785 1380."
+182,Patricia Johnson,caseysanders@example.net,0466397625,21/04/1994,Melbourne,Madison Office Chair,05/10/2026,8627897702,1994.24,"Invoice 4521309876 paid in full, reference 20270314."
+183,Elaine Wyatt,suttonbrandon@example.com,+61 442 315 445,1963-04-10,Perth,Madison Office Chair,15/05/2026,6271748847,566.67,"Order placed in April, delivered in May to the Victoria depot."
+184,Andrea Jackson,annamccarthy@example.net,(07) 9940 3278,1951-03-07,Brisbane,Standing Desk,19/01/2026,5911951229,1818.18,"Invoice 4521309876 paid in full, reference 20270314."
+185,Angela Aguilar,mbrown@example.net,0442 021 124,07/04/1982,Adelaide,Madison Office Chair,28/02/2026,2835266942,805.14,"Customer Dr. Jennifer Brown asked for a refund, call back on 0475 647 149."
+186,Jeremy Jensen,eric98@example.net,(08) 8491 6872,02/07/1976,Adelaide,Monitor 27in,25/11/2026,2711727804,595.21,"Invoice 4521309876 paid in full, reference 20270314."
+187,Teresa Mcconnell,vcurtis@example.net,(08) 3242 3170,15 January 1951,Melbourne,April Planner 2027,24/03/2026,2198977628,163.3,"Repeat order, no personal contact needed."
+188,Daniel Gonzalez,jamesallison@example.org,0475615067,05/04/1969,Jordan Valley,Wireless Mouse,10/03/2026,4135114428,3281.64,"Customer Rebecca Conner asked for a refund, call back on (08) 5823 1689."
+189,Victoria Hanson,vgarcia@example.net,+61 447 534 456,1967-01-08,Melbourne,Madison Office Chair,29/05/2026,3630407906,1781.24,Please email valenciajennifer@example.com with the new invoice.
+190,Christopher Brown,grantharding@example.com,(02) 3111 4760,1973-10-26,Sydney,Madison Office Chair,11/06/2026,7176893186,2596.24,"Gift for Crystal Welch, wrap in blue paper."
+191,David Campbell,carpenterlauren@example.net,0492 592 322,1966-06-09,Perth,Sydney Harbour Print,21/06/2026,9683594708,880.71,"Customer Wayne Wilson asked for a refund, call back on +61 443 257 568."
+192,Nicole Hill,huntmelissa@example.com,(08) 0296 8432,1962-10-16,Jordan Valley,Wireless Mouse,30/09/2026,5773017195,1419.9,"Repeat order, no personal contact needed."
+193,Brittney Cohen,richardgreen@example.com,+61 411 122 923,1943-12-28,Brisbane,Jordan Running Shoes,01/01/2026,5101235147,2671.06,"Customer Kylie Humphrey asked for a refund, call back on (08) 9818 6639."
+194,Matthew Carter,adawson@example.org,+61 445 815 612,29/07/1951,Jordan Valley,Monitor 27in,04/04/2026,8887336028,3868.7,"Gift for Linda Smith, wrap in blue paper."
+195,Todd White,richardlewis@example.com,0439 628 625,31 May 1941,Adelaide,Madison Office Chair,19/08/2026,1052091293,1314.11,Contact John Wright on 0460621505 or ghernandez@example.com before shipping.
+196,David Cruz,flee@example.net,0454 217 463,13 May 1947,Jordan Valley,Madison Office Chair,22/12/2026,9362134387,2138.49,Contact Ethan Buck on 0480696729 or webbnancy@example.net before shipping.
+197,Jennifer Neal,qfisher@example.org,0426643441,1969-05-09,Perth,Victoria Bitter 24 Pack,15/12/2026,8125634222,888.12,Delivery left with Monique Wright at reception.
+198,Michelle Sanders,manuel66@example.com,+61 421 411 628,03/11/1994,Sydney,Johnson Water Pump,26/09/2026,9954837625,3057.57,"Stock was short, shipped in two parts."
+199,Charles Schmidt,sandersandrew@example.net,0447 826 790,1990-11-27,Victoria Park,Victoria Bitter 24 Pack,09/12/2026,1205140045,2459.62,"Gift for Whitney Williams, wrap in blue paper."
+200,Lisa Long,alexandrahubbard@example.org,0428 232 024,8 December 1956,Jordan Valley,April Planner 2027,20/06/2026,9669372453,449.4,Delivery left with George Warner at reception.
