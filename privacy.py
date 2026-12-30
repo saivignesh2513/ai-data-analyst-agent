@@ -5,8 +5,11 @@ The original values live only in Sanitised.masker.reverse_map, in memory. They a
 the session record or an export.
 """
 import copy
+import functools
 import os
+import random
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 
 import pandas as pd
@@ -47,6 +50,11 @@ class Sanitised:
     by_column: dict = field(default_factory=dict)     # occurrences masked, by column
     unique_values: int = 0                # distinct original values replaced by a token
     lists_loaded: bool = True
+    coverage: dict = None                              # Presidio's independent estimate, filled when Sanitize is clicked
+    messages_sent: int = 0                             # requests sent to the AI since Sanitize
+    leaked: list = field(default_factory=list)         # original values found in anything sent (the exact check)
+    leak_instances: int = 0                            # how many times they were found, in total
+    tokens_used: set = field(default_factory=set)      # masked codes the AI has actually been given, over the session
 
     @property
     def total_items(self):
@@ -116,3 +124,155 @@ def escape_tokens(text):
     """Tokens like [NAME_0067] are written so Markdown shows them literally. Without this, "[NAME_0067]: 7,190"
     reads as a link definition and the whole line vanishes, and a lone token turns into a blue link."""
     return _TOKEN_IN_TEXT.sub(lambda m: "\\[" + m.group(1).replace("_", "\\_") + "\\]", text)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Trust numbers. Two different things, never mixed up:
+#   coverage_estimate: an ESTIMATE. Presidio, a second and independent detector, reads the masked copy and anything
+#                      it still flags is a possible leftover. It has false alarms ("Gift" as a person) and misses.
+#   leak_check:        EXACT. After each question, look for any original value that was masked inside the messages
+#                      that were really sent to the AI.
+# ---------------------------------------------------------------------------------------------------------------
+TOKEN_RE = re.compile(r"\[(?:EMAIL|PHONE|IDNUM|DOB|NAME)_\d{4,}\]")
+PRESIDIO_ENTITIES = ["PERSON", "EMAIL_ADDRESS", "PHONE_NUMBER", "DATE_TIME"]
+
+
+@functools.lru_cache(maxsize=1)
+def _analyzer():
+    """Presidio with the small English model, loaded once per process (about 110 MB). None if it is not installed."""
+    try:
+        from presidio_analyzer import AnalyzerEngine
+        from presidio_analyzer.nlp_engine import NlpEngineProvider
+        nlp = NlpEngineProvider(nlp_configuration={
+            "nlp_engine_name": "spacy", "models": [{"lang_code": "en", "model_name": "en_core_web_sm"}]}).create_engine()
+        return AnalyzerEngine(nlp_engine=nlp, supported_languages=["en"])
+    except Exception:
+        return None
+
+
+def coverage_estimate(san, max_cells=2000, seed=2027, analyzer=None):
+    """Estimated share of personal items that the masking caught, checked by Presidio on the MASKED copy.
+
+    coverage = masked / (masked + possible leftovers). Tokens are swapped for a neutral word before Presidio reads
+    the text, so the tokens themselves are not flagged. A date counts only if it contains a digit (a bare month
+    name such as "April" is not identifying). Large files: only max_cells distinct cell values are checked, chosen
+    at random with a fixed seed, and the result says so. Returns None if Presidio is not available."""
+    an = analyzer or _analyzer()
+    if an is None:
+        return None
+    counts = Counter()
+    where = {}
+    for col in san.columns:
+        for v in san.df[col].dropna():
+            text = str(v)
+            counts[text] += 1
+            where.setdefault(text, col)
+    distinct = list(counts)
+    checked = distinct if len(distinct) <= max_cells else random.Random(seed).sample(distinct, max_cells)
+    tokens = leftovers = 0
+    by_type, examples = Counter(), []
+    for text in checked:
+        freq = counts[text]
+        tokens += len(TOKEN_RE.findall(text)) * freq
+        clean = TOKEN_RE.sub("item", text)
+        for r in an.analyze(text=clean, language="en", entities=PRESIDIO_ENTITIES):
+            span = clean[r.start:r.end]
+            if r.score < 0.5 or (r.entity_type == "DATE_TIME" and not re.search(r"\d", span)):
+                continue
+            leftovers += freq
+            by_type[r.entity_type] += freq
+            if len(examples) < 10:
+                examples.append((where[text], span))
+    total = tokens + leftovers
+    return {"masked": tokens, "leftovers": leftovers, "coverage": (tokens / total) if total else None,
+            "checked": len(checked), "distinct": len(distinct), "sampled": len(checked) < len(distinct),
+            "by_type": dict(by_type), "examples": examples}
+
+
+def _strings(obj, out):
+    """Collect every piece of text inside a request (nested lists, dicts and SDK objects)."""
+    if isinstance(obj, str):
+        out.append(obj)
+    elif isinstance(obj, dict):
+        for v in obj.values():
+            _strings(v, out)
+    elif isinstance(obj, (list, tuple)):
+        for v in obj:
+            _strings(v, out)
+    elif hasattr(obj, "model_dump"):
+        _strings(obj.model_dump(), out)
+    elif hasattr(obj, "__dict__"):
+        _strings(vars(obj), out)
+
+
+def real_client_factory():
+    import anthropic
+    return anthropic.Anthropic()          # reads ANTHROPIC_API_KEY from the environment
+
+
+class RecordingClient:
+    """Wraps the AI client and keeps the text of every request's messages, so the leak check can look at what was
+    really sent. Used as run_agent(..., client=RecordingClient()). Nothing is stored beyond the session."""
+
+    def __init__(self, real=None):
+        self._real = real
+        self.sent = []
+        self.messages = self
+
+    def create(self, **kwargs):
+        texts = []
+        _strings(kwargs.get("messages"), texts)
+        self.sent.append("\n".join(texts))
+        if self._real is None:
+            self._real = real_client_factory()
+        return self._real.messages.create(**kwargs)
+
+
+def leak_check(san, sent_texts):
+    """Exact check: which masked original values appear in the messages sent to the AI, and how many times?
+    Whole-word match, any case. A value can appear because the same word sits in a column you did not mask (for
+    example the first name Jordan inside the product 'Jordan Running Shoes'), so the screen says so and lists the
+    values instead of calling them proven leaks."""
+    hay = "\n".join(sent_texts)
+    values = {v for v in san.masker.reverse_map.values() if len(v.strip()) >= 3}
+    found, instances = [], 0
+    for v in sorted(values):
+        n = len(re.findall(r"(?<![A-Za-z0-9_])" + re.escape(v) + r"(?![A-Za-z0-9_])", hay, re.I))
+        if n:
+            found.append(v)
+            instances += n
+    return {"checked": len(values), "found": found, "instances": instances}
+
+
+def tokens_used(san, sent_texts):
+    """Which of the masked values did the AI actually receive (as codes such as [NAME_0014]) in these messages?"""
+    seen = set(TOKEN_RE.findall("\n".join(sent_texts)))
+    return sorted(t for t in seen if t in san.masker.reverse_map)
+
+
+def export_summary(san, history):
+    """What the exports may say about privacy: counts, percentages and masked CODES only.
+    Never the token map and never an original value (a real value that was sent is reported by its code)."""
+    cov = san.coverage
+    code_of = {value: code for code, value in san.masker.reverse_map.items()}
+    answers = []
+    for number, item in enumerate(history, start=1):
+        leak = item.get("leak")
+        if leak:
+            answers.append({"n": number, "used": len(leak["used"]), "total": leak["total"], "messages": leak["messages"],
+                            "instances": leak["instances"], "codes_sent": [code_of.get(v, "(unknown code)") for v in leak["found"]]})
+    return {
+        "columns": [str(c) for c in san.columns],
+        "masked_items": san.total_items,
+        "distinct": san.unique_values,
+        "coverage_pct": round(cov["coverage"] * 100, 1) if cov and cov["coverage"] is not None else None,
+        "leftovers": cov["leftovers"] if cov else None,
+        "cells_checked": cov["checked"] if cov else None,
+        "cells_distinct": cov["distinct"] if cov else None,
+        "sampled": cov["sampled"] if cov else None,
+        "answers": answers,
+        "session_used": len(san.tokens_used),
+        "session_messages": san.messages_sent,
+        "session_instances": san.leak_instances,
+        "session_codes_sent": [code_of.get(v, "(unknown code)") for v in san.leaked],
+    }

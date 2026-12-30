@@ -119,6 +119,8 @@ def export_section(source):
         key="export_layout",
     )
     label = "Sample sales data" if source == "sample" else "Uploaded CSV file"
+    san_export = st.session_state.get("sanitised")
+    info = privacy.export_summary(san_export, history) if san_export is not None else None   # codes and counts only
     file_format = "Web page (.html)"
     if HAVE_PPTX:
         file_format = st.radio(
@@ -133,7 +135,7 @@ def export_section(source):
     if file_format == "PowerPoint (.pptx)":
         st.download_button(
             "Download as PowerPoint (.pptx)",
-            build_pptx(history, layout, label),
+            build_pptx(history, layout, label, privacy=info),
             file_name="session_report.pptx",
             mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
             key="export_pptx",
@@ -141,7 +143,7 @@ def export_section(source):
     else:
         st.download_button(
             "Download as a web page (.html)",
-            build_html(history, layout, label),
+            build_html(history, layout, label, privacy=info),
             file_name="session_report.html",
             mime="text/html",
             key="export_html",
@@ -230,48 +232,106 @@ if df is not None:
     st.write(f"{len(df)} rows, {len(df.columns)} columns")
     st.dataframe(df.head(10))
 
-    # --- Privacy (optional): the user picks columns, clicks Sanitize, and sees the masked copy the AI will get ---
+    # --- Stage 2, Privacy (optional): everything for it sits in one card, so nothing needs scrolling back to ---
     san = st.session_state.get("sanitised")
     asked = bool(st.session_state["history"])
     suggested = privacy.suggest_columns(df)
-    st.subheader("Privacy (optional)")
-    st.caption(
-        "If you wish to sanitize personal information before it is sent to the AI, pick the columns below and click Sanitize. "
-        "Masked columns can be counted and grouped, not calculated on."
-    )
-    picked = st.multiselect(
-        "Columns that hold personal information",
-        list(df.columns),
-        key="pii_cols",
-        disabled=asked,
-        help="Nothing is picked for you. These columns are masked before anything is sent to the AI.",
-    )
-    if suggested and not picked and san is None:
-        st.caption("Columns whose names look personal: " + ", ".join(str(c) for c in suggested) + ".")
-    if st.button("Sanitize selected columns", disabled=asked or not picked, key="sanitize_btn"):
-        st.session_state["sanitised"] = privacy.sanitise(df, picked)
-        san = st.session_state["sanitised"]
-    if asked:
-        st.caption("The columns are locked once a question has been asked. Finish the session to start again.")
-    if san is not None:
-        if not san.lists_loaded:
-            st.warning("The name list was not found, so names that are not in a labelled field may not be masked.")
-        st.write(f"**Sanitized copy: this is what the AI sees.** {san.total_items} items masked in "
-                 f"{', '.join(str(c) for c in san.columns)}.")
-        st.dataframe(san.df.head(10))
-    stale = (san is None and bool(picked)) or (san is not None and list(san.columns) != list(picked))
-    if stale:
-        st.warning("Your column choice has not been applied yet. Click Sanitize, or clear the selection, before asking questions.")
+    with st.container(border=True):
+        st.subheader("Privacy (optional)")
+        st.caption(
+            "If you wish to sanitize personal information before it is sent to the AI, pick the columns below and click Sanitize. "
+            "Masked columns can be counted and grouped, not calculated on."
+        )
+        picked = st.multiselect(
+            "Columns that hold personal information",
+            list(df.columns),
+            key="pii_cols",
+            disabled=asked,
+            help="Nothing is picked for you. These columns are masked before anything is sent to the AI.",
+        )
+        if suggested and not picked and san is None:
+            st.caption("Columns whose names look personal: " + ", ".join(str(c) for c in suggested) + ".")
+        clicked = st.button("Sanitize selected columns", disabled=asked or not picked, key="sanitize_btn")
+        if clicked:
+            with st.spinner("Masking, then checking the masked copy with a second, independent detector (Presidio)..."):
+                san = privacy.sanitise(df, picked)
+                san.coverage = privacy.coverage_estimate(san)
+            st.session_state["sanitised"] = san
+            st.toast(f"Sanitized: {san.total_items:,} items masked", icon="✅")   # visible wherever the page is scrolled
+        if asked:
+            st.caption("The columns are locked once a question has been asked. Finish the session to start again.")
+        stale = (san is None and bool(picked)) or (san is not None and list(san.columns) != list(picked))
+        if stale:
+            st.warning("Your column choice has not been applied yet. Click Sanitize, or clear the selection, before asking questions.")
+        if san is not None and not stale:
+            if not san.lists_loaded:
+                st.warning("The name list was not found, so names that are not in a labelled field may not be masked.")
+            cov = san.coverage
+            line = (f"**Privacy: {san.total_items:,} items masked** ({san.unique_values:,} distinct values) in "
+                    f"{', '.join(str(c) for c in san.columns)}. ")
+            if cov and cov["coverage"] is not None:
+                scope = (f"a random {cov['checked']:,} of {cov['distinct']:,} distinct cell values" if cov["sampled"]
+                         else f"all {cov['distinct']:,} distinct cell values")
+                line += (f"Estimated coverage **{cov['coverage'] * 100:.1f}%**: {cov['leftovers']:,} possible leftover"
+                         f"{'' if cov['leftovers'] == 1 else 's'} flagged by Presidio, an independent detector, in {scope}. "
+                         "This is an estimate, not a guarantee.")
+            elif cov is None:
+                line += "The independent check (Presidio) is not available here, so no coverage estimate is shown."
+            st.info(line)
+            if cov and cov["examples"]:
+                with st.expander("What Presidio flagged as a possible leftover"):
+                    st.caption("These are still visible in the masked copy. Many are false alarms, for example a word such as "
+                               "\"Gift\" read as a person. Check them yourself.")
+                    for column, span in cov["examples"]:
+                        st.write(f"- {column}: {span}")
+            st.write("**Sanitized copy: this is what the AI sees.**")
+            st.dataframe(san.df.head(10))
     send_df = san.df if san is not None and not stale else df
 
-    # De-sanitize: show the original values on this screen only. The AI only ever saw the masked version.
+    # --- Stage 3, Ask. De-sanitize sits here because it changes how the answers below are shown. ---
     show_original = False
+    render_leak = None
     if san is not None and not stale:
         show_original = st.toggle(
             "De-sanitize: show original names and values on this screen",
             key="desan",
         )
         st.caption("Puts the real values back after the answers have come back from the AI. The AI never sees them.")
+        leak_slot = st.empty()
+
+        def render_leak():
+            total = len(san.masker.reverse_map)
+            with leak_slot.container():
+                if san.messages_sent == 0:
+                    st.caption(f"Privacy check: after each question, the app tells you how many of your {total:,} masked values the AI "
+                               "used, and checks that none of the real names, emails, phone numbers or dates were sent.")
+                elif not san.leaked:
+                    st.caption(f"✅ Privacy check, whole session: the AI has used {len(san.tokens_used):,} of your {total:,} masked values. "
+                               f"None of the real information was sent (we searched all {san.messages_sent} messages).")
+                else:
+                    st.warning(f"⚠️ Privacy check, whole session: the AI has used {len(san.tokens_used):,} of your {total:,} masked values, "
+                               f"but {san.leak_instances} instance{'' if san.leak_instances == 1 else 's'} of {len(san.leaked)} real value"
+                               f"{'' if len(san.leaked) == 1 else 's'} were also sent ({', '.join(san.leaked[:10])}). "
+                               "This can happen when the same word sits in a column you did not mask.")
+        render_leak()
+
+    def leak_note(item):
+        """The privacy check for ONE answer, written out plainly and shown under it."""
+        leak = item.get("leak")
+        if not leak:
+            return
+        n, total, used = leak["messages"], leak["total"], leak["used"]
+        sample = ", ".join(used[:3]) + (", ..." if len(used) > 3 else "")
+        head = f"the AI used {len(used):,} of the {total:,} masked values" + (f" ({sample})" if used else "")
+        if not leak["found"]:
+            st.caption(privacy.escape_tokens(
+                f"✅ Privacy check: for this answer {head}. None of the real information was sent (we searched the "
+                f"{n} message{'' if n == 1 else 's'} sent to the AI)."))
+        else:
+            st.warning(privacy.escape_tokens(
+                f"⚠️ Privacy check: for this answer {head}, but {leak['instances']} instance{'' if leak['instances'] == 1 else 's'} of "
+                f"{len(leak['found'])} real value{'' if len(leak['found']) == 1 else 's'} were also sent: {', '.join(leak['found'][:5])}. "
+                "This can happen when the same word sits in a column you did not mask."))
 
     def view(text):
         if san is None:
@@ -288,6 +348,7 @@ if df is not None:
             for fig in item["figs"]:
                 draw(fig)
             st.write(view(item["answer"]))
+            leak_note(item)
     if show_original:
         st.caption(
             "Original values are put back on your screen only, after the answers came back from the AI. "
@@ -326,7 +387,20 @@ if df is not None:
             with st.spinner("Thinking..."):
                 try:
                     past = [(h["question"], h["answer"]) for h in st.session_state["history"]]
-                    answer = run_agent(question, send_df, verbose=False, history=past, trace=trace)
+                    recorder = privacy.RecordingClient() if san is not None else None
+                    answer = run_agent(question, send_df, client=recorder, verbose=False, history=past, trace=trace)
+                    leak = None
+                    if recorder is not None:
+                        result = privacy.leak_check(san, recorder.sent)
+                        used = privacy.tokens_used(san, recorder.sent)
+                        leak = {"found": result["found"], "checked": result["checked"], "messages": len(recorder.sent),
+                                "instances": result["instances"], "used": used, "total": len(san.masker.reverse_map)}
+                        san.tokens_used |= set(used)
+                        san.messages_sent += len(recorder.sent)
+                        san.leaked = sorted(set(san.leaked) | set(result["found"]))
+                        san.leak_instances += result["instances"]
+                        if render_leak is not None:
+                            render_leak()
                 except Exception as e:
                     print("Agent error:", repr(e))
                     st.error("The demo is temporarily unavailable. Please try again in a little while.")
@@ -335,13 +409,14 @@ if df is not None:
             for fig in new_figs:
                 draw(fig)
             st.write(view(answer))
+            leak_note({"leak": leak})
         pngs = []
         for fig in new_figs:
             buf = io.BytesIO()
             fig.savefig(buf, format="png", dpi=150, bbox_inches="tight")
             pngs.append(buf.getvalue())
         st.session_state["history"].append(
-            {"question": question, "answer": answer, "figs": new_figs, "tools": trace, "pngs": pngs}
+            {"question": question, "answer": answer, "figs": new_figs, "tools": trace, "pngs": pngs, "leak": leak}
         )
         st.session_state["used"] += 1
         if st.session_state["used"] >= MAX_QUESTIONS:

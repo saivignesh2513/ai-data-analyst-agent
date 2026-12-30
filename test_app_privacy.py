@@ -3,6 +3,7 @@
 The AI is replaced by a stub that records exactly what the app hands to it, so the test can prove that a masked
 column never reaches the agent in its original form. Run it from the project folder."""
 import os
+import re
 import sys
 import tempfile
 
@@ -12,6 +13,7 @@ from streamlit.testing.v1 import AppTest
 PROJECT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, PROJECT)
 import agent  # noqa: E402
+import privacy  # noqa: E402
 
 FAKE = pd.DataFrame({
     "customer_name": ["Alicia Marlowe", "Brent Okafor", "Alicia Marlowe", "Cora Venkat"],
@@ -24,8 +26,25 @@ REAL = ["Alicia", "Marlowe", "Okafor", "Venkat", "alicia.marlowe", "b.okafor", "
 calls = []
 
 
+class FakeReal:
+    """The AI service, replaced: it only answers. The RecordingClient in front of it records what it was sent."""
+    def __init__(self):
+        self.messages = self
+
+    def create(self, **kw):
+        return "ok"
+
+
+privacy.real_client_factory = FakeReal
+LEAK = {"on": False}
+
+
 def stub_run_agent(question, df, *args, **kwargs):
     calls.append({"question": question, "data": df.to_csv(index=False), "history": kwargs.get("history")})
+    client = kwargs.get("client")
+    if client is not None:                       # what the real agent does: send the question and the data to the AI
+        body = FAKE.to_csv(index=False) if LEAK["on"] else df.to_csv(index=False)    # LEAK simulates a bug
+        client.messages.create(model="m", messages=[{"role": "user", "content": question + "\n" + body}])
     first = df["customer_name"].iloc[0]                      # a token if the column was masked
     import matplotlib.pyplot as plt
     import tools
@@ -71,6 +90,7 @@ def main():
 
     # 3. pick, sanitize, ask
     at.button(key="sanitize_btn").click().run()
+    toasts = [t.value for t in at.toast] if hasattr(at, "toast") else None      # read before the next rerun clears them
     res.append(check("after Sanitize the warning is gone and questions are allowed", not at.warning and len(at.chat_input) == 1))
     masked_preview = at.dataframe[-1].value.to_csv()          # the window below the original, as the user sees it
     res.append(check("the masked preview is the last window and shows no real names",
@@ -84,6 +104,32 @@ def main():
     res.append(check("the agent received a masked question", "Alicia" not in sent["question"] and "[NAME_" in sent["question"]))
     hist = at.session_state["history"][0]
     res.append(check("the session record keeps the masked question", "Alicia" not in hist["question"]))
+
+    # 3a. the trust numbers
+    top = " ".join(i.value for i in at.info)
+    res.append(check("the Privacy result sits in the privacy card, after the data notice, not at the top of the page",
+                     "Demo project" in at.info[0].value and "Privacy:" in at.info[1].value and "items masked" in top))
+    res.append(check("a toast confirms Sanitize wherever the page is scrolled",
+                     toasts is None or any("Sanitized:" in t for t in toasts)))
+    res.append(check("the coverage estimate is shown, or the page says the independent check is unavailable",
+                     "Estimated coverage" in top or "not available here" in top))
+    res.append(check("the leak check reports nothing found after a real question",
+                     any("Privacy check, whole session: the AI has used" in c.value and "None of the real information was sent" in c.value for c in at.caption)
+                     and any("for this answer the AI used" in c.value and "masked values" in c.value and "None of the real information was sent" in c.value for c in at.caption)))
+    note = [c.value for c in at.caption if "for this answer the AI used" in c.value][0]
+    res.append(check("the per-answer sentence says how many masked values the AI used, with examples of the codes",
+                     re.search(r"the AI used 6 of the 6 masked values \(\\\[(EMAIL|NAME)", note) is not None))
+    res.append(check("each answer keeps its own leak result in the record", at.session_state["history"][0]["leak"]["found"] == []
+                     and at.session_state["history"][0]["leak"]["messages"] == 1))
+
+    # 3c. the export screen builds with the privacy summary and shows its download buttons
+    at.button(key="end_session").click().run()
+    res.append(check("End session builds the export screen (with the privacy summary) without an error",
+                     not at.exception and any("Download" in str(b.label) for b in at.get("download_button"))))
+    at = start()
+    at.multiselect(key="pii_cols").set_value(["customer_name", "email"]).run()
+    at.button(key="sanitize_btn").click().run()
+    at.chat_input[0].set_value("Total for Alicia Marlowe?").run()
 
     # 3b. de-sanitize toggle: original values on screen only, the AI is not called again
     n_calls = len(calls)
@@ -105,6 +151,16 @@ def main():
     past = calls[0]["history"]
     res.append(check("earlier turns sent as history are masked", past and not any(r in str(past) for r in REAL)))
     res.append(check("columns are locked once a question is asked", at.multiselect(key="pii_cols").disabled and at.button(key="sanitize_btn").disabled))
+
+    # 4b. a bug that sends the original data is caught by the leak check
+    LEAK["on"] = True
+    at = start()
+    at.multiselect(key="pii_cols").set_value(["customer_name", "email"]).run()
+    at.button(key="sanitize_btn").click().run()
+    at.chat_input[0].set_value("Total?").run()
+    res.append(check("if original values are sent, the leak check shows a warning", any("Privacy check, whole session:" in w.value and "were also sent" in w.value for w in at.warning)
+                     and any("for this answer the AI used" in w.value and "were also sent" in w.value for w in at.warning)))
+    LEAK["on"] = False
 
     # 5. changing the pick after sanitizing (before any question) blocks questions until re-applied
     at = start()

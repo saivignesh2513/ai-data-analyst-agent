@@ -11,6 +11,43 @@ from datetime import datetime, timezone
 
 LAYOUTS = ("Executive Brief", "Full Audit Deck")
 
+
+def privacy_headline(info):
+    """The one line the Executive Brief carries: the estimated percentage and nothing else."""
+    if not info:
+        return None
+    line = "Privacy: personal columns were masked before the AI saw the data."
+    if info.get("coverage_pct") is not None:
+        line += f" Estimated coverage: {info['coverage_pct']:.1f}% (an estimate checked by a second detector, not a guarantee)."
+    return line
+
+
+def privacy_audit_lines(info):
+    """Plain lines for the Full Audit Deck: the percentage, the detail behind it, and the check for every answer."""
+    if not info:
+        return ["Privacy: no columns were masked in this session. The AI received data from the file as uploaded."], []
+    head = [f"Columns masked: {', '.join(info['columns'])}",
+            f"Items masked: {info['masked_items']:,} ({info['distinct']:,} distinct values)"]
+    if info.get("coverage_pct") is not None:
+        scope = (f"a random {info['cells_checked']:,} of {info['cells_distinct']:,} distinct cell values" if info["sampled"]
+                 else f"all {info['cells_distinct']:,} distinct cell values")
+        head.append(f"Estimated coverage: {info['coverage_pct']:.1f}% ({info['leftovers']:,} possible leftover"
+                    f"{'' if info['leftovers'] == 1 else 's'} flagged by Presidio, an independent detector, in {scope}; "
+                    "an estimate, not a guarantee)")
+    else:
+        head.append("Estimated coverage: not available (the independent detector was not available)")
+    if info["session_messages"]:
+        sent = ("None of the real information was sent." if not info["session_codes_sent"] else
+                f"{info['session_instances']} instance(s) of {len(info['session_codes_sent'])} real value(s) were also sent, "
+                f"as {', '.join(info['session_codes_sent'])}.")
+        head.append(f"Whole session: the AI used {info['session_used']:,} of the {info['distinct']:,} masked values "
+                    f"across {info['session_messages']} messages. {sent}")
+    rows = []
+    for a in info["answers"]:
+        sent = "none" if not a["codes_sent"] else f"{a['instances']} instance(s): {', '.join(a['codes_sent'])}"
+        rows.append((f"Question {a['n']}", f"{a['used']:,} of {a['total']:,}", str(a["messages"]), sent))
+    return head, rows
+
 CSS = """
 body{font-family:Segoe UI,Arial,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#1b1f24;line-height:1.5}
 h1{font-size:1.6rem;margin-bottom:.2rem} .meta{color:#555;font-size:.9rem;margin-bottom:1.5rem}
@@ -25,6 +62,10 @@ ul{margin:.4rem 0 .6rem 1.2rem;padding:0} p{margin:.4rem 0;white-space:pre-wrap}
 .tool{margin:.8rem 0;border-top:1px solid #dde3ea;padding-top:.5rem}
 pre{background:#fff;border:1px solid #dde3ea;padding:.6rem;overflow-x:auto;font-size:.8rem;white-space:pre-wrap}
 .sql{border-left:4px solid #0044ff}
+.privacy{background:#f0f6ff;border:1px solid #c9dcff;border-radius:6px;padding:.7rem 1rem;margin:1rem 0}
+.privacy h3{font-size:.95rem;margin:.1rem 0 .4rem}
+.privacy table{border-collapse:collapse;margin:.6rem 0 .2rem;font-size:.85rem;width:100%}
+.privacy th,.privacy td{border:1px solid #c9dcff;padding:.25rem .5rem;text-align:left}
 .foot{margin-top:2.5rem;border-top:1px solid #ccc;padding-top:.8rem;color:#555;font-size:.85rem}
 @media print{body{margin:0}.q{page-break-inside:avoid}}
 """
@@ -78,8 +119,10 @@ def _tools_html(tools):
     return "".join(parts)
 
 
-def build_html(history, layout, source_label="Uploaded CSV file"):
-    """Return the whole page as one string. history is st.session_state["history"]."""
+def build_html(history, layout, source_label="Uploaded CSV file", privacy=None):
+    """Return the whole page as one string. history is st.session_state["history"]. privacy is the dict from
+    privacy.export_summary (or None): the Executive Brief shows only the estimated percentage, the Full Audit Deck
+    adds the detail and a check for every answer."""
     if layout not in LAYOUTS:
         raise ValueError(f"layout must be one of {LAYOUTS}")
     audit = layout == "Full Audit Deck"
@@ -90,6 +133,18 @@ def build_html(history, layout, source_label="Uploaded CSV file"):
         f'<div class="meta">{html.escape(layout)} &middot; {n} question{"s" if n != 1 else ""} '
         f"&middot; Data: {html.escape(source_label)} &middot; Generated {when}</div>",
     ]
+    if audit:
+        head, rows = privacy_audit_lines(privacy)
+        box = ['<div class="privacy"><h3>Privacy</h3>'] + [f"<p>{html.escape(line)}</p>" for line in head]
+        if rows:
+            box.append("<table><tr><th>Answer</th><th>Masked values the AI used</th><th>Messages searched</th>"
+                       "<th>Real values sent</th></tr>"
+                       + "".join("<tr>" + "".join(f"<td>{html.escape(c)}</td>" for c in r) + "</tr>" for r in rows)
+                       + "</table>")
+        box.append("</div>")
+        body.append("".join(box))
+    elif privacy_headline(privacy):
+        body.append(f'<div class="privacy"><p>{html.escape(privacy_headline(privacy))}</p></div>')
     if not n:
         body.append("<p>No questions were asked in this session.</p>")
     for i, item in enumerate(history, start=1):

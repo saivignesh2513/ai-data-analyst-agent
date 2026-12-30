@@ -15,6 +15,7 @@ from pptx.dml.color import RGBColor
 from pptx.util import Inches, Pt
 
 LAYOUTS = ("Executive Brief", "Full Audit Deck")
+from export_deck import privacy_headline, privacy_audit_lines
 
 SLIDE_W, SLIDE_H = 13.333, 7.5
 BLUE = RGBColor(0x00, 0x44, 0xFF)
@@ -194,7 +195,28 @@ def _audit_slides(prs, blank, i, n, item):
         _footer(s, f"Audit, question {i}")
 
 
-def build_pptx(history, layout, source_label="Uploaded CSV file"):
+def _privacy_slide(prs, blank, info):
+    """Full Audit Deck only: the percentage, the detail behind it, and the check for every answer."""
+    head, rows = privacy_audit_lines(info)
+    s = prs.slides.add_slide(blank)
+    tf = _box(s, 0.5, 0.25, 12.3, 1.0)
+    _runs(tf.paragraphs[0], "Privacy", 28, bold=True)
+    body = _box(s, 0.5, 1.3, 12.3, 5.6)
+    for n, line in enumerate(head):
+        p = _first_paragraph(body, n)
+        p.space_after = Pt(6)
+        _runs(p, line, 13 if len(line) < 170 else 11)
+    if rows:
+        p = body.add_paragraph()
+        p.space_before = Pt(8)
+        _runs(p, "Check for every answer (masked values the AI used | messages searched | real values sent)", 12, bold=True, color=BLUE)
+        for label, used, messages, sent in rows[:12]:
+            q = body.add_paragraph()
+            _runs(q, f"{label + ':':<13}{used:>12}  |  {messages:>3}  |  {sent}", 11, font="Consolas")
+    _footer(s, "Privacy")
+
+
+def build_pptx(history, layout, source_label="Uploaded CSV file", privacy=None):
     """Return the .pptx file as bytes. history is st.session_state["history"]."""
     if layout not in LAYOUTS:
         raise ValueError(f"layout must be one of {LAYOUTS}")
@@ -210,9 +232,13 @@ def build_pptx(history, layout, source_label="Uploaded CSV file"):
     p = tf.add_paragraph()
     _runs(p, f"{layout}  |  {n} question{'s' if n != 1 else ''}  |  Data: {source_label}  |  Generated {when}",
           16, color=GREY)
+    if layout == "Executive Brief" and privacy_headline(privacy):
+        _runs(tf.add_paragraph(), privacy_headline(privacy), 14, color=BLUE)
     if not n:
         _runs(tf.add_paragraph(), "No questions were asked in this session.", 16)
     _footer(s, "Session report")
+    if layout == "Full Audit Deck":
+        _privacy_slide(prs, blank, privacy)
 
     for i, item in enumerate(history, start=1):
         _question_slides(prs, blank, i, n, item)
