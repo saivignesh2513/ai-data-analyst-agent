@@ -1,5 +1,7 @@
 """Free tests for privacy.py (no AI, no network). All data is fake. Run: python test_privacy.py"""
-import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import pandas as pd
 import privacy
 
@@ -46,6 +48,35 @@ def main():
     res.append(check("nothing is picked for the user", "customer_name" not in privacy.sanitise(df, []).columns))
     res.append(check("an empty pick masks nothing", privacy.sanitise(df, []).df.equals(df)))
     res.append(check("an unknown column name is ignored", privacy.sanitise(df, ["nope"]).columns == []))
+    # charts: restored on a copy, the stored chart stays masked
+    tokens = list(s.df["customer_name"].dropna())
+    for kind in ("bar", "barh"):
+        fig, ax = plt.subplots()
+        getattr(ax, kind)(tokens[:2], [3, 5])
+        ax.set_title("Revenue for " + tokens[0])
+        ax.legend(["Series " + tokens[1]])
+        fig.canvas.draw()
+        clone = privacy.restore_figure(fig, s.restore)
+        clone.canvas.draw()
+        cax, oax = clone.axes[0], fig.axes[0]
+        ticks = [x.get_text() for x in (cax.get_xticklabels() if kind == "bar" else cax.get_yticklabels())]
+        old = [x.get_text() for x in (oax.get_xticklabels() if kind == "bar" else oax.get_yticklabels())]
+        res.append(check(kind + " chart: category labels, title and legend show the real names on the copy",
+                         ticks == ["Alicia Marlowe", "Brent Okafor"] and "Alicia Marlowe" in cax.get_title()
+                         and "Brent Okafor" in cax.get_legend().get_texts()[0].get_text()))
+        res.append(check(kind + " chart: the stored chart stays masked", old == tokens[:2] and "[NAME_" in oax.get_title()))
+        plt.close("all")
+    # markdown: a token at the start of a list item must survive being rendered
+    esc = privacy.escape_tokens("- 1. [NAME_0067]: 7,190.16\n\nTop is [NAME_0143], mail [EMAIL_0001] [DOB_0002] [X_1]")
+    res.append(check("escape_tokens escapes brackets and underscores of real tokens only",
+                     "\\[NAME\\_0067\\]: 7,190.16" in esc and "\\[EMAIL\\_0001\\]" in esc and "[X_1]" in esc))
+    try:
+        from markdown_it import MarkdownIt
+        md = MarkdownIt()
+        raw, fixed = md.render("- 1. [NAME_0067]: 7,190.16"), md.render(privacy.escape_tokens("- 1. [NAME_0067]: 7,190.16"))
+        res.append(check("without escaping the line vanishes in Markdown; with it the token shows", "NAME_0067" not in raw and "[NAME_0067]: 7,190.16" in fixed))
+    except ImportError:
+        print("SKIP markdown rendering check (markdown_it not installed)")
     print("ALL PASS" if all(res) else "SOME FAILED")
     raise SystemExit(0 if all(res) else 1)
 

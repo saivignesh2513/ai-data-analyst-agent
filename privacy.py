@@ -4,6 +4,7 @@ Pure functions (no Streamlit) so they can be tested for free. The masker is sani
 The original values live only in Sanitised.masker.reverse_map, in memory. They are never written to a file,
 the session record or an export.
 """
+import copy
 import os
 import re
 from dataclasses import dataclass, field
@@ -85,3 +86,33 @@ def sanitise(df, columns):
             items[t] += int(text.str.count(r"\[%s_\d{4,}\]" % t).sum())
     return Sanitised(df=out, columns=columns, masker=masker, items=items, by_column=by_column,
                      unique_values=len(masker.reverse_map), lists_loaded=loaded)
+
+
+def restore_figure(fig, restore):
+    """A COPY of a chart with tokens in its titles, labels, legends and axis tick labels turned back into the
+    original values. The stored chart (and the PNG kept for export) stays masked. If anything goes wrong the caller
+    gets the masked chart back, never a half-restored one."""
+    import matplotlib.text
+    from matplotlib.ticker import FuncFormatter
+    try:
+        clone = copy.deepcopy(fig)
+        for text in clone.findobj(matplotlib.text.Text):
+            value = text.get_text()
+            if value:
+                text.set_text(restore(value))
+        for ax in clone.axes:
+            for axis in (ax.xaxis, ax.yaxis):
+                old = axis.get_major_formatter()
+                axis.set_major_formatter(FuncFormatter(lambda v, pos, old=old: restore(old(v, pos))))
+        return clone
+    except Exception:
+        return fig
+
+
+_TOKEN_IN_TEXT = re.compile(r"\[((?:EMAIL|PHONE|IDNUM|DOB|NAME)_\d{4,})\]")
+
+
+def escape_tokens(text):
+    """Tokens like [NAME_0067] are written so Markdown shows them literally. Without this, "[NAME_0067]: 7,190"
+    reads as a link definition and the whole line vanishes, and a lone token turns into a blue link."""
+    return _TOKEN_IN_TEXT.sub(lambda m: "\\[" + m.group(1).replace("_", "\\_") + "\\]", text)

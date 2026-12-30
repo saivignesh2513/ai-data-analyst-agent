@@ -93,6 +93,7 @@ if source != st.session_state.get("source"):
     st.session_state["source"] = source
     st.session_state.pop("sanitised", None)   # a new file starts with nothing masked and nothing picked
     st.session_state.pop("pii_cols", None)
+    st.session_state.pop("desan", None)
 
 if "history" not in st.session_state:
     st.session_state["history"] = []
@@ -191,6 +192,7 @@ def end_session():
     st.session_state["source"] = None
     st.session_state.pop("sanitised", None)
     st.session_state.pop("pii_cols", None)
+    st.session_state.pop("desan", None)
     st.session_state["use_sample"] = False
     st.session_state["uploader_key"] += 1
     st.session_state["ending"] = False
@@ -262,13 +264,35 @@ if df is not None:
         st.warning("Your column choice has not been applied yet. Click Sanitize, or clear the selection, before asking questions.")
     send_df = san.df if san is not None and not stale else df
 
+    # De-sanitize: show the original values on this screen only. The AI only ever saw the masked version.
+    show_original = False
+    if san is not None and not stale:
+        show_original = st.toggle(
+            "De-sanitize: show original names and values on this screen",
+            key="desan",
+        )
+        st.caption("Puts the real values back after the answers have come back from the AI. The AI never sees them.")
+
+    def view(text):
+        if san is None:
+            return text
+        return san.restore(text) if show_original else privacy.escape_tokens(text)
+
+    def draw(fig):
+        st.pyplot(privacy.restore_figure(fig, san.restore) if show_original else fig)
+
     for item in st.session_state["history"]:
         with st.chat_message("user"):
-            st.write(item["question"])
+            st.write(view(item["question"]))
         with st.chat_message("assistant"):
             for fig in item["figs"]:
-                st.pyplot(fig)
-            st.write(item["answer"])
+                draw(fig)
+            st.write(view(item["answer"]))
+    if show_original:
+        st.caption(
+            "Original values are put back on your screen only, after the answers came back from the AI. "
+            "The AI only ever saw the masked version."
+        )
 
     st.caption(f"Questions used: {st.session_state['used']} of {MAX_QUESTIONS}")
     if st.session_state["ending"]:
@@ -295,7 +319,7 @@ if df is not None:
         if san is not None:
             question = san.mask_question(question)   # a name typed in the question becomes the same token as in the data
         with st.chat_message("user"):
-            st.write(question)
+            st.write(view(question))
         with st.chat_message("assistant"):
             before = len(figures)
             trace = []
@@ -309,8 +333,8 @@ if df is not None:
                     st.stop()
             new_figs = figures[before:]
             for fig in new_figs:
-                st.pyplot(fig)
-            st.write(answer)
+                draw(fig)
+            st.write(view(answer))
         pngs = []
         for fig in new_figs:
             buf = io.BytesIO()

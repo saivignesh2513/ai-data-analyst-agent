@@ -26,7 +26,13 @@ calls = []
 
 def stub_run_agent(question, df, *args, **kwargs):
     calls.append({"question": question, "data": df.to_csv(index=False), "history": kwargs.get("history")})
-    return "Total for the customer is 241.00."
+    first = df["customer_name"].iloc[0]                      # a token if the column was masked
+    import matplotlib.pyplot as plt
+    import tools
+    fig, ax = plt.subplots()
+    ax.bar([first, "other"], [3, 5])
+    tools.figures.append(fig)                                # the app reads new charts from tools.figures
+    return "Total for %s is 241.00." % first
 
 
 def check(name, ok):
@@ -78,6 +84,20 @@ def main():
     res.append(check("the agent received a masked question", "Alicia" not in sent["question"] and "[NAME_" in sent["question"]))
     hist = at.session_state["history"][0]
     res.append(check("the session record keeps the masked question", "Alicia" not in hist["question"]))
+
+    # 3b. de-sanitize toggle: original values on screen only, the AI is not called again
+    n_calls = len(calls)
+    res.append(check("answers show tokens while the toggle is off", "\\[NAME\\_0001\\]" in at.chat_message[1].markdown[0].value))
+    at.toggle(key="desan").set_value(True).run()
+    res.append(check("the toggle puts the real name back in the answer", "Alicia Marlowe" in at.chat_message[1].markdown[0].value))
+    res.append(check("the toggle puts the real name back in the question", "Alicia Marlowe" in at.chat_message[0].markdown[0].value))
+    res.append(check("the footnote appears and the AI was not called again", any("on your screen only" in c.value for c in at.caption) and len(calls) == n_calls))
+    res.append(check("the stored record is still masked after de-sanitizing", "Alicia" not in str(at.session_state["history"][0]["question"]) + at.session_state["history"][0]["answer"]))
+    at.toggle(key="desan").set_value(False).run()
+    res.append(check("switching it off shows tokens again", "\\[NAME\\_0001\\]" in at.chat_message[1].markdown[0].value))
+
+    res.append(check("the Privacy toggle explanation is a visible line, not a tooltip",
+                     any("Puts the real values back" in c.value for c in at.caption) and not at.toggle(key="desan").help))
 
     # 4. second question: earlier turns sent to the AI are masked too
     calls.clear()
