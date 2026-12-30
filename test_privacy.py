@@ -77,6 +77,17 @@ def main():
         res.append(check("without escaping the line vanishes in Markdown; with it the token shows", "NAME_0067" not in raw and "[NAME_0067]: 7,190.16" in fixed))
     except ImportError:
         print("SKIP markdown rendering check (markdown_it not installed)")
+    # question masking is conservative: known values only
+    qdf = pd.DataFrame({"customer_name": ["Alicia Marlowe", "Brent Okafor"], "notes": ["Jordan was rude", "ok"],
+                        "product": ["Jordan Running Shoes", "Standing Desk"], "region": ["North America", "Europe"]})
+    qs = privacy.sanitise(qdf, ["customer_name", "notes"])
+    code = qs.df["customer_name"][0]
+    q1 = qs.mask_question("Revenue for Standing Desk in North America, orders above 100000 or 3987.91, for alicia marlowe?")
+    res.append(check("question masking replaces a known name (any case) with its code", code in q1 and "alicia" not in q1.lower()))
+    res.append(check("question masking leaves products, regions and numbers exactly as typed",
+                     "Standing Desk in North America" in q1 and "100000" in q1 and "3987.91" in q1))
+    res.append(check("a single word that also sits in an unmasked column is left alone (Jordan Running Shoes)",
+                     "Jordan Running Shoes" in qs.mask_question("Sales of Jordan Running Shoes?")))
     # ---- trust numbers --------------------------------------------------------------------------------------
     import types
 

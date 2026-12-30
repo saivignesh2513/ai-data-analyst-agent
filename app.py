@@ -49,8 +49,11 @@ st.markdown(
 )
 
 st.info(
-    "Demo project. The contents of your file are sent to an AI service to answer your questions. "
-    "Use public or sample data only, and don't upload anything confidential or personal. "
+    "Demo project. When you upload a file, it is stored on this app's host servers while your session runs, and the parts "
+    "of it needed to answer your questions are sent to an AI service. Use public or sample data only, and don't upload "
+    "anything confidential or real personal details; to try the privacy section, use a file of made-up names. "
+    "The optional Privacy section can mask the columns you choose before anything goes to the AI. It reduces exposure; "
+    "it does not guarantee that every personal detail is found. "
     "Figures are calculated with pandas, but check anything important yourself."
 )
 
@@ -249,6 +252,8 @@ if df is not None:
             disabled=asked,
             help="Nothing is picked for you. These columns are masked before anything is sent to the AI.",
         )
+        st.caption("Questions: any value you type that sits in a masked column is replaced with its code before it is sent. "
+                   "Everything else you type is sent as written.")
         if suggested and not picked and san is None:
             st.caption("Columns whose names look personal: " + ", ".join(str(c) for c in suggested) + ".")
         clicked = st.button("Sanitize selected columns", disabled=asked or not picked, key="sanitize_btn")

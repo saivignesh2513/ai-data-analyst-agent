@@ -50,6 +50,7 @@ class Sanitised:
     by_column: dict = field(default_factory=dict)     # occurrences masked, by column
     unique_values: int = 0                # distinct original values replaced by a token
     lists_loaded: bool = True
+    unpicked_words: set = field(default_factory=set)   # words that appear in columns that were NOT masked
     coverage: dict = None                              # Presidio's independent estimate, filled when Sanitize is clicked
     messages_sent: int = 0                             # requests sent to the AI since Sanitize
     leaked: list = field(default_factory=list)         # original values found in anything sent (the exact check)
@@ -61,8 +62,18 @@ class Sanitised:
         return sum(self.items.values())
 
     def mask_question(self, text):
-        """Put a user's question through the SAME masker, so a typed name becomes the same token as in the data."""
-        return self.masker.mask_text(text)
+        """Put a user's question through the SAME codes as the data: every value that was masked in the data is
+        replaced by its code when the user types it. Nothing else is touched, so a product such as "Standing Desk",
+        a region or a number such as 100000 reaches the AI exactly as typed. A single word that also appears in a
+        column that was NOT masked (the first name Jordan inside the product "Jordan Running Shoes") is left alone,
+        because replacing it would break questions about that column."""
+        for code, original in sorted(self.masker.reverse_map.items(), key=lambda kv: -len(kv[1])):
+            if len(original.strip()) < 3:
+                continue
+            if " " not in original.strip() and original.strip().lower() in self.unpicked_words:
+                continue
+            text = re.sub(r"(?<![A-Za-z0-9_])" + re.escape(original) + r"(?![A-Za-z0-9_])", code, text, flags=re.I)
+        return text
 
     def restore(self, text):
         """Tokens back to the original values, for showing on screen only."""
@@ -92,8 +103,12 @@ def sanitise(df, columns):
         text = out[col].dropna().astype(str)
         for t in TYPES:
             items[t] += int(text.str.count(r"\[%s_\d{4,}\]" % t).sum())
+    unpicked = [c for c in df.columns if c not in columns and not pd.api.types.is_numeric_dtype(df[c])]
+    words = set()
+    for c in unpicked:
+        words |= set(re.findall(r"[a-z0-9_]+", " ".join(df[c].dropna().astype(str).unique()).lower()))
     return Sanitised(df=out, columns=columns, masker=masker, items=items, by_column=by_column,
-                     unique_values=len(masker.reverse_map), lists_loaded=loaded)
+                     unique_values=len(masker.reverse_map), lists_loaded=loaded, unpicked_words=words)
 
 
 def restore_figure(fig, restore):
@@ -276,3 +291,40 @@ def export_summary(san, history):
         "session_instances": san.leak_instances,
         "session_codes_sent": [code_of.get(v, "(unknown code)") for v in san.leaked],
     }
+
+
+def masked_runner(real_run, stats=None):
+    """Wrap run_agent so the privacy layer is ON, the way the app uses it: columns whose NAMES look personal are
+    masked, the question is masked with the same codes, the AI only gets the masked copy, every request is recorded
+    and checked, and the answer is restored before the caller reads it. Used to run the whole test suite with
+    masking on. Files with no personal-looking column are run as they are (nothing to mask)."""
+    stats = stats if stats is not None else {}
+    for key in ("questions", "masked_questions", "messages", "tokens_used", "real_instances_sent"):
+        stats.setdefault(key, 0)
+    stats.setdefault("columns", {})
+    stats.setdefault("real_values_sent", set())
+    cache = {}
+
+    def run(question, df, *args, **kwargs):
+        kwargs.pop("client", None)
+        stats["questions"] += 1
+        cols = suggest_columns(df)
+        if not cols:
+            return real_run(question, df, *args, **kwargs)
+        key = id(df)
+        if key not in cache:
+            cache[key] = sanitise(df, cols)
+            stats["columns"][tuple(cols)] = cache[key].total_items
+        san = cache[key]
+        recorder = RecordingClient()
+        answer = real_run(san.mask_question(question), san.df, *args, client=recorder, **kwargs)
+        result = leak_check(san, recorder.sent)
+        stats["masked_questions"] += 1
+        stats["messages"] += len(recorder.sent)
+        stats["tokens_used"] += len(tokens_used(san, recorder.sent))
+        stats["real_instances_sent"] += result["instances"]
+        stats["real_values_sent"] |= set(result["found"])
+        return san.restore(answer)
+
+    run.stats = stats
+    return run
