@@ -1,4 +1,4 @@
-"""All 12 analyst-agent tools in one place.
+"""The analyst-agent tools (agent.py adds run_sql and the insight lenses; the agent has 13 in total).
 
 Each tool has three parts, kept together in this file:
 1. the function (does the calculation with pandas)
