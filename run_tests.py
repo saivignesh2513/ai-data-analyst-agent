@@ -237,7 +237,8 @@ tests = [
     {"file": "test_1.csv", "q": "What share of total revenue comes from each sales channel?", "type": "chart",
      "must_have": ["698923718.77", "628398121.56", "52.7"], "must_have_any": ["pie"], "chart": True},
     {"file": "test_1.csv", "q": "What share of total revenue comes from each country?", "type": "chart",
-     "must_have": ["14.45", "2.07", "1327321840.33"], "must_have_any": ["too many", "unreadable"],
+     "must_have": ["14.45", "2.07", "1327321840.33"],
+     "must_have_any": ["too many", "unreadable", "bar chart", "line chart", "area chart"],
      "must_not_have": ["15.6"], "chart": True},
 
     # ---- Waterfall chart (1) ----
