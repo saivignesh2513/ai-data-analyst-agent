@@ -153,7 +153,10 @@ def get_public_reviews(limit=10):
             if r.get("show_role") and r.get("verified"):
                 byline = ", ".join(p for p in (clean_text(r.get("role"), MAX_ROLE),
                                                clean_text(r.get("organisation"), MAX_ROLE)) if p)
-            shown.append({"rating": int(r["rating"]), "comment": comment, "byline": byline})
+            shown_role = clean_text(r.get("role"), MAX_ROLE) if byline else ""
+            shown_org = clean_text(r.get("organisation"), MAX_ROLE) if byline else ""
+            shown.append({"rating": int(r["rating"]), "comment": comment, "byline": byline,
+                          "role": shown_role, "organisation": shown_org})
         return shown[:limit]
     except Exception as e:
         print("Could not load reviews:", repr(e))

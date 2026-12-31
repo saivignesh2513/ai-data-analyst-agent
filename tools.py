@@ -455,6 +455,18 @@ def _period_chart(df, chart_type, date_column, value_column, filter_column, filt
     return "\n".join(lines)
 
 
+def _short_number(v, agg="sum"):
+    """Short label for a bar: 79.2M, 43.8K, or 1,234 for small values."""
+    a = abs(v)
+    if a >= 1e9:
+        return f"{v / 1e9:.1f}B"
+    if a >= 1e6:
+        return f"{v / 1e6:.1f}M"
+    if a >= 1e4:
+        return f"{v / 1e3:.1f}K"
+    return f"{v:,.0f}" if agg == "count" else f"{v:,.2f}"
+
+
 def _series_chart(df, chart_type, group_column, series_column, value_column=None, agg="sum",
                   filter_column=None, filter_value=None, date_column=None, start_date=None, end_date=None,
                   horizontal=False):
@@ -540,8 +552,11 @@ def _series_chart(df, chart_type, group_column, series_column, value_column=None
         for j, col in enumerate(table.columns):
             vals = table[col].values
             bars = draw(x - 0.4 + w * (j + 0.5), vals, w, label=str(col))
-            if total_bars <= 24:
+            if horizontal and total_bars <= 24:
                 ax.bar_label(bars, labels=[number_format.format(v) for v in vals], padding=3, fontsize=7)
+            elif not horizontal and total_bars <= 15:
+                # vertical labels sit side by side, so use short forms (79.2M) to keep them from overlapping
+                ax.bar_label(bars, labels=[_short_number(v, agg) for v in vals], padding=3, fontsize=7)
         if horizontal:
             ax.margins(x=0.22)
         else:

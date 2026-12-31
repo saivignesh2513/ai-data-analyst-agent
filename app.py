@@ -14,6 +14,7 @@ except Exception:
 from agent import run_agent
 from tools import figures
 import privacy
+import review_cards
 from export_deck import build_html, LAYOUTS
 try:
     from export_pptx import build_pptx
@@ -159,6 +160,7 @@ def export_section(source):
 
 def review_form(source):
     st.subheader("How was it?")
+    st.write("Your download is above. Leave a review, it takes only a minute.")
     st.caption(
         "Your rating and comment are stored. A comment is shown publicly only if I approve it, "
         "so please don't include personal or confidential details. Nothing from your file is stored. "
@@ -221,10 +223,7 @@ def show_reviews():
         return
     st.subheader("What people say")
     st.write(f"{'★' * round(average)}{'☆' * (5 - round(average))} {average:.1f} out of 5, from {n} {'rating' if n == 1 else 'ratings'}")
-    for r in reviews:
-        st.write(f"{'★' * r['rating']}{'☆' * (5 - r['rating'])} {plain(r['comment'])}")
-        if r["byline"]:
-            st.caption(plain(r["byline"]))
+    st.markdown(review_cards.reviews_html(reviews), unsafe_allow_html=True)
 
 
 if df is None:
