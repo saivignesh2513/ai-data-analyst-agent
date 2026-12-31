@@ -61,7 +61,7 @@ st.info(
 uploaded = st.file_uploader("Upload a CSV", type="csv", key=f"uploader_{st.session_state['uploader_key']}")
 st.caption(f"CSV files only, up to {MAX_FILE_MB} MB and {MAX_ROWS:,} rows.")
 
-if st.button("Or try with sample sales data"):
+if st.button("Or try with sample sales data (fake customers)"):
     st.session_state["use_sample"] = True
 
 df = None
@@ -89,7 +89,7 @@ if uploaded is not None:
         st.stop()
     source = f"upload:{uploaded.name}:{uploaded.size}"
 elif st.session_state.get("use_sample"):
-    df = pd.read_csv("data/sales_data.csv")
+    df = pd.read_csv("data/demo_sales_with_customers.csv")
     source = "sample"
 
 if source != st.session_state.get("source"):

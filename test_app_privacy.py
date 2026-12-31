@@ -68,7 +68,7 @@ def start():
 def main():
     work = tempfile.mkdtemp()
     os.makedirs(os.path.join(work, "data"))
-    FAKE.to_csv(os.path.join(work, "data", "sales_data.csv"), index=False)
+    FAKE.to_csv(os.path.join(work, "data", "demo_sales_with_customers.csv"), index=False)
     os.chdir(work)
     agent.run_agent = stub_run_agent
     res = []

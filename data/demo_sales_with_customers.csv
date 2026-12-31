@@ -1,0 +1,301 @@
+order_id,order_date,customer_name,email,phone,date_of_birth,city,state,category,product,quantity,unit_price,discount,revenue,cost,profit,sales_channel,notes
+ORD-10001,2025-08-19,Tracy Ramos,wilkinschristian@example.org,03-9026-9358,13/04/2003,Sydney,NSW,Kitchen,Coffee Grinder,1,79.0,0.1,71.1,41.0,30.1,In store,Bought for the home office
+ORD-10002,2025-03-10,William Valentine,lyonspatricia@example.org,25932580,31/07/1990,Sydney,NSW,Furniture,Bookshelf,4,189.0,0,756.0,472.0,284.0,In store,
+ORD-10003,2025-05-19,Frank Garcia,xrussell@example.com,+61.468.860.397,12/03/1954,Brisbane,QLD,Stationery,Notebook Pack,4,18.0,0,72.0,30.0,42.0,In store,
+ORD-10004,2025-11-24,David Thompson,thompsonmichael@example.org,+61 407 542 204,09/06/1968,Sydney,NSW,Furniture,Office Chair,2,329.0,0,658.0,410.0,248.0,Online,
+ORD-10005,2025-09-22,Ann Morgan,watsonrobert@example.org,(02) 4891 1258,22/03/1987,Hobart,TAS,Electronics,USB-C Hub,1,45.0,0,45.0,22.0,23.0,Online,Delivery left at front door
+ORD-10006,2025-07-07,Patrick Sanders,whitekenneth@example.com,+61-410-711-330,30/06/1963,Sydney,NSW,Kitchen,Knife Set,2,99.0,0.05,188.1,116.0,72.1,Online,
+ORD-10007,2025-01-23,Lisa Howard,rasmussenwilliam@example.net,(02)-1979-3717,12/02/1962,Melbourne,VIC,Furniture,Office Chair,1,329.0,0,329.0,205.0,124.0,Online,
+ORD-10008,2025-05-22,Michael Garrison,julia77@example.net,07 3674 6763,10/12/1990,Melbourne,VIC,Furniture,Bookshelf,1,189.0,0.1,170.1,118.0,52.1,In store,
+ORD-10009,2025-01-21,Alexis Gomez,jose48@example.org,+61.472.471.216,26/09/2004,Sydney,NSW,Stationery,Desk Planner,4,24.0,0.1,86.4,42.0,44.4,Online,
+ORD-10010,2025-05-29,Jessica Williamson,williamsmitchell@example.com,(07).9197.8898,18/11/1997,Sydney,NSW,Kitchen,Coffee Grinder,4,79.0,0,316.0,164.0,152.0,Online,"Late delivery, apology sent"
+ORD-10011,2025-02-15,Tiffany Black DDS,wardlori@example.org,2481 2015,15/08/1983,Sydney,NSW,Electronics,Laptop Stand,1,59.0,0.1,53.1,31.0,22.1,In store,Customer asked for a tax invoice
+ORD-10012,2025-01-18,Jeremiah Martinez,codywyatt@example.org,0464-498-071,26/05/1964,Melbourne,VIC,Electronics,Laptop Stand,1,59.0,0,59.0,31.0,28.0,In store,
+ORD-10013,2025-01-04,Mason Simmons,coreycombs@example.org,(08) 0264 9495,05/03/1984,Sydney,NSW,Electronics,Wireless Headphones,3,129.0,0,387.0,213.0,174.0,In store,Delivery left at front door
+ORD-10014,2025-08-21,Gary Grant,karen96@example.org,(03).7805.0719,25/08/1995,Melbourne,VIC,Stationery,Gel Pens (12),1,12.0,0.15,10.2,4.2,6.0,In store,Gift wrap requested
+ORD-10015,2025-08-31,Jessica Perkins,hicksfrank@example.com,(02).0699.5020,22/01/2007,Sydney,NSW,Electronics,Wireless Headphones,2,129.0,0.15,219.3,142.0,77.3,In store,
+ORD-10016,2025-12-26,Richard White,brownchristopher@example.com,0481 142 016,07/05/1960,Perth,WA,Kitchen,Coffee Grinder,4,79.0,0,316.0,164.0,152.0,Online,"Late delivery, apology sent"
+ORD-10017,2025-11-24,Lauren Reynolds,hicksjustin@example.org,6026-6572,30/09/1991,Sydney,NSW,Kitchen,Air Fryer,3,149.0,0,447.0,288.0,159.0,Online,Customer asked for a tax invoice
+ORD-10018,2025-07-12,Matthew Ward,mike50@example.com,(07).1876.5564,09/03/1960,Brisbane,QLD,Kitchen,Air Fryer,2,149.0,0,298.0,192.0,106.0,In store,
+ORD-10019,2025-10-23,Jay Potts,katherine18@example.com,0437-586-063,08/03/2001,Melbourne,VIC,Kitchen,Knife Set,1,99.0,0,99.0,58.0,41.0,Online,
+ORD-10020,2025-09-14,Maria Barnes,colin34@example.net,43473512,19/08/1967,Sydney,NSW,Kitchen,Coffee Grinder,1,79.0,0.05,75.05,41.0,34.05,Online,Exchanged for a different colour
+ORD-10021,2025-02-16,Michael Snyder,stephaniefitzgerald@example.net,9294.6353,03/02/1957,Brisbane,QLD,Electronics,Wireless Headphones,4,129.0,0,516.0,284.0,232.0,In store,"Late delivery, apology sent"
+ORD-10022,2025-07-13,Susan Gonzalez,collinsjohn@example.org,(08).2430.1168,04/02/1963,Melbourne,VIC,Stationery,Desk Planner,3,24.0,0,72.0,31.5,40.5,Online,"Late delivery, apology sent"
+ORD-10023,2025-07-27,Jenny Peterson,christopher19@example.org,(08)26141632,27/09/1952,Perth,WA,Electronics,Webcam HD,3,89.0,0,267.0,156.0,111.0,Online,
+ORD-10024,2025-10-28,Lindsay Aguirre,geraldwilliams@example.org,+61-410-228-571,20/08/1978,Brisbane,QLD,Electronics,Laptop Stand,1,59.0,0,59.0,31.0,28.0,Online,Repeat customer
+ORD-10025,2025-01-11,Heather Jones,kellyjason@example.net,07.3101.8779,22/04/1971,Sydney,NSW,Kitchen,Knife Set,2,99.0,0.15,168.3,116.0,52.3,Online,Delivery left at front door
+ORD-10026,2025-04-07,Pamela Johnson,wwilliams@example.net,07.8370.8836,21/07/1985,Melbourne,VIC,Kitchen,Air Fryer,1,149.0,0.1,134.1,96.0,38.1,Online,Gift wrap requested
+ORD-10027,2025-02-03,Nathaniel Brown,kellysmith@example.net,08-4201-4090,30/12/1988,Canberra,ACT,Kitchen,Coffee Grinder,3,79.0,0.15,201.45,123.0,78.45,Online,Bought for the home office
+ORD-10028,2025-11-10,Adrian Jordan,amandalopez@example.org,92182823,03/01/1998,Adelaide,SA,Stationery,Desk Planner,2,24.0,0.15,40.8,21.0,19.8,In store,Bought for the home office
+ORD-10029,2025-12-20,Jesse Taylor,charlescamacho@example.org,+61-428-038-355,27/12/1983,Canberra,ACT,Kitchen,Air Fryer,2,149.0,0,298.0,192.0,106.0,Online,Delivery left at front door
+ORD-10030,2025-08-17,Marisa Delacruz,madams@example.org,0434-060-509,23/06/1988,Melbourne,VIC,Furniture,Standing Desk,1,549.0,0,549.0,365.0,184.0,In store,"Late delivery, apology sent"
+ORD-10031,2025-11-13,Dr. Jeffrey Woods,vwerner@example.net,07-6957-6202,09/02/1992,Adelaide,SA,Kitchen,Coffee Grinder,1,79.0,0,79.0,41.0,38.0,Online,Promo code applied
+ORD-10032,2025-01-15,Jacqueline Howell,hilltiffany@example.org,+61-3-8050-8530,12/07/1965,Brisbane,QLD,Stationery,Notebook Pack,2,18.0,0,36.0,15.0,21.0,Online,Bought for the home office
+ORD-10033,2025-06-18,Daniel Everett,ewade@example.net,26405747,23/04/1979,Sydney,NSW,Stationery,Notebook Pack,2,18.0,0.1,32.4,15.0,17.4,Online,Delivery left at front door
+ORD-10034,2025-02-06,Heidi Flores,carlawilson@example.net,0345678143,03/10/1964,Melbourne,VIC,Kitchen,Knife Set,2,99.0,0.15,168.3,116.0,52.3,Online,
+ORD-10035,2025-04-29,Carrie Gonzalez,jkemp@example.net,(08).5037.4060,23/10/1986,Sydney,NSW,Furniture,Bookshelf,4,189.0,0.2,604.8,472.0,132.8,In store,
+ORD-10036,2025-12-01,Sabrina Adams,kjohnson@example.com,47192808,28/07/1952,Brisbane,QLD,Electronics,Wireless Headphones,3,129.0,0,387.0,213.0,174.0,In store,
+ORD-10037,2025-09-05,Jason Maldonado,isabel97@example.org,07.4948.4668,23/06/1949,Brisbane,QLD,Furniture,Bookshelf,2,189.0,0.2,302.4,236.0,66.4,In store,
+ORD-10038,2025-07-16,Kristen Hawkins,ashley80@example.com,0452-323-842,08/10/1948,Melbourne,VIC,Stationery,Desk Planner,1,24.0,0,24.0,10.5,13.5,Online,Customer asked for a tax invoice
+ORD-10039,2025-06-12,Ryan Bates,lauren91@example.net,1531 2770,21/03/1977,Sydney,NSW,Stationery,Gel Pens (12),1,12.0,0.15,10.2,4.2,6.0,Online,Exchanged for a different colour
+ORD-10040,2025-05-24,Duane Carey,melissabaker@example.net,9510.5633,28/09/1998,Canberra,ACT,Stationery,Gel Pens (12),2,12.0,0,24.0,8.4,15.6,In store,Delivery left at front door
+ORD-10041,2025-08-22,Kenneth Schultz,matthew31@example.org,19471441,02/03/1969,Melbourne,VIC,Stationery,Notebook Pack,2,18.0,0.05,34.2,15.0,19.2,Online,Customer asked for a tax invoice
+ORD-10042,2025-05-04,Wayne Nolan,juanbarnett@example.com,+61 7 0313 2500,31/12/2001,Sydney,NSW,Furniture,Standing Desk,4,549.0,0.1,1976.4,1460.0,516.4,In store,Repeat customer
+ORD-10043,2025-10-15,Michael Harrell,smithrhonda@example.org,8426.3744,30/10/1992,Melbourne,VIC,Kitchen,Knife Set,1,99.0,0.15,84.15,58.0,26.15,Online,Customer asked for a tax invoice
+ORD-10044,2025-01-10,Dana Schmidt,francisbautista@example.org,03-2150-0021,24/08/1985,Brisbane,QLD,Furniture,Office Chair,2,329.0,0,658.0,410.0,248.0,Online,Gift wrap requested
+ORD-10045,2025-02-14,Anthony Daniels,rjones@example.org,03.4501.1433,05/02/1961,Melbourne,VIC,Furniture,Office Chair,2,329.0,0,658.0,410.0,248.0,Online,Repeat customer
+ORD-10046,2025-04-05,Melissa Moreno,rachelgreen@example.org,3842.2133,29/09/1948,Sydney,NSW,Electronics,Laptop Stand,1,59.0,0.05,56.05,31.0,25.05,In store,Promo code applied
+ORD-10047,2025-10-01,Amy Hobbs,hbrown@example.com,(02) 2513 6838,18/09/1972,Brisbane,QLD,Electronics,Laptop Stand,2,59.0,0,118.0,62.0,56.0,Online,Repeat customer
+ORD-10048,2025-10-28,Traci Robinson,james94@example.net,4745.7231,29/10/1979,Melbourne,VIC,Stationery,Notebook Pack,4,18.0,0,72.0,30.0,42.0,Online,
+ORD-10049,2025-09-18,Michael Gray,samuellewis@example.com,(07)-3630-7350,10/06/1988,Sydney,NSW,Kitchen,Knife Set,3,99.0,0,297.0,174.0,123.0,Online,Bought for the home office
+ORD-10050,2025-02-18,Todd Rivera,ostrong@example.com,(02)29733490,29/12/2006,Sydney,NSW,Stationery,Notebook Pack,3,18.0,0.05,51.3,22.5,28.8,In store,Delivery left at front door
+ORD-10051,2025-02-11,Melissa Sims,dawn52@example.net,+61 8 8565 4616,04/07/1963,Sydney,NSW,Electronics,Wireless Headphones,1,129.0,0.05,122.55,71.0,51.55,Online,Gift wrap requested
+ORD-10052,2025-02-13,Andrew Hughes,dwilliams@example.org,+61-405-667-947,06/10/1982,Sydney,NSW,Kitchen,Coffee Grinder,3,79.0,0,237.0,123.0,114.0,In store,"Late delivery, apology sent"
+ORD-10053,2025-05-21,Susan Pace,dchavez@example.org,0478 771 342,30/10/1976,Sydney,NSW,Kitchen,Knife Set,4,99.0,0,396.0,232.0,164.0,Online,
+ORD-10054,2025-12-24,Duane Allen,josephwebb@example.org,(03)40029546,27/03/1985,Melbourne,VIC,Electronics,Wireless Headphones,1,129.0,0,129.0,71.0,58.0,Online,Promo code applied
+ORD-10055,2025-08-19,Angela Drake,mmendoza@example.com,2318-4656,09/05/1962,Brisbane,QLD,Electronics,Wireless Headphones,1,129.0,0.15,109.65,71.0,38.65,In store,
+ORD-10056,2025-02-03,Veronica Shepard,bschultz@example.net,7622 8954,13/11/1952,Brisbane,QLD,Electronics,Webcam HD,2,89.0,0.1,160.2,104.0,56.2,In store,
+ORD-10057,2025-02-21,Barbara Williams,brendadiaz@example.com,(08).8337.6031,02/03/2004,Sydney,NSW,Electronics,USB-C Hub,3,45.0,0,135.0,66.0,69.0,Online,Repeat customer
+ORD-10058,2025-12-07,Lori Russell,victoriagriffin@example.org,+61212721613,13/11/1950,Canberra,ACT,Furniture,Office Chair,3,329.0,0,987.0,615.0,372.0,Online,Promo code applied
+ORD-10059,2025-04-02,Lori Holland,joseph13@example.net,0264695722,15/05/2004,Sydney,NSW,Electronics,Webcam HD,2,89.0,0,178.0,104.0,74.0,In store,Promo code applied
+ORD-10060,2025-09-13,Gregory Carr,deandiane@example.org,0083 6887,06/01/2007,Brisbane,QLD,Furniture,Standing Desk,1,549.0,0.05,521.55,365.0,156.55,In store,
+ORD-10061,2025-09-13,Tracy Estrada,farmerbenjamin@example.com,(08)-1661-4191,22/09/1970,Perth,WA,Kitchen,Knife Set,1,99.0,0.05,94.05,58.0,36.05,Online,
+ORD-10062,2025-10-15,Christina Brooks,susannoble@example.org,(03)-7378-2776,25/05/2007,Melbourne,VIC,Electronics,Laptop Stand,3,59.0,0,177.0,93.0,84.0,Online,Delivery left at front door
+ORD-10063,2025-06-20,Gregory Coleman,monicasullivan@example.net,+61-458-140-775,18/05/1992,Perth,WA,Kitchen,Coffee Grinder,1,79.0,0.15,67.15,41.0,26.15,Online,Exchanged for a different colour
+ORD-10064,2025-03-28,Gloria Chan,karenwhite@example.org,0466-427-870,24/10/1955,Melbourne,VIC,Furniture,Bookshelf,1,189.0,0,189.0,118.0,71.0,In store,Delivery left at front door
+ORD-10065,2025-08-16,Russell West,gyoung@example.net,+61 2 1882 6714,20/06/1987,Sydney,NSW,Kitchen,Air Fryer,1,149.0,0,149.0,96.0,53.0,Online,Bought for the home office
+ORD-10066,2025-09-13,Victor Garcia,rortiz@example.org,(08) 7465 3500,04/11/1967,Brisbane,QLD,Kitchen,Coffee Grinder,1,79.0,0,79.0,41.0,38.0,Online,Bought for the home office
+ORD-10067,2025-12-11,Susan Rasmussen,lisa87@example.org,9300.3028,25/10/1956,Melbourne,VIC,Kitchen,Coffee Grinder,2,79.0,0.05,150.1,82.0,68.1,Online,Bought for the home office
+ORD-10068,2025-12-13,Gina Kirby,martinezangela@example.net,+61.2.8349.1923,10/02/1999,Melbourne,VIC,Furniture,Office Chair,2,329.0,0.2,526.4,410.0,116.4,Online,
+ORD-10069,2025-01-02,Daniel Marsh,jessica39@example.net,0423 322 155,09/01/2007,Sydney,NSW,Furniture,Office Chair,1,329.0,0.2,263.2,205.0,58.2,Online,
+ORD-10070,2025-06-19,Joseph Smith,ymiles@example.com,04195838,11/01/1988,Melbourne,VIC,Electronics,USB-C Hub,3,45.0,0,135.0,66.0,69.0,Online,Gift wrap requested
+ORD-10071,2025-02-11,Sarah Davis MD,tinadalton@example.net,+61.486.537.521,14/01/1954,Brisbane,QLD,Kitchen,Coffee Grinder,4,79.0,0.05,300.2,164.0,136.2,Online,
+ORD-10072,2025-07-03,Samantha Kelly,dwayne35@example.net,+61.7.0998.9702,03/11/2000,Canberra,ACT,Electronics,Laptop Stand,2,59.0,0.6,47.2,62.0,-14.8,Online,Repeat customer
+ORD-10073,2025-07-20,Tammy Bennett,vsmith@example.com,+61-442-133-169,26/12/1961,Brisbane,QLD,Electronics,USB-C Hub,1,45.0,0,45.0,22.0,23.0,In store,
+ORD-10074,2025-08-15,David Mathews,brittany59@example.org,03-3720-5110,01/10/1951,Melbourne,VIC,Electronics,Laptop Stand,1,59.0,0,59.0,31.0,28.0,In store,
+ORD-10075,2025-04-26,Megan Perez,carrieorozco@example.net,0435-723-791,11/12/1970,Brisbane,QLD,Furniture,Office Chair,2,329.0,0,658.0,410.0,248.0,In store,Customer asked for a tax invoice
+ORD-10076,2025-03-04,Kathleen Stark,marshallbilly@example.org,(08)71925453,22/01/1948,Sydney,NSW,Stationery,Gel Pens (12),1,12.0,0,12.0,4.2,7.8,In store,
+ORD-10077,2025-10-13,Tammy Newman,elizabethbenson@example.net,0303 9568,26/11/1966,Melbourne,VIC,Electronics,Wireless Headphones,1,129.0,0.1,116.1,71.0,45.1,Online,Gift wrap requested
+ORD-10078,2025-07-12,Gary Burnett,donovanchristopher@example.org,7715-5339,08/08/1976,Perth,WA,Furniture,Bookshelf,3,189.0,0,567.0,354.0,213.0,Online,
+ORD-10079,2025-09-15,Richard Mills,kadams@example.com,02 6632 8059,25/04/1996,Brisbane,QLD,Electronics,Laptop Stand,1,59.0,0.15,50.15,31.0,19.15,In store,
+ORD-10080,2025-11-21,Linda Boyle,uhogan@example.net,+61 480 221 077,05/04/1977,Melbourne,VIC,Stationery,Gel Pens (12),2,12.0,0,24.0,8.4,15.6,Online,Exchanged for a different colour
+ORD-10081,2025-01-13,Wendy Powell,asmith@example.net,1237-8617,31/07/1999,Sydney,NSW,Electronics,USB-C Hub,2,45.0,0,90.0,44.0,46.0,Online,
+ORD-10082,2025-10-04,Megan Owen,david77@example.net,(08)76828448,28/11/1985,Melbourne,VIC,Furniture,Bookshelf,1,189.0,0.2,151.2,118.0,33.2,Online,
+ORD-10083,2025-09-16,Kenneth Torres,andreathomas@example.com,+61 8 2625 5726,11/08/2005,Brisbane,QLD,Furniture,Office Chair,4,329.0,0.1,1184.4,820.0,364.4,In store,Bought for the home office
+ORD-10084,2025-01-10,Christopher Murray,bpeterson@example.com,0489 947 049,28/06/2004,Hobart,TAS,Electronics,USB-C Hub,1,45.0,0.6,18.0,22.0,-4.0,Online,Delivery left at front door
+ORD-10085,2025-12-18,Roy Crawford,kelly64@example.net,0478 703 979,16/12/1987,Adelaide,SA,Stationery,Desk Planner,2,24.0,0,48.0,21.0,27.0,Online,Promo code applied
+ORD-10086,2025-02-06,Lisa Reed,eric53@example.org,+61 3 8717 5113,03/10/1953,Sydney,NSW,Stationery,Notebook Pack,4,18.0,0.15,61.2,30.0,31.2,Online,
+ORD-10087,2025-09-16,James Miles,baileytiffany@example.net,08.3521.8479,16/09/2001,Melbourne,VIC,Furniture,Standing Desk,2,549.0,0.2,878.4,730.0,148.4,Online,Delivery left at front door
+ORD-10088,2025-05-15,Ryan Grant,dcruz@example.net,0206889187,11/02/1965,Perth,WA,Furniture,Standing Desk,4,549.0,0,2196.0,1460.0,736.0,Online,Gift wrap requested
+ORD-10089,2025-06-30,Diana Dunn,harrisnicole@example.org,(08)-1614-3071,07/09/1989,Melbourne,VIC,Electronics,USB-C Hub,3,45.0,0.6,54.0,66.0,-12.0,Online,
+ORD-10090,2025-11-24,Bryan Lewis,tpennington@example.net,0444-855-519,19/01/1985,Melbourne,VIC,Furniture,Office Chair,2,329.0,0.05,625.1,410.0,215.1,In store,
+ORD-10091,2025-04-13,Kimberly Gomez,nicole29@example.net,5794-4681,17/10/1993,Adelaide,SA,Electronics,Laptop Stand,1,59.0,0.6,23.6,31.0,-7.4,Online,Bought for the home office
+ORD-10092,2025-11-03,Robert Butler,rwilliams@example.org,+61860713785,09/02/1977,Adelaide,SA,Furniture,Standing Desk,1,549.0,0.05,521.55,365.0,156.55,Online,
+ORD-10093,2025-12-18,Michael Mullins,mooresandra@example.net,(07)72726949,27/07/1998,Brisbane,QLD,Stationery,Notebook Pack,2,18.0,0,36.0,15.0,21.0,Online,Gift wrap requested
+ORD-10094,2025-10-04,Marvin Davis,bellsamuel@example.com,0474 979 813,16/09/1991,Sydney,NSW,Kitchen,Coffee Grinder,3,79.0,0.1,213.3,123.0,90.3,Online,
+ORD-10095,2025-09-19,David Garcia,vscott@example.com,(08)62558689,31/03/1996,Sydney,NSW,Furniture,Standing Desk,1,549.0,0.05,521.55,365.0,156.55,In store,
+ORD-10096,2025-10-16,Dawn Davis PhD,chrisweiss@example.net,(07).2891.4918,25/03/1951,Sydney,NSW,Furniture,Standing Desk,3,549.0,0,1647.0,1095.0,552.0,Online,Promo code applied
+ORD-10097,2025-07-13,Daniel Long,hallgregory@example.com,03 9685 5303,21/03/1961,Sydney,NSW,Kitchen,Coffee Grinder,4,79.0,0.15,268.6,164.0,104.6,Online,
+ORD-10098,2025-11-04,Robin Vaughn,breanna25@example.net,0254931660,04/07/1984,Brisbane,QLD,Stationery,Notebook Pack,3,18.0,0,54.0,22.5,31.5,In store,
+ORD-10099,2025-03-29,Sandra Gutierrez,patrickmeyer@example.net,03 1942 7938,10/01/2003,Melbourne,VIC,Stationery,Desk Planner,4,24.0,0.15,81.6,42.0,39.6,Online,Exchanged for a different colour
+ORD-10100,2025-04-18,Joshua White,martinjames@example.org,+61-472-815-593,11/07/1997,Brisbane,QLD,Furniture,Standing Desk,1,549.0,0.2,439.2,365.0,74.2,In store,
+ORD-10101,2025-03-14,Stacey Oliver,tamaradaniels@example.com,+61.401.302.537,20/06/1975,Sydney,NSW,Furniture,Standing Desk,1,549.0,0,549.0,365.0,184.0,In store,Repeat customer
+ORD-10102,2025-01-29,April Conner,jhutchinson@example.com,+61.419.236.796,31/08/1962,Sydney,NSW,Electronics,Webcam HD,1,89.0,0,89.0,52.0,37.0,Online,
+ORD-10103,2025-07-27,Pamela Edwards,michaelduke@example.org,+61-476-900-518,27/11/1999,Brisbane,QLD,Kitchen,Knife Set,1,99.0,0,99.0,58.0,41.0,Online,"Late delivery, apology sent"
+ORD-10104,2025-04-25,Alex Nguyen,moyerbenjamin@example.com,+61-433-630-094,12/03/1966,Sydney,NSW,Electronics,USB-C Hub,2,45.0,0,90.0,44.0,46.0,In store,
+ORD-10105,2025-07-23,Sheila Gonzalez,john75@example.org,+61.495.392.869,28/03/2005,Sydney,NSW,Furniture,Bookshelf,3,189.0,0.1,510.3,354.0,156.3,In store,Repeat customer
+ORD-10106,2025-02-14,Gerald Schwartz,julie10@example.com,+61-2-4271-7531,06/03/1990,Melbourne,VIC,Kitchen,Air Fryer,1,149.0,0,149.0,96.0,53.0,Online,Repeat customer
+ORD-10107,2025-10-05,William Jackson,nicolecollins@example.org,+61-2-1335-2079,23/08/1953,Perth,WA,Stationery,Desk Planner,1,24.0,0.15,20.4,10.5,9.9,In store,Gift wrap requested
+ORD-10108,2025-05-14,Brian Clark,agriffin@example.net,+61.8.3805.0879,24/03/1962,Melbourne,VIC,Kitchen,Air Fryer,1,149.0,0.05,141.55,96.0,45.55,Online,Promo code applied
+ORD-10109,2025-09-25,Michael Long,swilliams@example.com,+61 453 949 178,03/06/1980,Sydney,NSW,Kitchen,Coffee Grinder,4,79.0,0,316.0,164.0,152.0,Online,
+ORD-10110,2025-12-21,David Pacheco,jeffrey84@example.com,(08) 0601 2572,08/10/1960,Melbourne,VIC,Furniture,Office Chair,3,329.0,0,987.0,615.0,372.0,In store,Customer asked for a tax invoice
+ORD-10111,2025-08-16,John Salinas,mmartin@example.net,+61713813756,17/09/1962,Melbourne,VIC,Stationery,Gel Pens (12),1,12.0,0,12.0,4.2,7.8,In store,Gift wrap requested
+ORD-10112,2025-05-20,Lisa Curtis,mmcdowell@example.net,(08)-0497-4226,09/07/2002,Perth,WA,Furniture,Standing Desk,2,549.0,0.1,988.2,730.0,258.2,Online,
+ORD-10113,2025-06-27,Jeffrey Vaughan,brandon25@example.org,0409 178 233,11/02/1978,Brisbane,QLD,Electronics,USB-C Hub,2,45.0,0.05,85.5,44.0,41.5,Online,"Late delivery, apology sent"
+ORD-10114,2025-09-25,Jillian Avila,schaeferkyle@example.org,+61-406-389-543,08/07/1956,Sydney,NSW,Electronics,Wireless Headphones,3,129.0,0.05,367.65,213.0,154.65,Online,Repeat customer
+ORD-10115,2025-09-05,Heather Diaz,santosyolanda@example.org,03.3620.1649,10/12/1963,Sydney,NSW,Kitchen,Air Fryer,3,149.0,0,447.0,288.0,159.0,Online,Repeat customer
+ORD-10116,2025-06-11,Ashlee Martin,yorkdenise@example.net,(02)-8505-8563,19/08/1980,Hobart,TAS,Kitchen,Air Fryer,1,149.0,0,149.0,96.0,53.0,In store,Bought for the home office
+ORD-10117,2025-03-26,Melanie Beck,wayne98@example.net,+61-3-0729-3153,05/08/1990,Melbourne,VIC,Kitchen,Air Fryer,3,149.0,0,447.0,288.0,159.0,In store,Promo code applied
+ORD-10118,2025-10-07,Dean Rush,cindy24@example.org,+61384253847,27/08/1986,Sydney,NSW,Electronics,Wireless Headphones,1,129.0,0.1,116.1,71.0,45.1,Online,Bought for the home office
+ORD-10119,2025-11-03,Katherine Adams,hbowen@example.com,+61-478-707-908,05/04/2007,Adelaide,SA,Electronics,Webcam HD,2,89.0,0,178.0,104.0,74.0,Online,
+ORD-10120,2025-04-07,Michael Jarvis,bruce48@example.org,(03)-6722-8564,13/11/1961,Melbourne,VIC,Stationery,Desk Planner,2,24.0,0,48.0,21.0,27.0,Online,Gift wrap requested
+ORD-10121,2025-12-20,Timothy Perez,barrettkenneth@example.org,8051-8590,01/12/1964,Sydney,NSW,Electronics,Webcam HD,3,89.0,0,267.0,156.0,111.0,In store,Customer asked for a tax invoice
+ORD-10122,2025-03-17,Linda Peterson,bbecker@example.net,(02).2741.2132,23/12/1993,Perth,WA,Stationery,Gel Pens (12),1,12.0,0,12.0,4.2,7.8,Online,
+ORD-10123,2025-07-08,Ronald Murphy,laurie69@example.net,0451-154-237,17/01/1986,Melbourne,VIC,Stationery,Gel Pens (12),4,12.0,0,48.0,16.8,31.2,Online,
+ORD-10124,2025-11-27,Justin Bates,andrewvalencia@example.net,0461-046-638,10/11/1977,Sydney,NSW,Furniture,Office Chair,3,329.0,0.1,888.3,615.0,273.3,In store,Bought for the home office
+ORD-10125,2025-09-04,Amber Wilson,mbrown@example.com,+61.499.737.800,19/10/1961,Adelaide,SA,Electronics,Laptop Stand,2,59.0,0.05,112.1,62.0,50.1,In store,Repeat customer
+ORD-10126,2025-10-10,Hannah Bennett,ryan58@example.org,+61-496-862-743,16/03/1967,Sydney,NSW,Kitchen,Knife Set,1,99.0,0,99.0,58.0,41.0,Online,Promo code applied
+ORD-10127,2025-06-19,Tina Ortiz,martinezjessica@example.org,0472-138-895,26/06/1967,Brisbane,QLD,Electronics,Laptop Stand,1,59.0,0.05,56.05,31.0,25.05,In store,Delivery left at front door
+ORD-10128,2025-04-20,Nicole Bruce,sharon34@example.org,1771.0737,22/08/1989,Brisbane,QLD,Electronics,Laptop Stand,3,59.0,0,177.0,93.0,84.0,Online,Customer asked for a tax invoice
+ORD-10129,2025-10-07,Ruth Hunter,brittanyli@example.net,0409 901 951,27/02/1958,Adelaide,SA,Stationery,Gel Pens (12),4,12.0,0,48.0,16.8,31.2,Online,
+ORD-10130,2025-02-24,Andrew Martinez,dawn36@example.org,1044-0990,23/11/1996,Brisbane,QLD,Stationery,Desk Planner,2,24.0,0,48.0,21.0,27.0,In store,
+ORD-10131,2025-09-30,Amanda Williams,markbuchanan@example.com,0412 811 818,22/07/1954,Melbourne,VIC,Electronics,Wireless Headphones,4,129.0,0.1,464.4,284.0,180.4,Online,Exchanged for a different colour
+ORD-10132,2025-12-14,Kyle Dixon,jose84@example.net,0405 021 228,11/11/1956,Perth,WA,Furniture,Bookshelf,3,189.0,0,567.0,354.0,213.0,Online,Repeat customer
+ORD-10133,2025-04-27,Michael Blanchard,lnavarro@example.org,03-0370-4465,24/12/1972,Perth,WA,Kitchen,Coffee Grinder,2,79.0,0.05,150.1,82.0,68.1,In store,Promo code applied
+ORD-10134,2025-04-26,Patty Dawson,jacksonemily@example.net,+61.483.325.728,15/02/1952,Melbourne,VIC,Electronics,Webcam HD,1,89.0,0,89.0,52.0,37.0,Online,Promo code applied
+ORD-10135,2025-12-04,Sonia Massey,hilldaniel@example.org,+61.2.2586.3531,04/08/1988,Sydney,NSW,Furniture,Office Chair,1,329.0,0.1,296.1,205.0,91.1,Online,
+ORD-10136,2025-07-08,Kevin Miller,matthew25@example.org,07 7894 1672,26/04/1966,Melbourne,VIC,Kitchen,Coffee Grinder,2,79.0,0,158.0,82.0,76.0,Online,Customer asked for a tax invoice
+ORD-10137,2025-07-03,Ryan Gillespie,crodgers@example.org,+61 8 3004 0509,23/02/1984,Sydney,NSW,Stationery,Desk Planner,1,24.0,0.15,20.4,10.5,9.9,In store,Repeat customer
+ORD-10138,2025-10-25,Alexander Whitney,kaitlin48@example.net,+61 3 2453 0553,20/04/1950,Melbourne,VIC,Stationery,Desk Planner,3,24.0,0.1,64.8,31.5,33.3,In store,
+ORD-10139,2025-10-06,Mrs. Diana King,troysuarez@example.org,0493 483 296,23/08/2001,Perth,WA,Furniture,Standing Desk,2,549.0,0.1,988.2,730.0,258.2,Online,Bought for the home office
+ORD-10140,2025-04-27,Melissa Martin,lisaking@example.org,(08)-6200-7746,31/07/1953,Sydney,NSW,Kitchen,Knife Set,2,99.0,0,198.0,116.0,82.0,Online,
+ORD-10141,2025-06-24,Alexander Johnson,toddboyd@example.com,08-1206-2926,14/07/1989,Perth,WA,Kitchen,Coffee Grinder,1,79.0,0,79.0,41.0,38.0,Online,
+ORD-10142,2025-08-01,Mary Bird,johnsondawn@example.org,3203 1628,29/05/1971,Perth,WA,Furniture,Office Chair,3,329.0,0.1,888.3,615.0,273.3,Online,
+ORD-10143,2025-01-09,Jill Rodgers,melissarichards@example.net,(07)45809225,19/12/1948,Melbourne,VIC,Electronics,USB-C Hub,2,45.0,0.15,76.5,44.0,32.5,In store,
+ORD-10144,2025-12-01,Jessica Kelley,melissawright@example.com,(03)14029853,10/09/2005,Sydney,NSW,Stationery,Gel Pens (12),2,12.0,0.15,20.4,8.4,12.0,Online,Promo code applied
+ORD-10145,2025-04-01,Christian Sosa,tammy44@example.org,(03)70037792,09/09/1993,Adelaide,SA,Electronics,Wireless Headphones,1,129.0,0,129.0,71.0,58.0,In store,Bought for the home office
+ORD-10146,2025-05-21,Thomas Martinez,lori67@example.com,08 7569 3080,15/05/1953,Adelaide,SA,Kitchen,Coffee Grinder,1,79.0,0.1,71.1,41.0,30.1,In store,
+ORD-10147,2025-10-10,Bradley Lopez,andrew14@example.net,0420 120 808,03/06/1970,Perth,WA,Electronics,Laptop Stand,4,59.0,0,236.0,124.0,112.0,Online,"Late delivery, apology sent"
+ORD-10148,2025-09-22,Jade Washington,amytaylor@example.org,+61.412.518.137,03/09/2001,Melbourne,VIC,Kitchen,Coffee Grinder,1,79.0,0.05,75.05,41.0,34.05,In store,Repeat customer
+ORD-10149,2025-01-28,Aaron Smith,courtneyjames@example.org,+61 3 4827 3476,03/05/1971,Brisbane,QLD,Furniture,Office Chair,2,329.0,0,658.0,410.0,248.0,Online,"Late delivery, apology sent"
+ORD-10150,2025-04-19,Daniel Andrade,nrichardson@example.com,29812078,20/07/1999,Brisbane,QLD,Furniture,Office Chair,4,329.0,0.05,1250.2,820.0,430.2,In store,Promo code applied
+ORD-10151,2025-04-07,Michelle Williams,qbutler@example.org,0416 194 762,27/07/2002,Sydney,NSW,Furniture,Bookshelf,1,189.0,0,189.0,118.0,71.0,Online,Delivery left at front door
+ORD-10152,2025-12-21,Richard Warren,jamietucker@example.com,06867023,28/03/1975,Sydney,NSW,Kitchen,Air Fryer,2,149.0,0,298.0,192.0,106.0,In store,Delivery left at front door
+ORD-10153,2025-09-24,Evelyn Reynolds,juan06@example.com,+61 479 757 821,19/05/1949,Sydney,NSW,Electronics,USB-C Hub,1,45.0,0.1,40.5,22.0,18.5,In store,Customer asked for a tax invoice
+ORD-10154,2025-11-08,Heather Adkins,msmith@example.com,+61366116965,14/06/1948,Canberra,ACT,Electronics,Laptop Stand,1,59.0,0,59.0,31.0,28.0,In store,Bought for the home office
+ORD-10155,2025-09-10,Michael Nelson,tracyosborne@example.net,6785-6187,04/08/1951,Melbourne,VIC,Kitchen,Air Fryer,4,149.0,0,596.0,384.0,212.0,In store,Delivery left at front door
+ORD-10156,2025-12-09,Margaret Rhodes,barbara35@example.com,(03)-1224-9042,12/10/1989,Perth,WA,Furniture,Standing Desk,1,549.0,0,549.0,365.0,184.0,Online,Delivery left at front door
+ORD-10157,2025-03-05,Rebecca Long,psmith@example.net,0302967843,17/10/1994,Melbourne,VIC,Furniture,Office Chair,2,329.0,0.1,592.2,410.0,182.2,Online,"Late delivery, apology sent"
+ORD-10158,2025-08-09,Jordan Brown,thomasshaffer@example.org,19639222,18/10/1948,Melbourne,VIC,Kitchen,Coffee Grinder,1,79.0,0.05,75.05,41.0,34.05,In store,Customer asked for a tax invoice
+ORD-10159,2025-11-01,Ray Allen,smithmary@example.net,+61.8.5005.8036,10/09/2001,Sydney,NSW,Electronics,Laptop Stand,3,59.0,0,177.0,93.0,84.0,Online,
+ORD-10160,2025-12-26,George Cole,renee89@example.com,+61-2-9088-6979,09/12/1954,Sydney,NSW,Kitchen,Knife Set,3,99.0,0.1,267.3,174.0,93.3,Online,
+ORD-10161,2025-08-29,Janice Brown,bhouse@example.net,0831627468,11/01/1967,Hobart,TAS,Furniture,Office Chair,2,329.0,0,658.0,410.0,248.0,Online,
+ORD-10162,2025-11-15,Lawrence Walsh,jallen@example.com,(08)32616120,14/12/1948,Sydney,NSW,Furniture,Standing Desk,3,549.0,0.1,1482.3,1095.0,387.3,In store,Delivery left at front door
+ORD-10163,2025-02-20,Rebecca Hampton,carol24@example.net,+61267048599,21/12/1982,Sydney,NSW,Electronics,Wireless Headphones,2,129.0,0,258.0,142.0,116.0,Online,Promo code applied
+ORD-10164,2025-08-24,Makayla Hinton,datkins@example.net,(03)42580835,06/11/1978,Sydney,NSW,Furniture,Office Chair,2,329.0,0,658.0,410.0,248.0,In store,
+ORD-10165,2025-06-01,Christine Bean,bookerjennifer@example.org,21162605,26/02/1991,Sydney,NSW,Kitchen,Air Fryer,4,149.0,0.15,506.6,384.0,122.6,In store,
+ORD-10166,2025-05-21,John West,brookscollin@example.org,03 8328 9053,28/08/1978,Brisbane,QLD,Kitchen,Air Fryer,3,149.0,0,447.0,288.0,159.0,In store,Delivery left at front door
+ORD-10167,2025-12-18,Caitlin Maldonado,floresnicole@example.com,9513.5948,13/01/1991,Brisbane,QLD,Stationery,Notebook Pack,1,18.0,0,18.0,7.5,10.5,In store,Promo code applied
+ORD-10168,2025-07-06,Cody Campbell,uhernandez@example.net,(02) 2967 0578,29/12/2007,Sydney,NSW,Electronics,Wireless Headphones,4,129.0,0,516.0,284.0,232.0,Online,Customer asked for a tax invoice
+ORD-10169,2025-08-30,Mary Weber,jennifer20@example.net,8694.6037,19/07/1973,Melbourne,VIC,Stationery,Gel Pens (12),1,12.0,0,12.0,4.2,7.8,In store,Promo code applied
+ORD-10170,2025-01-23,Thomas Torres,breeves@example.org,0469.971.027,12/04/1977,Melbourne,VIC,Electronics,Wireless Headphones,3,129.0,0,387.0,213.0,174.0,Online,Delivery left at front door
+ORD-10171,2025-05-13,Michael Smith,matthewroberts@example.org,+61.2.3928.1920,21/06/2007,Brisbane,QLD,Furniture,Bookshelf,2,189.0,0.05,359.1,236.0,123.1,Online,
+ORD-10172,2025-11-05,Rhonda Lewis,robert89@example.com,+61379475597,29/04/1963,Sydney,NSW,Stationery,Desk Planner,2,24.0,0.05,45.6,21.0,24.6,Online,Promo code applied
+ORD-10173,2025-11-12,Luke Riley,stacyvance@example.org,+61 457 870 353,01/08/1974,Melbourne,VIC,Furniture,Standing Desk,2,549.0,0,1098.0,730.0,368.0,In store,Customer asked for a tax invoice
+ORD-10174,2025-08-14,Nicholas Wood,nlarson@example.com,3366-6581,15/06/1986,Adelaide,SA,Kitchen,Air Fryer,1,149.0,0.1,134.1,96.0,38.1,In store,Exchanged for a different colour
+ORD-10175,2025-01-15,Christopher Clark,natalie76@example.org,(07)-5383-7845,19/10/1982,Melbourne,VIC,Furniture,Standing Desk,1,549.0,0.1,494.1,365.0,129.1,Online,Customer asked for a tax invoice
+ORD-10176,2025-09-02,Beverly Burton,wesleygonzalez@example.org,0410.338.285,14/11/1976,Melbourne,VIC,Kitchen,Coffee Grinder,1,79.0,0.05,75.05,41.0,34.05,In store,
+ORD-10177,2025-11-26,Shirley Hodge,qfisher@example.com,+61745917470,09/06/1960,Sydney,NSW,Furniture,Office Chair,2,329.0,0.1,592.2,410.0,182.2,In store,Exchanged for a different colour
+ORD-10178,2025-03-27,Tony Ross,denise81@example.com,(07) 7789 7416,29/09/2003,Brisbane,QLD,Furniture,Office Chair,1,329.0,0,329.0,205.0,124.0,Online,Delivery left at front door
+ORD-10179,2025-10-12,Mrs. Linda Leon,daniel35@example.com,+61261930906,06/06/1975,Sydney,NSW,Kitchen,Air Fryer,3,149.0,0.1,402.3,288.0,114.3,In store,Gift wrap requested
+ORD-10180,2025-08-03,Dennis Smith,mcleanbrittany@example.com,(03)-7705-0206,02/01/1993,Hobart,TAS,Stationery,Notebook Pack,2,18.0,0,36.0,15.0,21.0,Online,
+ORD-10181,2025-09-26,Craig Mahoney,mckinneyann@example.net,+61 488 544 501,20/11/1977,Sydney,NSW,Kitchen,Air Fryer,1,149.0,0.05,141.55,96.0,45.55,In store,Promo code applied
+ORD-10182,2025-12-08,William Martinez,kennedymelissa@example.org,+61389960136,13/09/2005,Sydney,NSW,Furniture,Office Chair,2,329.0,0,658.0,410.0,248.0,Online,Customer asked for a tax invoice
+ORD-10183,2025-10-03,Paul Sparks,websterstephanie@example.com,+61 460 164 046,05/01/1964,Melbourne,VIC,Kitchen,Air Fryer,1,149.0,0.05,141.55,96.0,45.55,Online,Gift wrap requested
+ORD-10184,2025-07-09,Kevin Simmons,ronald68@example.com,07 6641 3810,15/05/1985,Adelaide,SA,Stationery,Desk Planner,4,24.0,0,96.0,42.0,54.0,In store,Exchanged for a different colour
+ORD-10185,2025-05-18,Jessica Davis MD,pauldiaz@example.org,+61317530718,20/07/1992,Melbourne,VIC,Stationery,Gel Pens (12),1,12.0,0.15,10.2,4.2,6.0,In store,Exchanged for a different colour
+ORD-10186,2025-07-04,Logan Jones,iwells@example.org,4377 8131,21/11/1992,Brisbane,QLD,Furniture,Bookshelf,2,189.0,0.2,302.4,236.0,66.4,In store,"Late delivery, apology sent"
+ORD-10187,2025-10-02,Edward Rodriguez,lopezcynthia@example.net,02 2755 6966,09/01/1964,Sydney,NSW,Stationery,Notebook Pack,1,18.0,0,18.0,7.5,10.5,In store,
+ORD-10188,2025-08-27,Gabrielle Joseph,icastaneda@example.com,0403 385 042,16/07/1976,Sydney,NSW,Kitchen,Coffee Grinder,2,79.0,0,158.0,82.0,76.0,In store,
+ORD-10189,2025-03-30,Drew Houston,thompsonmeghan@example.net,0497 393 662,05/07/1958,Brisbane,QLD,Electronics,Webcam HD,4,89.0,0.05,338.2,208.0,130.2,Online,Delivery left at front door
+ORD-10190,2025-12-19,Rhonda Fisher,lauriechapman@example.net,+61-8-3649-2383,06/05/1961,Melbourne,VIC,Furniture,Office Chair,3,329.0,0,987.0,615.0,372.0,In store,
+ORD-10191,2025-12-03,Jacqueline Wheeler,gloriabell@example.net,0489.750.075,29/01/1956,Perth,WA,Stationery,Gel Pens (12),2,12.0,0.05,22.8,8.4,14.4,Online,Repeat customer
+ORD-10192,2025-06-02,Lauren Ramsey,melanie85@example.net,(03)63394845,25/03/1976,Perth,WA,Kitchen,Knife Set,3,99.0,0,297.0,174.0,123.0,Online,Customer asked for a tax invoice
+ORD-10193,2025-10-22,Tracy Goodman,derek11@example.org,5883.7650,25/05/1956,Sydney,NSW,Electronics,Webcam HD,1,89.0,0.6,35.6,52.0,-16.4,In store,Promo code applied
+ORD-10194,2025-02-16,Eric Rivera,robertherring@example.net,+61-415-577-428,12/02/1969,Melbourne,VIC,Furniture,Office Chair,2,329.0,0,658.0,410.0,248.0,Online,
+ORD-10195,2025-01-21,Nicole Lee,cooknathaniel@example.org,9887-1905,30/11/1962,Sydney,NSW,Kitchen,Knife Set,1,99.0,0.15,84.15,58.0,26.15,In store,
+ORD-10196,2025-04-21,Benjamin Golden,edavis@example.com,0755698061,13/08/1972,Canberra,ACT,Kitchen,Air Fryer,3,149.0,0.1,402.3,288.0,114.3,Online,Gift wrap requested
+ORD-10197,2025-08-01,Tyler Larsen,john87@example.com,+61-2-1294-0420,07/12/2001,Perth,WA,Stationery,Gel Pens (12),4,12.0,0,48.0,16.8,31.2,Online,
+ORD-10198,2025-07-29,Jonathon Lewis DVM,hoffmanbrittany@example.org,+61.3.8388.0931,10/02/2007,Adelaide,SA,Stationery,Desk Planner,1,24.0,0,24.0,10.5,13.5,Online,"Late delivery, apology sent"
+ORD-10199,2025-01-17,Alexa Khan,williammann@example.net,3855-0253,18/08/1951,Melbourne,VIC,Kitchen,Knife Set,1,99.0,0,99.0,58.0,41.0,Online,
+ORD-10200,2025-09-18,Andrew Rice,tiffany56@example.com,0276010563,09/02/1989,Adelaide,SA,Kitchen,Air Fryer,4,149.0,0.1,536.4,384.0,152.4,In store,Repeat customer
+ORD-10201,2025-01-23,Alexandra Porter,denisebishop@example.net,(07) 1711 8226,04/06/1969,Perth,WA,Stationery,Notebook Pack,2,18.0,0.05,34.2,15.0,19.2,Online,
+ORD-10202,2025-11-05,Kenneth Carr,ellisonmargaret@example.net,0400 302 869,01/06/1959,Melbourne,VIC,Kitchen,Knife Set,4,99.0,0,396.0,232.0,164.0,Online,Promo code applied
+ORD-10203,2025-07-15,James Potts,kcarroll@example.org,(08)-0442-4994,20/12/1974,Hobart,TAS,Kitchen,Coffee Grinder,1,79.0,0.15,67.15,41.0,26.15,In store,Delivery left at front door
+ORD-10204,2025-11-03,Amanda Johnson,otodd@example.com,03 0519 7688,30/12/1991,Sydney,NSW,Stationery,Gel Pens (12),1,12.0,0.05,11.4,4.2,7.2,Online,"Late delivery, apology sent"
+ORD-10205,2025-04-16,Sean Myers,riosdanielle@example.org,+61337021272,03/01/1955,Sydney,NSW,Furniture,Standing Desk,3,549.0,0.2,1317.6,1095.0,222.6,In store,Promo code applied
+ORD-10206,2025-09-09,Anna Nguyen,blackburndaniel@example.org,07-5894-1672,30/10/1970,Melbourne,VIC,Stationery,Gel Pens (12),2,12.0,0,24.0,8.4,15.6,In store,"Late delivery, apology sent"
+ORD-10207,2025-06-30,Adriana Andrade,john03@example.net,(02)67446803,24/08/1948,Sydney,NSW,Electronics,Laptop Stand,3,59.0,0,177.0,93.0,84.0,Online,"Late delivery, apology sent"
+ORD-10208,2025-06-14,Matthew Bruce,jason86@example.net,02.4498.7063,16/10/1994,Sydney,NSW,Stationery,Gel Pens (12),2,12.0,0.05,22.8,8.4,14.4,Online,Delivery left at front door
+ORD-10209,2025-11-25,Debra Rogers,nsmith@example.org,+61 3 3659 6343,11/07/1967,Canberra,ACT,Kitchen,Knife Set,2,99.0,0,198.0,116.0,82.0,Online,
+ORD-10210,2025-10-27,Rebecca Cook,swansonalan@example.org,(03) 4069 8803,04/07/1977,Perth,WA,Furniture,Standing Desk,1,549.0,0.2,439.2,365.0,74.2,Online,Gift wrap requested
+ORD-10211,2025-03-12,Beth Kirby,marcusschwartz@example.org,+61772469568,24/09/1953,Melbourne,VIC,Electronics,USB-C Hub,4,45.0,0.6,72.0,88.0,-16.0,Online,
+ORD-10212,2025-05-04,Melinda Parrish,marissa50@example.net,+61 409 410 476,11/01/2007,Brisbane,QLD,Electronics,Laptop Stand,1,59.0,0,59.0,31.0,28.0,Online,"Late delivery, apology sent"
+ORD-10213,2025-06-10,Jason Colon,josephautumn@example.com,(07)41652636,08/10/1979,Perth,WA,Stationery,Gel Pens (12),1,12.0,0,12.0,4.2,7.8,Online,"Late delivery, apology sent"
+ORD-10214,2025-11-22,Andrew Jones,stacy51@example.org,6606-5287,31/01/1981,Brisbane,QLD,Kitchen,Knife Set,4,99.0,0,396.0,232.0,164.0,In store,
+ORD-10215,2025-05-18,Hannah Hays,christopher15@example.net,3205 4285,25/08/1966,Perth,WA,Furniture,Bookshelf,4,189.0,0,756.0,472.0,284.0,In store,Promo code applied
+ORD-10216,2025-04-14,David Jackson,hudsonrebecca@example.net,08-4838-6855,05/08/1963,Adelaide,SA,Furniture,Standing Desk,2,549.0,0.1,988.2,730.0,258.2,Online,Bought for the home office
+ORD-10217,2025-11-01,Jason Mitchell,andersonmelissa@example.net,+61-472-791-886,06/12/1983,Sydney,NSW,Kitchen,Coffee Grinder,2,79.0,0.1,142.2,82.0,60.2,In store,
+ORD-10218,2025-02-19,Aaron Warren,robertosingleton@example.com,02 6066 9802,05/07/1973,Hobart,TAS,Stationery,Notebook Pack,2,18.0,0.15,30.6,15.0,15.6,Online,Exchanged for a different colour
+ORD-10219,2025-11-30,Maria Bradley,kelli68@example.com,+61 496 597 407,17/07/1992,Brisbane,QLD,Stationery,Desk Planner,1,24.0,0,24.0,10.5,13.5,In store,Promo code applied
+ORD-10220,2025-02-15,Richard Benton,jean07@example.net,02 2409 6623,05/03/2005,Brisbane,QLD,Furniture,Standing Desk,2,549.0,0,1098.0,730.0,368.0,Online,
+ORD-10221,2025-12-08,Jason Ryan,aleccobb@example.org,(03) 0674 7688,03/01/1988,Perth,WA,Stationery,Gel Pens (12),2,12.0,0,24.0,8.4,15.6,In store,Bought for the home office
+ORD-10222,2025-08-23,Benjamin Dixon,leesmith@example.net,+61388581785,04/03/2001,Brisbane,QLD,Furniture,Office Chair,2,329.0,0.05,625.1,410.0,215.1,In store,
+ORD-10223,2025-04-03,Christopher Lopez,nicholas88@example.org,(02)94598232,09/05/1958,Melbourne,VIC,Furniture,Office Chair,1,329.0,0.1,296.1,205.0,91.1,Online,
+ORD-10224,2025-12-06,Theresa Conrad,carrie34@example.net,+61-448-467-866,21/11/1957,Sydney,NSW,Kitchen,Knife Set,1,99.0,0.15,84.15,58.0,26.15,In store,
+ORD-10225,2025-03-22,William Torres,smccarthy@example.net,0403 954 134,02/11/1960,Melbourne,VIC,Kitchen,Knife Set,3,99.0,0.1,267.3,174.0,93.3,Online,Repeat customer
+ORD-10226,2025-10-11,Kyle Smith,william92@example.com,(08) 7618 6747,01/12/2004,Sydney,NSW,Stationery,Desk Planner,1,24.0,0,24.0,10.5,13.5,In store,Promo code applied
+ORD-10227,2025-07-10,Diamond Walker,jeffrey58@example.net,0482-821-170,31/03/1971,Brisbane,QLD,Electronics,Wireless Headphones,1,129.0,0,129.0,71.0,58.0,Online,Delivery left at front door
+ORD-10228,2025-10-25,Matthew Miller,randallblackwell@example.net,(07)-3452-6461,01/04/1989,Adelaide,SA,Furniture,Standing Desk,1,549.0,0,549.0,365.0,184.0,Online,
+ORD-10229,2025-11-04,Kyle Abbott,aorozco@example.net,+61259671537,15/03/2006,Adelaide,SA,Electronics,USB-C Hub,1,45.0,0.05,42.75,22.0,20.75,Online,Gift wrap requested
+ORD-10230,2025-04-11,Sydney Moreno,abigail00@example.org,(03) 8536 5634,10/06/1997,Brisbane,QLD,Kitchen,Knife Set,1,99.0,0,99.0,58.0,41.0,In store,Delivery left at front door
+ORD-10231,2025-09-05,Sara Harmon,justinjacobs@example.com,0410-120-514,10/01/1975,Perth,WA,Furniture,Bookshelf,1,189.0,0.2,151.2,118.0,33.2,Online,"Late delivery, apology sent"
+ORD-10232,2025-12-12,John Green,nicoletaylor@example.com,02 5290 1467,02/06/1950,Sydney,NSW,Kitchen,Air Fryer,2,149.0,0.15,253.3,192.0,61.3,In store,
+ORD-10233,2025-01-26,Marc Valdez,barronmelissa@example.org,03.0856.3938,20/02/1974,Perth,WA,Kitchen,Coffee Grinder,1,79.0,0.15,67.15,41.0,26.15,Online,Bought for the home office
+ORD-10234,2025-12-24,Heather Johnson,billyjohnson@example.org,(03)54128347,10/07/1961,Sydney,NSW,Kitchen,Coffee Grinder,2,79.0,0,158.0,82.0,76.0,In store,Delivery left at front door
+ORD-10235,2025-11-17,Savannah Montgomery,karinajohnson@example.net,0484-724-424,03/11/2001,Sydney,NSW,Electronics,Laptop Stand,2,59.0,0.1,106.2,62.0,44.2,In store,Customer asked for a tax invoice
+ORD-10236,2025-11-14,David Nunez,petersoncristina@example.com,0408-668-179,22/10/1970,Adelaide,SA,Electronics,Wireless Headphones,1,129.0,0,129.0,71.0,58.0,Online,
+ORD-10237,2025-11-10,Kathleen Shea DDS,beverly14@example.org,0485 303 807,05/02/1983,Sydney,NSW,Kitchen,Knife Set,4,99.0,0.1,356.4,232.0,124.4,Online,
+ORD-10238,2025-05-24,Alison Johnson,nicholaslewis@example.com,+61 2 1241 0075,24/09/1996,Sydney,NSW,Kitchen,Air Fryer,2,149.0,0,298.0,192.0,106.0,In store,Exchanged for a different colour
+ORD-10239,2025-07-29,Kimberly Moody,parkertina@example.com,07.9479.5296,22/09/1970,Sydney,NSW,Furniture,Bookshelf,1,189.0,0.05,179.55,118.0,61.55,Online,
+ORD-10240,2025-09-01,Eric Gould,zsmith@example.net,(08).3311.6287,26/07/2006,Melbourne,VIC,Electronics,Laptop Stand,2,59.0,0.15,100.3,62.0,38.3,Online,Delivery left at front door
+ORD-10241,2025-04-04,Michael Ward,jasontrujillo@example.org,7438-1825,31/03/1995,Sydney,NSW,Stationery,Desk Planner,4,24.0,0.1,86.4,42.0,44.4,In store,Repeat customer
+ORD-10242,2025-07-21,John Liu,cwebb@example.org,+61 7 6644 3943,09/12/1975,Melbourne,VIC,Stationery,Notebook Pack,4,18.0,0,72.0,30.0,42.0,In store,"Late delivery, apology sent"
+ORD-10243,2025-08-13,Samuel Scott,dustinlam@example.org,0499 698 181,02/08/1991,Brisbane,QLD,Stationery,Notebook Pack,1,18.0,0.1,16.2,7.5,8.7,Online,Customer asked for a tax invoice
+ORD-10244,2025-01-14,Wesley Alvarez,simsjudith@example.com,+61.3.7752.6852,30/09/2005,Brisbane,QLD,Electronics,Wireless Headphones,1,129.0,0,129.0,71.0,58.0,Online,Customer asked for a tax invoice
+ORD-10245,2025-02-22,Diane Johnston,dianaherrera@example.org,07 8939 9649,27/01/1970,Sydney,NSW,Furniture,Bookshelf,2,189.0,0,378.0,236.0,142.0,In store,Exchanged for a different colour
+ORD-10246,2025-10-22,Valerie Smith,sprice@example.com,+61362617757,16/05/1966,Sydney,NSW,Stationery,Notebook Pack,1,18.0,0.1,16.2,7.5,8.7,Online,Promo code applied
+ORD-10247,2025-07-12,Martin Hart,jrussell@example.org,(08) 1116 2261,19/10/1949,Melbourne,VIC,Kitchen,Coffee Grinder,1,79.0,0.1,71.1,41.0,30.1,In store,Customer asked for a tax invoice
+ORD-10248,2025-11-16,Michael Tucker,friley@example.net,+61-8-2764-8978,04/12/2002,Brisbane,QLD,Stationery,Gel Pens (12),1,12.0,0,12.0,4.2,7.8,Online,
+ORD-10249,2025-09-03,Marilyn Dunn,charles98@example.com,0447.267.408,02/05/1963,Melbourne,VIC,Kitchen,Coffee Grinder,1,79.0,0,79.0,41.0,38.0,In store,Delivery left at front door
+ORD-10250,2025-01-24,Kelly Martin,melanie35@example.com,07 3958 0207,11/06/1965,Sydney,NSW,Furniture,Office Chair,1,329.0,0.2,263.2,205.0,58.2,Online,Repeat customer
+ORD-10251,2025-07-25,Thomas Williams,sandralopez@example.org,(02)35380457,03/08/1975,Melbourne,VIC,Furniture,Standing Desk,2,549.0,0.1,988.2,730.0,258.2,In store,Exchanged for a different colour
+ORD-10252,2025-12-21,Gary Collins,jessica52@example.com,0377600079,19/07/1957,Brisbane,QLD,Electronics,Laptop Stand,1,59.0,0.05,56.05,31.0,25.05,In store,Bought for the home office
+ORD-10253,2025-04-07,Brittany Pennington,courtney65@example.org,0466.876.021,20/10/1969,Sydney,NSW,Stationery,Gel Pens (12),1,12.0,0,12.0,4.2,7.8,Online,"Late delivery, apology sent"
+ORD-10254,2025-05-26,Ralph Willis,zramos@example.com,38509210,05/04/1980,Brisbane,QLD,Electronics,Webcam HD,2,89.0,0,178.0,104.0,74.0,In store,
+ORD-10255,2025-06-13,Jeanne Sherman,abradshaw@example.com,+61 3 8509 1953,06/07/1952,Sydney,NSW,Electronics,Wireless Headphones,2,129.0,0,258.0,142.0,116.0,In store,
+ORD-10256,2025-12-01,Dr. Victoria Davis,danielle77@example.net,0407 419 767,06/10/2003,Brisbane,QLD,Kitchen,Knife Set,1,99.0,0.1,89.1,58.0,31.1,Online,Gift wrap requested
+ORD-10257,2025-10-03,Erica Jimenez,beth05@example.com,0419-200-082,11/01/2004,Melbourne,VIC,Stationery,Notebook Pack,1,18.0,0.1,16.2,7.5,8.7,In store,
+ORD-10258,2025-07-28,Leslie Solis,kellymathews@example.org,0475-738-031,09/04/2000,Melbourne,VIC,Stationery,Desk Planner,4,24.0,0.1,86.4,42.0,44.4,In store,
+ORD-10259,2025-09-07,Andrew Kane,ramseyveronica@example.net,(02).7758.5812,29/03/1975,Brisbane,QLD,Kitchen,Knife Set,1,99.0,0.15,84.15,58.0,26.15,Online,Delivery left at front door
+ORD-10260,2025-03-22,Rose Johnson,jeffrey94@example.com,(03)-1326-4374,02/01/1954,Melbourne,VIC,Kitchen,Air Fryer,4,149.0,0,596.0,384.0,212.0,In store,Gift wrap requested
+ORD-10261,2025-08-24,Jacqueline Osborne,jonathanbrown@example.org,(07)95172360,25/12/1994,Sydney,NSW,Furniture,Office Chair,1,329.0,0.1,296.1,205.0,91.1,Online,
+ORD-10262,2025-05-13,Tina Holt,phylliscurry@example.net,0405-868-388,18/09/2004,Melbourne,VIC,Stationery,Gel Pens (12),3,12.0,0.15,30.6,12.6,18.0,Online,Exchanged for a different colour
+ORD-10263,2025-12-14,Michael Fleming,ujones@example.net,0715315564,07/10/1994,Sydney,NSW,Kitchen,Knife Set,1,99.0,0,99.0,58.0,41.0,In store,Repeat customer
+ORD-10264,2025-07-21,Christina Bean,bowerskayla@example.org,(07)16139999,18/02/1987,Adelaide,SA,Electronics,Webcam HD,2,89.0,0,178.0,104.0,74.0,In store,
+ORD-10265,2025-12-20,Rebecca Richardson,millernancy@example.org,+61-421-681-938,27/12/1954,Melbourne,VIC,Stationery,Notebook Pack,4,18.0,0,72.0,30.0,42.0,In store,Gift wrap requested
+ORD-10266,2025-03-03,Denise Cook,robert27@example.org,+61.423.988.401,30/12/1998,Brisbane,QLD,Kitchen,Knife Set,2,99.0,0,198.0,116.0,82.0,In store,Bought for the home office
+ORD-10267,2025-09-22,Mackenzie Duffy,johnolson@example.com,(03)49447707,21/02/1957,Sydney,NSW,Stationery,Gel Pens (12),4,12.0,0,48.0,16.8,31.2,Online,Exchanged for a different colour
+ORD-10268,2025-04-05,Thomas Powell,maxwell30@example.org,32175059,01/07/1989,Adelaide,SA,Electronics,USB-C Hub,4,45.0,0.6,72.0,88.0,-16.0,In store,Delivery left at front door
+ORD-10269,2025-12-22,Brandon Maynard,thomasjose@example.org,(07)01074112,23/02/1950,Melbourne,VIC,Stationery,Desk Planner,1,24.0,0,24.0,10.5,13.5,Online,Delivery left at front door
+ORD-10270,2025-06-09,Travis Lee,olynn@example.net,(08).2098.4177,22/02/1969,Sydney,NSW,Kitchen,Coffee Grinder,2,79.0,0,158.0,82.0,76.0,Online,Repeat customer
+ORD-10271,2025-12-04,Virginia Obrien,tgreene@example.org,0402 770 456,13/08/1959,Brisbane,QLD,Electronics,Laptop Stand,1,59.0,0,59.0,31.0,28.0,In store,
+ORD-10272,2025-05-12,Daniel Myers,thompsonmargaret@example.org,+61.490.139.796,05/07/1960,Brisbane,QLD,Stationery,Notebook Pack,2,18.0,0.1,32.4,15.0,17.4,Online,Delivery left at front door
+ORD-10273,2025-02-01,Teresa Woodward,vschwartz@example.com,(08) 7327 1194,09/12/1971,Brisbane,QLD,Electronics,USB-C Hub,1,45.0,0,45.0,22.0,23.0,Online,Exchanged for a different colour
+ORD-10274,2025-02-03,Hannah Orr,ashley24@example.net,+61 3 8967 5393,05/11/1967,Melbourne,VIC,Furniture,Standing Desk,1,549.0,0.2,439.2,365.0,74.2,In store,
+ORD-10275,2025-11-15,Clarence Jones,nfaulkner@example.net,(02) 2261 3200,18/01/1971,Perth,WA,Kitchen,Air Fryer,4,149.0,0.15,506.6,384.0,122.6,Online,Exchanged for a different colour
+ORD-10276,2025-07-12,Denise Clark,hardyangela@example.com,+61-447-967-497,26/05/1987,Perth,WA,Electronics,Wireless Headphones,2,129.0,0.1,232.2,142.0,90.2,Online,Bought for the home office
+ORD-10277,2025-08-19,Elizabeth Patel DVM,xthompson@example.org,0442-322-224,13/03/1984,Hobart,TAS,Kitchen,Coffee Grinder,3,79.0,0.15,201.45,123.0,78.45,Online,
+ORD-10278,2025-01-23,Robert Powell,thomasgray@example.com,(02)-0718-0487,15/06/1950,Melbourne,VIC,Stationery,Gel Pens (12),2,12.0,0,24.0,8.4,15.6,Online,Exchanged for a different colour
+ORD-10279,2025-02-21,Gary Payne,josephwilcox@example.net,0443.681.237,04/09/1990,Melbourne,VIC,Kitchen,Knife Set,3,99.0,0.1,267.3,174.0,93.3,In store,Repeat customer
+ORD-10280,2025-04-17,Ryan Horn,colemartin@example.net,+61 441 453 696,16/10/1981,Hobart,TAS,Furniture,Office Chair,2,329.0,0.2,526.4,410.0,116.4,Online,Promo code applied
+ORD-10281,2025-02-10,Jennifer Cruz,michaelcox@example.com,+61 435 783 264,01/09/1965,Melbourne,VIC,Kitchen,Coffee Grinder,3,79.0,0.1,213.3,123.0,90.3,Online,
+ORD-10282,2025-07-18,Charles Hood,qburgess@example.net,02-6089-3671,03/10/1986,Melbourne,VIC,Stationery,Gel Pens (12),1,12.0,0.15,10.2,4.2,6.0,Online,Promo code applied
+ORD-10283,2025-04-14,Candice Martin,thomas41@example.org,(02)-9052-7268,27/10/1985,Sydney,NSW,Furniture,Office Chair,1,329.0,0,329.0,205.0,124.0,Online,
+ORD-10284,2025-09-12,Michael Harrison,david80@example.com,03.9881.1912,18/11/1975,Brisbane,QLD,Kitchen,Coffee Grinder,4,79.0,0.05,300.2,164.0,136.2,Online,
+ORD-10285,2025-07-15,Mrs. Mary Taylor,qkaiser@example.org,+61-3-8587-9461,14/12/1977,Melbourne,VIC,Furniture,Bookshelf,3,189.0,0.2,453.6,354.0,99.6,Online,Bought for the home office
+ORD-10286,2025-08-10,Larry Jenkins,amysanders@example.org,+61-486-003-640,24/04/2005,Melbourne,VIC,Electronics,Wireless Headphones,2,129.0,0.6,103.2,142.0,-38.8,Online,Delivery left at front door
+ORD-10287,2025-02-23,Joseph Martinez,katherineswanson@example.net,0445-382-019,29/11/1974,Melbourne,VIC,Stationery,Desk Planner,2,24.0,0,48.0,21.0,27.0,Online,
+ORD-10288,2025-01-17,Larry Barrett,katelyn93@example.net,+61.3.9385.8437,22/10/1973,Adelaide,SA,Stationery,Notebook Pack,3,18.0,0.1,48.6,22.5,26.1,In store,
+ORD-10289,2025-10-27,Karen Singh,amandarasmussen@example.com,(03).6278.9169,16/11/1961,Sydney,NSW,Stationery,Notebook Pack,1,18.0,0,18.0,7.5,10.5,Online,Customer asked for a tax invoice
+ORD-10290,2025-10-10,Corey Davis,qbeard@example.com,0434 204 637,08/05/1996,Canberra,ACT,Kitchen,Knife Set,1,99.0,0,99.0,58.0,41.0,Online,Exchanged for a different colour
+ORD-10291,2025-02-11,Kristen Howard,brandonmiller@example.net,0426 923 019,24/02/1973,Sydney,NSW,Electronics,Webcam HD,1,89.0,0.1,80.1,52.0,28.1,Online,Promo code applied
+ORD-10292,2025-11-10,William Wells,christina69@example.org,+61-3-6003-5661,22/06/1988,Hobart,TAS,Stationery,Desk Planner,2,24.0,0.15,40.8,21.0,19.8,In store,Bought for the home office
+ORD-10293,2025-05-18,John Young,jhamilton@example.com,(08)-4516-7478,01/06/1994,Adelaide,SA,Electronics,Laptop Stand,1,59.0,0,59.0,31.0,28.0,Online,Gift wrap requested
+ORD-10294,2025-02-11,John Jones,markparsons@example.com,+61 487 457 521,17/10/1972,Brisbane,QLD,Kitchen,Air Fryer,2,149.0,0.05,283.1,192.0,91.1,Online,
+ORD-10295,2025-03-21,Dana Lopez,stephenhall@example.net,1807.8781,21/09/1975,Sydney,NSW,Electronics,Laptop Stand,4,59.0,0.05,224.2,124.0,100.2,Online,Delivery left at front door
+ORD-10296,2025-06-13,Michael Atkinson,lopezbarbara@example.net,2475-1601,07/11/1997,Sydney,NSW,Kitchen,Air Fryer,3,149.0,0,447.0,288.0,159.0,Online,"Late delivery, apology sent"
+ORD-10297,2025-09-07,John Bryant,mcdonaldscott@example.org,(07).5397.2701,29/01/1984,Melbourne,VIC,Furniture,Standing Desk,1,549.0,0.05,521.55,365.0,156.55,Online,
+ORD-10298,2025-10-26,David Soto,peter85@example.com,+61 461 756 973,20/05/1991,Sydney,NSW,Kitchen,Coffee Grinder,1,79.0,0,79.0,41.0,38.0,Online,
+ORD-10299,2025-03-09,Jessica Tucker,jessicawright@example.com,(07).4940.2709,26/09/1994,Sydney,NSW,Stationery,Desk Planner,4,24.0,0.05,91.2,42.0,49.2,Online,
+ORD-10300,2025-09-11,April Cohen,barbara64@example.net,(08)-1476-1360,04/10/1957,Sydney,NSW,Kitchen,Knife Set,2,99.0,0,198.0,116.0,82.0,In store,Delivery left at front door
